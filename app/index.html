@@ -672,7 +672,7 @@ button.hit{cursor:pointer}button.hit:active{background:var(--pen-bg)}
 <div class="welcome" id="welcome" hidden></div>
 <div class="scan" id="scan" hidden><div class="scv"><video id="cam" playsinline muted autoplay></video><i class="scfd"></i></div><p id="scanMsg">Đưa mã vạch IMEI vào giữa khung</p><div id="scanList" class="scl" hidden></div><div class="scb"><button class="ghost" id="scanTorch" hidden>🔦 Đèn</button><label class="ghost scph">📷 Chụp ảnh<input type="file" accept="image/*" capture="environment" id="scanPhoto" hidden></label><button class="btn" id="scanClose">Đóng</button></div></div>
 
-<script src="/app/tram.js?v=9"></script>
+<script src="/app/tram.js?v=10"></script>
 <script>
 /* ===== Lớp lưu trữ =====
    LocalStore: lưu trên máy (bản dùng thử).
@@ -1380,7 +1380,12 @@ async function nvLoad(quiet){if(NV&&NV.test)return;try{const r=await nvPost({act
     if(Array.isArray(r.nhap)){const loc=nvpDs();nvpSet('shopgon_nvpds',r.nhap.map(o=>({...(loc.find(x=>x.id===o.id)||{}),...o})).slice(0,15))}
     const seen={},ds=[...(r.homNay||[]).filter(o=>o.kind!=='nhap'),...nvHomNay()].filter(o=>seen[o.id]?0:(seen[o.id]=1));nvHomNaySet(ds);render();if(!quiet)toast('Đã tải tồn kho mới')}
   catch(e){if(!quiet)toast('Chưa tải được, kiểm tra mạng')}}
-async function nvFlush(){const q=nvQ();if(!q.length)return;if(NV&&NV.test){/* test: không gửi đi, bỏ máy đã bán khỏi kho trên máy */const im={};q.forEach(o=>(o.lines||[]).forEach(c=>{if(c.imei)im[c.imei]=1;if(c.hangId){const h=db.hang.find(x=>x.id===c.hangId);if(h)h.sl-=(+c.sl||1)}}));db.may=db.may.filter(m=>!im[m.imei]);nvQSet([]);toast('Tài khoản test: đơn chỉ lưu trên máy này');if(view==='home')render();return}const left=[];for(const o of q){try{const r=await nvPost({act:'nvBan',sdt:NV.sdt,phien:NV.phien||'',don:o});if(r.ok){const ims=(o.lines||[]).filter(c=>c.imei&&c.loai!=='thu').map(c=>c.imei);if(ims.length)giuImei(ims,'ban')}if(!r.ok){left.push(o);if(r.dangXuat){nvQSet([...left,...q.slice(q.indexOf(o)+1)]);toast(r.msg);setTimeout(nvLogout,1500);return}if(/không còn|hết hạn/.test(r.msg||''))toast(r.msg)}}catch(e){left.push(o)}}nvQSet(left);if(view==='home')render()}
+async function nvFlush(){const q=nvQ();if(!q.length)return;if(NV&&NV.test){/* test: không gửi đi, bỏ máy đã bán khỏi kho trên máy */const im={};q.forEach(o=>(o.lines||[]).forEach(c=>{if(c.imei)im[c.imei]=1;if(c.hangId){const h=db.hang.find(x=>x.id===c.hangId);if(h)h.sl-=(+c.sl||1)}}));db.may=db.may.filter(m=>!im[m.imei]);nvQSet([]);toast('Tài khoản test: đơn chỉ lưu trên máy này');if(view==='home')render();return}const left=[];for(const o of q){try{const r=await nvPost({act:'nvBan',sdt:NV.sdt,phien:NV.phien||'',don:o});if(r.ok){const ims=(o.lines||[]).filter(c=>c.imei&&c.loai!=='thu').map(c=>c.imei);if(ims.length)giuImei(ims,'ban')}if(!r.ok){left.push(o);nvLoiSet((r.msg||'Máy chủ chưa nhận đơn')+' · '+((o.lines||[]).map(c=>c.ten).join(', ').slice(0,60)));if(r.dangXuat){nvQSet([...left,...q.slice(q.indexOf(o)+1)]);toast(r.msg);setTimeout(nvLogout,1500);return}if(/không còn|hết hạn/.test(r.msg||''))toast(r.msg)}}catch(e){left.push(o);nvLoiSet('Mất mạng, app tự gửi lại khi có mạng')}}nvQSet(left);if(!left.length)nvLoiSet('');if(view==='home')render()}
+/* 29/11 Xuân Thành Phú Phong: đơn NV Nhi không về shop mà máy NV không báo gì → hiện rõ số đơn còn kẹt trên máy NV + lý do máy chủ trả về + nút Gửi lại */
+function nvLoiSet(m){try{localStorage.setItem('shopgon_nvloi',m||'')}catch(_){}}
+function nvChoHtml(){if(!NV||NV.test)return '';const q=nvQ();if(!q.length)return '';let m='';try{m=localStorage.getItem('shopgon_nvloi')||''}catch(_){}
+  return `<div class="alert red nvcho"><b>⏳ ${q.length} đơn chưa về shop</b><span>${m?esc(m):'Đang chờ gửi về máy chủ shop.'}</span><span>Đừng xoá app, đừng đăng xuất. Chụp màn hình này gửi chủ shop nếu quá 10 phút.</span><div class="inrow" style="margin-top:8px"><button class="btn" data-nvguilai="1">Gửi lại ngay</button></div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-nvguilai]');if(!b||!NV)return;toast('Đang gửi lại…');nvFlush()});
 function nvClose(){const lines=db.don.filter(x=>x.bill===rcId||x.id===rcId);const tra=rcPay==='no'&&$('rcTra')?parseMoney($('rcTra').value):0;const tt=rcPay==='tg'?'Trả góp':rcPay==='no'?'Ghi nợ':(lines.reduce((a,x)=>a+x.giaBan,0)>0?htTT():'Tiền mặt');const tmP=tt==='Tiền mặt + CK'?Math.min(lines.reduce((a,x)=>a+x.giaBan,0),rcTm||0):0;const tgH=rcPay==='tg'?tgLuu(lines,lines.reduce((a,x)=>a+x.giaBan,0)):null;rcTg=null;
   const tot=lines.reduce((a,x)=>a+x.giaBan,0);$('rc').hidden=true;
   if(lines.length){const d0=lines[0];const o={id:d0.bill||d0.id,ngay:d0.ngay,gio:d0.gio,tt,no:rcPay==='no'?Math.max(0,tot-tra):0,khach:d0.khach||'',sdtKh:d0.sdt||'',
@@ -1393,7 +1398,7 @@ function nvTongKet(){const ds=nvHomNay(),q=nvQ();let dt=0,may=0,tm=0,ck=0,no=0,t
 function renderNvHome(){const k=nvTongKet(),t=todayIso();
   /* 07/11 14h46 anh Thái: trang chủ NV gọn — lời chào gộp vào thẻ chấm công, bán hàng hôm nay 1 thẻ 3 ô */
   const cc=typeof ccNvCard==='function'?sgTry(()=>ccNvCard(0))||'':'';
-  $('v-home').innerHTML=`${cc||`<div class="panel"><b style="font-size:15.5px">Xin chào ${esc(NV.ten||'bạn')} 👋</b></div>`}${iosBar()}${typeof NVT!=='undefined'&&!NV.test?NVT.the():''}
+  $('v-home').innerHTML=`${cc||`<div class="panel"><b style="font-size:15.5px">Xin chào ${esc(NV.ten||'bạn')} 👋</b></div>`}${iosBar()}${nvChoHtml()}${typeof NVT!=='undefined'&&!NV.test?NVT.the():''}
   <div class="panel nvk"><div class="nvkh"><b>🛒 Bán hàng hôm nay</b><small>${dmy(t)}</small></div><div class="nvk3"><div><span>Doanh thu</span><b class="num">${k.dt?short(k.dt):'0đ'}</b><small>${k.ds.length} đơn · ${k.may} máy</small></div><div><span>Tiền mặt</span><b class="num">${k.tm?short(k.tm):'0đ'}</b><small>nộp chủ shop</small></div><div><span>Chuyển khoản</span><b class="num">${k.ck?short(k.ck):'0đ'}</b><small>${k.no?'nợ '+short(k.no):'vào TK shop'}${k.tg?' · TG chờ '+short(k.tg):''}</small></div></div></div>
   ${k.cho?`<div class="alert amber"><b>${k.cho} đơn chưa gửi được về shop</b><span>App tự gửi lại khi có mạng.</span><button class="ghost" data-nvflush="1">Gửi lại ngay</button></div>`:''}
   <div class="panel"><h2>Đơn hôm nay</h2><div class="list">${k.ds.length?k.ds.slice().reverse().map(o=>{const tt=(o.lines||[]).reduce((a,c)=>a+(+c.giaBan||0),0);return `<div class="row"><div class="n"><b>${esc((o.lines||[]).map(c=>c.ten).join(', ').slice(0,80))}</b><small class="num">${esc(o.gio||'')} · ${esc(o.tt||'')}${o.khach?' · '+esc(o.khach):''}</small></div><div class="right"><b class="num">${money(tt)}</b></div></div>`}).join(''):'<small style="display:block;color:var(--muted);padding:4px 0">Chưa bán đơn nào hôm nay.</small>'}</div></div>
@@ -3423,7 +3428,7 @@ document.addEventListener('focusin',e=>{if(e.target.id==='scSp'){kmLoad();if(e.t
 </script>
 <script>
 /* 26/10 anh Thái: TỰ CẬP NHẬT — mở app / quay lại app thì so bản trên shopgon.vn (ver.json), khác là tải bản mới ngay. Mỗi lần đẩy code phải đổi BUILD + app/ver.json cùng giá trị. */
-const BUILD='20261129-1300';let verLuc=0;
+const BUILD='20261129-1330';let verLuc=0;
 async function verCheck(){if(Date.now()-verLuc<60000)return;verLuc=Date.now();try{const r=await fetch('/app/ver.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();
   if(v.b&&v.b!==BUILD){let n=0;try{n=+sessionStorage.getItem('sg_rl')||0}catch(_){}if(Date.now()-n<120000)return;try{sessionStorage.setItem('sg_rl',String(Date.now()))}catch(_){}
     if(typeof cart!=='undefined'&&cart.length)return;location.reload()}}catch(_){}}

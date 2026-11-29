@@ -76,12 +76,15 @@ const TRAM={
     return doi},
   async nhan(ds,pend,cache){this.fromCache=!!cache;ds.sort((a,b)=>a.t-b.t);let doi=0,cu=this.chinh();
     if(ds.some(d=>!this.da.has(d.id)&&d.d!==this.me()))this.ghi();          /* đẩy thay đổi trên máy trước khi nhận, ảnh chụp không nuốt thay đổi chưa gửi */
-    const nvDon=[];
+    const nvDon=[];let nvKet=0,nvMinT=Infinity;
     const nkDa=new Set((db&&db._nkd&&db._nkd.da)||[]);
     for(const d of ds){if(!this.da.has(d.id)&&!nkDa.has(d.id)&&d.d!==this.me()){
-        if(String(d.d||'').startsWith('nv-')){/* đơn PG: CHỈ máy chính áp (máy khác nhận kết quả qua lô của máy chính) */if(this.chinh()&&this.nvPriv){try{nvDon.push(await this.giaiMaNv(d.c,d.iv))}catch(e){this.loi='Không mở được 1 đơn PG'}}}
+        if(String(d.d||'').startsWith('nv-')){/* đơn PG: CHỈ máy chính áp (máy khác nhận kết quả qua lô của máy chính) */if(this.chinh()){
+            /* 29/11 Xuân Thành Phú Phong: đơn PG Nhi không về shop — máy chính chưa có chìa PG / mở lỗi mà vẫn đánh dấu "đã nhận" → mất hẳn. Giờ: chưa mở được thì KHÔNG đánh dấu, lần sau đọc lại */
+            if(!this.nvPriv){nvKet++;nvMinT=Math.min(nvMinT,+d.t||0);continue}try{nvDon.push(await this.giaiMaNv(d.c,d.iv))}catch(e){nvKet++;nvMinT=Math.min(nvMinT,+d.t||0);continue}}}
         else{try{const o=await this.giaiMa(d.c,d.iv);doi+=this.apDung(o.ops||[])}catch(e){this.loi='Không mở được 1 lô (sai chìa?)'}}}
       this.da.add(d.id);if(d.t>this.lastT)this.lastT=d.t}
+    if(nvKet){if(this.lastT>=nvMinT)this.lastT=Math.max(0,nvMinT-1);this.loi=nvKet+' đơn nhân viên chưa mở được — nhờ nhân viên quét lại mã QR (Thêm › Quản lý nhân viên › Hiện mã QR). Đơn vẫn về qua máy chủ.'}
     this.ghiLS(this.kT(),this.lastT);this.luuDa();
     /* 27/11 anh Thái: "thấy đơn, bấm tải lại thì mất đơn" — mốc lô đã nhận ghi VÀO CHÍNH SỔ (cùng lần lưu với đơn). Máy chưa kịp lưu sổ mà tải lại → mốc trong sổ còn cũ → phát lại lô, đơn quay về; không cộng trùng vì danh sách lô đã áp nằm cùng sổ */
     if(db&&!db.sample)db._tram={sid:this.sid,t:this.lastT,da:[...this.da].slice(-3000)};
