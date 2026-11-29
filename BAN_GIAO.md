@@ -530,3 +530,10 @@ Bàn giao Project: `claude/BAN_GIAO_PHIEN_04-11_SHOP_GON_NHAN_VIEN_IMEI_TO_ROI.m
   - Thẻ ⚡: "📒 Drive: đủ · lưu lúc HH:MM" / 🟡 n lô chờ / 🔴 ≥30 phút chưa lên Drive (+ nút Đăng nhập Google nếu hết phiên) + "Các máy ghi nhật ký: XXXX HH:MM …" + Mã trạm (cherry-pick `tram-ma`).
 - Test mới `_tam/test-nhat-ky-drive.py` **21/21**: bình thường; trạm hỏng ở máy phụ; khác chìa; máy chính tắt + máy mới; đơn kẹt trên máy (bản kê); máy mất sạch sổ; gộp lặp không đổi; không cộng trùng tồn. Trạm 35/35 (sửa test: ghi trang NK không tính là "ghi Drive") · tự nối 11/11 · tải lại 7/7 · lấy lại 9/9 · chờ Drive 12/12 · chống mất v4 14/14 · IndexedDB 13/13 · mở lại 8/8 · offline 16/16 · sao lưu 17/17 · sức khoẻ 14/14 · toàn bộ 73/75 · lưu trữ 51/52 (lỗi cũ "giữ 14 bản sao lưu").
 - Chưa làm: ép 1 chìa (giữ nguyên chọn chìa mới nhất — nhật ký Drive đã không phụ thuộc chìa; đổi chìa sẽ làm PG mất đường trạm).
+
+## 86. (29/11 13h00) CA THEO GIỜ + CHUYỂN TIỀN HIỆN SỐ TIỀN — nhánh `ca-gio-ck-hien-tien` (BUILD 20261129-1300), CHỜ anh "OK lên main"
+- Ảnh Xuân Thành Kim Sơn (28/11): dòng "Chuyển khoản hộ" chỉ hiện phí 5.000đ, không thấy số tiền chuyển; NV muốn trả lương theo giờ.
+- **Ca theo giờ:** Cài lương thêm cột "Ca theo giờ (đ/giờ)" (`data-gionv`, gõ 25 = 25.000đ, `ccGioTien`) → `L.nv[sdt].gio`. `ccCfg` gio>0 ⇒ `loai:'gio'`: lương = đơn giá × giờ thực tế chấm công (không trần định mức, không lương tháng), thưởng % + Bonus giữ nguyên. `ccLuongNv` gửi `gio` → máy NV tính đúng. Ô trống = theo tháng như cũ. Không đổi máy chủ.
+- **Chuyển tiền / thu hộ:** `hlLine` (Trang chủ Nhân viên, Tổng kết lãi, Báo cáo theo ngày) thêm dòng "Số tiền 3.000.000đ · Chuyển khoản" (rút: "Rút …"), cột phải ghi "phí".
+- Test mới `_tam/test-ca-gio-ck.py` 22/22 (360/390) · chấm công 12/12 · toàn bộ 73/75 (2 lỗi cũ) · vận hành 3 46/46 · khoá test 18/18 · hiển thị: chỉ 2 ❌ cũ (more_chuoi 320/360), tiêu đề cột rút gọn "Lương CB · Theo giờ · Thưởng".
+- Vấn đề 2 (2 NV, 1 hiện tên 1 không): ảnh cho thấy đơn có tên "Nguyễn Thị Thanh Kim" (bán bằng tài khoản NV), đơn không tên = bán trên máy đăng nhập Gmail shop → tính là Chủ shop. Chưa sửa code — chờ anh xác nhận NV thứ 2 bán bằng máy nào.

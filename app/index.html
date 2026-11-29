@@ -1524,7 +1524,7 @@ function homeDon(a,b){const mau=homeMau();const hs=x=>{let h=0;for(const c of St
   return live().filter(d=>d.ngay>=a&&d.ngay<=b&&d.loai!=='thu').map(d=>({...d,nv:ai(d)}))}
 function hlTag(d){return d.loai==='may'?'Máy':d.loai==='km'?(d.giaBan<0?'Giảm giá':'Quà tặng'):((NHOM.find(g=>g.k===d.loai)||{}).t||'Khác')}
 function hlLine(d,nhieuNgay,nvTen){const p=profitOf(d);const km=d.loai==='km';
-  return `<div class="hld"><div class="t"><b><span class="tag ${d.loai==='may'?'tm':'tk'}">${hlTag(d)}</span> ${esc(d.ten)}</b><small class="num">${nhieuNgay?dmy(d.ngay).slice(0,5)+' ':''}${esc(d.gio||'')}${d.loai==='may'&&d.imei?' · …'+String(d.imei).slice(-5):''}${nvTen?' · '+esc(nvTen):''}</small></div><div class="r"><b class="num">${km&&!d.giaBan?'Tặng':money(d.giaBan)}</b><small class="num ${p<0?'neg':'good'}">${p<0?'Lỗ':'Lãi'} ${money(Math.abs(p))}</small></div></div>`}
+  return `<div class="hld"><div class="t"><b><span class="tag ${d.loai==='may'?'tm':'tk'}">${hlTag(d)}</span> ${esc(d.ten)}</b><small class="num">${nhieuNgay?dmy(d.ngay).slice(0,5)+' ':''}${esc(d.gio||'')}${d.loai==='may'&&d.imei?' · …'+String(d.imei).slice(-5):''}${nvTen?' · '+esc(nvTen):''}</small>${isDv(d.loai)&&+d.soTien?`<small class="num hlst">${/^Rút/.test(d.ten||'')?'Rút':'Số tiền'} <b>${money(+d.soTien)}</b>${d.tt?' · '+esc(d.tt):''}</small>`:''}</div><div class="r"><b class="num">${km&&!d.giaBan?'Tặng':money(d.giaBan)}</b>${isDv(d.loai)&&+d.soTien?'<small class="hlst">phí</small>':''}<small class="num ${p<0?'neg':'good'}">${p<0?'Lỗ':'Lãi'} ${money(Math.abs(p))}</small></div></div>`}
 function homeNv(a,b,ten){/* tài khoản test / xem thử: 3 nhân viên ảo (giống Chấm công), đơn mẫu chia cho họ để xem thử */
   const mau=homeMau(),ds=mau?ccNvDs():db.shop.nv||[];
   const L=homeDon(a,b);if(!ds.length&&!L.some(d=>d.nv))return '';const nhieu=a!==b;
@@ -3423,7 +3423,7 @@ document.addEventListener('focusin',e=>{if(e.target.id==='scSp'){kmLoad();if(e.t
 </script>
 <script>
 /* 26/10 anh Thái: TỰ CẬP NHẬT — mở app / quay lại app thì so bản trên shopgon.vn (ver.json), khác là tải bản mới ngay. Mỗi lần đẩy code phải đổi BUILD + app/ver.json cùng giá trị. */
-const BUILD='20261127-2330';let verLuc=0;
+const BUILD='20261129-1300';let verLuc=0;
 async function verCheck(){if(Date.now()-verLuc<60000)return;verLuc=Date.now();try{const r=await fetch('/app/ver.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();
   if(v.b&&v.b!==BUILD){let n=0;try{n=+sessionStorage.getItem('sg_rl')||0}catch(_){}if(Date.now()-n<120000)return;try{sessionStorage.setItem('sg_rl',String(Date.now()))}catch(_){}
     if(typeof cart!=='undefined'&&cart.length)return;location.reload()}}catch(_){}}
@@ -4384,6 +4384,7 @@ button.csrow{display:block;width:100%;text-align:left;background:#fff;border:1.5
 .nggo.nggo{margin-top:8px;width:auto;min-height:44px}.ngfb{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;color:#46506b;flex-wrap:wrap}.ngfb button{min-width:44px;min-height:44px;padding:0 12px;border:1px solid #d6e6e3;border-radius:10px;background:#fff;font-size:14px;font-weight:600}
 .ngfb>span{flex-basis:100%}.ngrel{margin-top:8px}.ngrel small{color:#46506b;font-size:12px}.ngnhom{margin-top:8px}.ngnhom summary{cursor:pointer;font-size:13px;color:#0f5f57;font-weight:600;padding:6px 0}
 form.ngin.ngin{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:8px;margin-top:12px;position:sticky;bottom:72px;background:#fff;padding:8px 0;z-index:2}form.ngin.ngin input{flex:1 1 auto;width:auto;min-width:0;min-height:46px;margin:0}form.ngin.ngin .btn{flex:0 0 auto;width:auto;min-height:46px;padding:0 18px;margin:0}
+.hld .hlst{display:block;color:var(--ink,#1a2340);font-size:12.5px}.hld .hlst b{font-weight:700}
 </style>
 <script>
 /* ===== 14/11 anh Thái "làm đi" — ĐỢT 2: SHOP MẸ XEM DOANH THU SHOP CON (máy chủ v24) =====
@@ -4547,6 +4548,8 @@ function ccNvDs(){if(ccMau()&&!(db.shop.nv||[]).length)return [{sdt:'0901234561'
 /* 07/11 14h anh Thái: GỘP 1 mức chung = lương cơ bản (có thể "Không") + định mức ngày công + % thưởng doanh số. Từng NV chọn: theo mức chung / không lương cơ bản (VD NV hãng) / mức riêng (2-4-6-8 triệu hoặc tự điền). Thưởng % dùng chung. */
 function ccCfg(sdt,L){L=L||ccL();const x=L.nv[sdt]||{},bo=((L.bonus[ccTh||ccNow()]||{})[sdt])||{},C=L.chung;
   const cb=x.cb!=null?+x.cb||0:x.loai==='hang'?0:(x.rieng&&+x.rieng.cb>0?+x.rieng.cb:+C.cb||0);
+  const gio=x.loai==='hang'?0:+x.gio||0;/* 29/11 anh Thái: NV làm ca theo giờ — đơn giá đ/giờ × giờ thực tế, không trần */
+  if(gio>0)return {loai:'gio',cb:0,gio,chuan:+C.chuan||224,pMay:+C.pMay||0,pKhac:+C.pKhac||0,bonus:+bo.v||0,bnote:bo.note||'',rieng:false};
   return {loai:cb>0?'shop':'hang',cb,chuan:+C.chuan||224,pMay:+C.pMay||0,pKhac:+C.pKhac||0,bonus:+bo.v||0,bnote:bo.note||'',rieng:!!(x.rieng&&x.loai!=='hang')}}
 /* doanh số của NV trong tháng: máy / hàng khác, trừ hàng khách trả lại */
 function ccDs(sdt,th){const L=live(),out={may:0,khac:0,nMay:0};if(ccMau()){const s={'0901234561':[85400000,6200000,9],'0912888168':[61900000,4800000,6],'0388123456':[42000000,3100000,4]}[sdt]||[55400000,4200000,6];return {may:s[0],khac:s[1],nMay:s[2]}}
@@ -4554,8 +4557,8 @@ function ccDs(sdt,th){const L=live(),out={may:0,khac:0,nMay:0};if(ccMau()){const
   mine.forEach(d=>{if(d.loai==='may'){out.may+=+d.giaBan||0;out.nMay++}else if(!['thu','tra','doi','km','giam'].includes(d.loai)&&!isDv(d.loai)&&(+d.giaBan||0)>0)out.khac+=+d.giaBan||0});
   L.filter(d=>d.loai==='tra'&&String(d.ngay).slice(0,7)===th).forEach(t=>{const o=L.find(d=>d.nv===sdt&&d.loai!=='tra'&&((t.imei&&d.imei===t.imei)||(t.hangId&&d.hangId===t.hangId))&&String(d.ngay).slice(0,7)===th);if(!o)return;const v=Math.abs(+t.giaBan||0);if(o.loai==='may'){out.may-=v;out.nMay=Math.max(0,out.nMay-1)}else out.khac-=v});
   out.may=Math.max(0,out.may);out.khac=Math.max(0,out.khac);return out}
-function ccCalc(c,h,ds){const hang=c.loai==='hang',ht=Math.min(h,c.chuan||224),dg=hang||!c.chuan?0:c.cb/c.chuan,r=v=>Math.round(v/1000)*1000,lg=hang?0:r(ht*dg),tm=r(ds.may*c.pMay/100),tk=r(ds.khac*c.pKhac/100),bo=+c.bonus||0;
-  return {loai:c.loai,cb:c.cb,chuan:c.chuan,pMay:c.pMay,pKhac:c.pKhac,bnote:c.bnote||'',may:ds.may,khac:ds.khac,nMay:ds.nMay,h,ht,vuot:hang?0:Math.max(0,h-c.chuan),dg,lg,tm,tk,bo,tong:lg+tm+tk+bo,pct:Math.min(100,(hang?h:ht)/(c.chuan||224)*100)}}
+function ccCalc(c,h,ds){const hang=c.loai==='hang',gl=c.loai==='gio',ht=gl?h:Math.min(h,c.chuan||224),dg=gl?+c.gio||0:hang||!c.chuan?0:c.cb/c.chuan,r=v=>Math.round(v/1000)*1000,lg=hang?0:r(ht*dg),tm=r(ds.may*c.pMay/100),tk=r(ds.khac*c.pKhac/100),bo=+c.bonus||0;
+  return {loai:c.loai,cb:c.cb,gio:gl?dg:0,chuan:c.chuan,pMay:c.pMay,pKhac:c.pKhac,bnote:c.bnote||'',may:ds.may,khac:ds.khac,nMay:ds.nMay,h,ht,vuot:hang||gl?0:Math.max(0,h-c.chuan),dg,lg,tm,tk,bo,tong:lg+tm+tk+bo,pct:Math.min(100,(hang?h:ht)/(c.chuan||224)*100)}}
 
 /* ----- giờ công từ lượt chấm công (dùng chung chủ + NV) ----- */
 function ccNgay(sdt,th){const ev=CC.cong.filter(c=>c.sdt===sdt&&iso(c.luc).slice(0,7)===th).sort((a,b)=>a.luc-b.luc),D={},G={},t=todayIso(),out=[];
@@ -4585,7 +4588,7 @@ function ccMauNap(){if(CC.mau)return;CC.mau=true;const N=[...ccNvDs()];if(NV&&NV
 
 /* ----- đồng bộ chủ shop (gửi kèm nvSync) ----- */
 function ccLuongNv(sdt){const th=ccNow(),tr=ccThangTruoc(),L=ccL(),keep=ccTh;ccTh=th;const c=ccCfg(sdt,L);ccTh=keep;const ds=ccDs(sdt,th),ch=(L.chot[th]||{}).ds,ct=(L.chot[tr]||{}).ds;
-  return {thang:th,loai:c.loai,cb:c.cb,chuan:c.chuan,pMay:c.pMay,pKhac:c.pKhac,bonus:c.bonus,bnote:c.bnote,may:ds.may,khac:ds.khac,nMay:ds.nMay,chot:ch&&ch[sdt]?{...ch[sdt],luc:L.chot[th].luc}:null,truoc:ct&&ct[sdt]?{thang:tr,tong:ct[sdt].tong,luc:L.chot[tr].luc}:null}}
+  return {thang:th,loai:c.loai,cb:c.cb,gio:c.gio||0,chuan:c.chuan,pMay:c.pMay,pKhac:c.pKhac,bonus:c.bonus,bnote:c.bnote,may:ds.may,khac:ds.khac,nMay:ds.nMay,chot:ch&&ch[sdt]?{...ch[sdt],luc:L.chot[th].luc}:null,truoc:ct&&ct[sdt]?{thang:tr,tong:ct[sdt].tong,luc:L.chot[tr].luc}:null}}
 function ccPay(){if(NV||ccMau()||!GG.token)return null;if(!CC._l){CC._l=1;ccLoad()}const p={tu:CC.cong.reduce((a,c)=>Math.max(a,c.luc||0),0)||new Date(ccThangTruoc()+'-01T00:00:00').getTime()-1};
   const nv={};(db.shop.nv||[]).forEach(x=>nv[x.sdt]=ccLuongNv(x.sdt));const s=JSON.stringify(nv);if(s!==ccNvGui){p.nv=nv;p._s=s}
   if(ccToaDoMoi)p.toaDo=ccToaDoMoi;const q=ccGtQ();if(q.length)p.gtKq=q;return p}
@@ -4628,10 +4631,10 @@ async function ccChiaSe(){if(!ccPrev)return;const file=new File([ccPrev.blob],cc
 
 /* ----- giao diện dùng chung ----- */
 const ccTT={cho:['Chờ duyệt','a'],ok:['Đã duyệt','g'],tu:['Từ chối · không tính công','r']};
-function ccLuongHtml(x,nv,chot){const hang=x.loai==='hang';
-  return `<div style="display:flex;justify-content:space-between;font-size:13.5px"><span style="color:var(--muted)">${hang?'Giờ công (theo dõi đi làm)':'Giờ công tính lương'}</span><b class="num">${ccG(hang?x.h:x.ht)} / ${x.chuan}h</b></div>
+function ccLuongHtml(x,nv,chot){const hang=x.loai==='hang',gl=x.loai==='gio';
+  return `<div style="display:flex;justify-content:space-between;font-size:13.5px"><span style="color:var(--muted)">${hang?'Giờ công (theo dõi đi làm)':gl?'Giờ làm thực tế (ca theo giờ)':'Giờ công tính lương'}</span><b class="num">${gl?ccG(x.h):ccG(hang?x.h:x.ht)+' / '+x.chuan+'h'}</b></div>
   <div class="ccbar"><i style="width:${x.pct}%"></i></div>${x.vuot>0?`<div class="ccvuot">Giờ thực ${ccG(x.h)} · vượt khung ${ccG(x.vuot)} không tính lương${x.bo?' — đã thưởng qua Bonus':''}</div>`:''}
-  <div class="cclg">${hang?`<div class="l"><span>Lương cơ bản</span><b style="color:var(--muted)">Không có</b></div>`:`<div class="l"><span>Lương giờ công (${money(x.dg)}/giờ)</span><b class="num">${money(x.lg)}</b></div>`}
+  <div class="cclg">${hang?`<div class="l"><span>Lương cơ bản</span><b style="color:var(--muted)">Không có</b></div>`:`<div class="l"><span>${gl?'Lương theo giờ':'Lương giờ công'} (${money(x.dg)}/giờ${gl?' × '+ccG(x.h):''})</span><b class="num">${money(x.lg)}</b></div>`}
   ${x.pMay||x.pKhac?`<div class="l"><span>Thưởng máy ${x.pMay}% × ${short(x.may)}${nv&&x.nMay?' · '+x.nMay+' máy':''}</span><b class="num">${money(x.tm)}</b></div><div class="l"><span>Thưởng PK ${x.pKhac}% × ${short(x.khac)}</span><b class="num">${money(x.tk)}</b></div>`:hang?`<div class="l"><span>Thưởng doanh số</span><b style="color:var(--muted)">Chưa cài %</b></div>`:''}
   ${x.bo?`<div class="l bo"><span>Bonus${x.bnote?' · '+esc(x.bnote):''}</span><b class="num">+${money(x.bo)}</b></div>`:''}
   <div class="l t"><span>${hang?(chot?'Thưởng đã chốt':nv?'Thưởng tạm tính đến hôm nay':'Thưởng tạm tính'):chot?'Lương đã chốt':nv?'Lương tạm tính đến hôm nay':'Tổng tạm tính'}</span><b class="num">${money(x.tong)}</b></div></div>`}
@@ -4642,10 +4645,10 @@ function ccLuotHtml(lu,anh){return lu.map(l=>`<div class="ccses">${anh&&l.vao.an
 /* 07/11 14h15 anh Thái: "Thu nhập của tôi tháng này" ngay dưới nút Vào ca — giờ công / chuẩn, lương cơ bản, doanh thu máy, doanh thu phụ kiện → thu nhập tạm tính */
 function ccThuNhap(){const th=ccNow(),T=ccTong(NV.sdt,th),Lg=CC.luong;
   if(!Lg||Lg.thang!==th)return `<div class="cctn"><div class="h"><b>💰 Thu nhập của tôi ${ccTen(th)}</b></div><div class="g1"><span>Giờ công đã làm</span><b class="num">${ccG(T.h)}</b></div><small style="color:var(--muted)">Chủ shop chưa cài lương cho bạn.</small></div>`;
-  const ch=Lg.chot,x=ch||ccCalc({loai:Lg.loai,cb:Lg.cb,chuan:Lg.chuan,pMay:Lg.pMay,pKhac:Lg.pKhac,bonus:Lg.bonus,bnote:Lg.bnote},T.h,{may:Lg.may,khac:Lg.khac,nMay:Lg.nMay}),hang=x.loai==='hang',tr=v=>(Math.round(v/1e5)/10).toLocaleString('vi-VN')+'tr';
+  const ch=Lg.chot,x=ch||ccCalc({loai:Lg.loai,cb:Lg.cb,gio:Lg.gio,chuan:Lg.chuan,pMay:Lg.pMay,pKhac:Lg.pKhac,bonus:Lg.bonus,bnote:Lg.bnote},T.h,{may:Lg.may,khac:Lg.khac,nMay:Lg.nMay}),hang=x.loai==='hang',tr=v=>(Math.round(v/1e5)/10).toLocaleString('vi-VN')+'tr';
   return `<div class="cctn"><div class="h"><b>💰 Thu nhập ${ccTen(th)}</b><span class="pill ${ch?'b':'g'}">${ch?'🔒 Đã chốt':'tạm tính'}</span></div>
-  <div class="g1"><span>Giờ công</span><b class="num">${ccG(hang?x.h:x.ht)} / ${x.chuan}h</b></div><div class="ccbar"><i style="width:${x.pct}%"></i></div>
-  <div class="ls"><div><span>Lương cơ bản</span><b class="num">${hang?'Không có':money(x.lg)}</b></div>
+  <div class="g1"><span>${x.loai==='gio'?'Giờ làm':'Giờ công'}</span><b class="num">${x.loai==='gio'?ccG(x.h):ccG(hang?x.h:x.ht)+' / '+x.chuan+'h'}</b></div>${x.loai==='gio'?'':`<div class="ccbar"><i style="width:${x.pct}%"></i></div>`}
+  <div class="ls"><div><span>${x.loai==='gio'?'Lương theo giờ <small>'+money(x.dg)+'/giờ</small>':'Lương cơ bản'}</span><b class="num">${hang?'Không có':money(x.lg)}</b></div>
    <div><span>Thưởng máy <small>${tr(x.may)}${x.nMay?' · '+x.nMay+' máy':''} × ${x.pMay}%</small></span><b class="num">${money(x.tm)}</b></div>
    <div><span>Thưởng phụ kiện <small>${tr(x.khac)} × ${x.pKhac}%</small></span><b class="num">${money(x.tk)}</b></div>
    ${x.bo?`<div><span>Thưởng thêm${x.bnote?' <small>'+esc(x.bnote)+'</small>':''}</span><b class="num">${money(x.bo)}</b></div>`:''}</div>
@@ -4667,7 +4670,7 @@ function ccNvQuen(){const th=ccNow(),T=ccTong(NV.sdt,th),q=T.N.filter(d=>d.quen&
   return `<div class="panel" style="border:1px solid #f0b37a;background:#fff8f0"><h2>⚠️ Ngày ${dmy(d.ngay)} bạn quên tan ca</h2><p style="margin:0;font-size:13.5px;color:var(--muted)">Vào ca ${d.vao} nhưng chưa bấm tan ca nên ngày này <b>chưa có giờ công</b>. Gửi giải trình để chủ shop duyệt. Còn <b>${CC.gtMax-dung}/${CC.gtMax}</b> lần trong tháng.</p>
     <form id="fCcGt" class="ccfrm" data-ngay="${d.ngay}" data-vao="${d.vao}"><label>Giờ ra thực tế<input type="time" id="ccGtRa" value="17:30" required></label><label>Lý do<textarea id="ccGtLy" rows="2" placeholder="VD: điện thoại hết pin lúc về"></textarea></label><button class="btn" type="submit">Gửi giải trình</button></form></div>`}
 function ccNvPage(){const th=ccNow(),T=ccTong(NV.sdt,th),d=T.N.find(x=>x.ngay===todayIso()),G=CC.gt.filter(g=>g.sdt===NV.sdt&&String(g.ngay).slice(0,7)===th),Lg=CC.luong;
-  let luong='';if(Lg&&Lg.thang===th){const ch=Lg.chot;const x=ch||ccCalc({loai:Lg.loai,cb:Lg.cb,chuan:Lg.chuan,pMay:Lg.pMay,pKhac:Lg.pKhac,bonus:Lg.bonus,bnote:Lg.bnote},T.h,{may:Lg.may,khac:Lg.khac,nMay:Lg.nMay});
+  let luong='';if(Lg&&Lg.thang===th){const ch=Lg.chot;const x=ch||ccCalc({loai:Lg.loai,cb:Lg.cb,gio:Lg.gio,chuan:Lg.chuan,pMay:Lg.pMay,pKhac:Lg.pKhac,bonus:Lg.bonus,bnote:Lg.bnote},T.h,{may:Lg.may,khac:Lg.khac,nMay:Lg.nMay});
     luong=`<div class="panel"><h2>💰 Lương ${ccTen(th)} <span class="pill ${ch?'b':'g'}" style="margin-left:4px">${ch?'🔒 Đã chốt':'tạm tính'}</span></h2>${ccLuongHtml(x,1,!!ch)}<p style="margin:8px 0 0;font-size:12.5px;color:var(--muted)">${ch?'Chủ shop đã chốt lương. Số này không đổi nữa.':'Giờ công cập nhật ngay khi bạn chấm công. Doanh số cập nhật khi chủ shop mở app. Chủ shop chốt cuối tháng.'}</p>${Lg.truoc?`<small style="display:block;margin-top:8px;color:var(--muted)">🔒 ${ccTen(Lg.truoc.thang)}: <b>${money(Lg.truoc.tong)}</b> · đã chốt</small>`:''}</div>`}
   else luong=`<div class="panel"><h2>💰 Lương ${ccTen(th)}</h2><div class="empty">Chủ shop chưa cài lương cho bạn.<br>Giờ công tháng này: <b>${ccG(T.h)}</b></div></div>`;
   return `<button class="back" data-v="home">‹ Trang chủ</button>${ccNvCard(1)}${ccNvQuen()}
@@ -4713,18 +4716,18 @@ function ccOLuong(id,c){const n=ccNgayC(c),g=ccGioC(c);return `<div class="eyebr
   <div class="eyebrow" style="margin-top:4px">3. Thưởng doanh thu</div><div class="two"><label>Thưởng máy (%)<input id="${id}May" inputmode="decimal" value="${+c.pMay||0}"></label><label>Thưởng hàng khác (%)<input id="${id}Khac" inputmode="decimal" value="${+c.pKhac||0}"></label></div><small style="color:var(--muted)">VD 1% máy: bán máy 10 triệu → thưởng 100.000đ. Hàng khác = phụ kiện, sim, sửa chữa. Lấy từ đơn nhân viên bán, trừ hàng khách trả. Để 0% nếu chỉ trả lương cơ bản.</small>`}
 function ccKqDm(id,cb,n,g){const ch=Math.round(n*g*10)/10;return n>0&&g>0?`Giờ công chuẩn: <b>${n} ngày × ${g} giờ = ${ch.toLocaleString('vi-VN')} giờ/tháng</b>${cb>0?' · đơn giá <b>'+money(Math.round(cb/ch))+'/giờ</b>':''}<br><small>Làm đủ ${ch.toLocaleString('vi-VN')} giờ = đủ lương cơ bản. Giờ vượt không tính thêm (thưởng qua cột Thưởng thêm).</small>`:'Nhập số ngày và giờ làm / ngày'}
 function ccDmLai(id){const cbv=ccNum(($(id+'Cb')||{}).value);document.querySelectorAll(`[data-cccb="${id}"]`).forEach(b=>b.setAttribute('aria-pressed',+b.dataset.cbv===cbv||(+b.dataset.cbv===0&&!cbv)));const k=$(id+'Kq');if(!k)return;const n=ccNum($(id+'Ngay').value),g=ccNum($(id+'Gio').value),cb=ccNum($(id+'Cb').value);k.innerHTML=ccKqDm(id,cb,n,g);document.querySelectorAll(`[data-ccngay="${id}"]`).forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===n))}
-function ccBangLuong(N){const L=ccL(),th=ccTh,ch=L.chot[th],cho=CC.gt.filter(g=>g.tt==='cho'&&String(g.ngay).slice(0,7)===th).length,X={};N.forEach(n=>X[n.sdt]=ccTinh(n.sdt,th));const tong=N.reduce((a,n)=>a+X[n.sdt].tong,0),nH=N.filter(n=>X[n.sdt].loai==='hang').length;
-  let h=ccThChip()+`<div class="ccsum${ch?' lock':''}"><small>${ch?'🔒 Lương '+ccTen(th)+' · đã chốt '+ch.luc:'Shop chi lương '+ccTen(th)+' · tạm tính'}</small><b class="num">${money(tong)}</b><small>${N.length-nH} NV có lương CB${nH?' · '+nH+' NV chỉ thưởng':''}</small></div>`;
+function ccBangLuong(N){const L=ccL(),th=ccTh,ch=L.chot[th],cho=CC.gt.filter(g=>g.tt==='cho'&&String(g.ngay).slice(0,7)===th).length,X={};N.forEach(n=>X[n.sdt]=ccTinh(n.sdt,th));const tong=N.reduce((a,n)=>a+X[n.sdt].tong,0),nH=N.filter(n=>X[n.sdt].loai==='hang').length,nG=N.filter(n=>X[n.sdt].loai==='gio').length;
+  let h=ccThChip()+`<div class="ccsum${ch?' lock':''}"><small>${ch?'🔒 Lương '+ccTen(th)+' · đã chốt '+ch.luc:'Shop chi lương '+ccTen(th)+' · tạm tính'}</small><b class="num">${money(tong)}</b><small>${N.length-nH-nG} NV có lương CB${nG?' · '+nG+' NV theo giờ':''}${nH?' · '+nH+' NV chỉ thưởng':''}</small></div>`;
   /* 07/11 14h29 anh Thái: bỏ "mức lương chung"; 1 thẻ Cài lương = 1) định mức ngày công 2) % thưởng doanh số 3) BẢNG từng NV: Lương cơ bản | Thưởng thêm tháng này → bấm Lưu là tính lại cả bảng bên dưới */
   if(!ch){const C=L.chung,B=L.bonus[th]||{},tien=v=>+v>0?(+v).toLocaleString('vi-VN'):'';
     h+=`<form class="ccnv ccfrm" id="fCcLuong" style="background:#fff"><b style="font-size:15.5px">Cài lương ${ccTen(th)}</b>${ccODm('cc',C)}
     <div class="eyebrow" style="margin-top:6px">3. Lương cơ bản & thưởng thêm từng nhân viên</div>
     <div class="ccall"><span>Điền nhanh lương CB cả bảng:</span><div class="seg ccchip" role="group" aria-label="Điền nhanh lương cơ bản">${[0,...CC_CB].map(v=>`<button type="button" data-ccall="${v}">${v?v/1e6+'tr':'Không'}</button>`).join('')}</div></div>
-    <div style="overflow-x:auto"><table class="cctb ccbl"><thead><tr><th>Nhân viên</th><th>Lương cơ bản</th><th>Thưởng thêm</th></tr></thead><tbody>${N.map(n=>`<tr><td><b>${esc(n.ten||n.sdt)}</b></td><td><input class="ccin" data-cbnv="${n.sdt}" inputmode="decimal" value="${tien(X[n.sdt].cb)}" placeholder="0" aria-label="Lương cơ bản ${esc(n.ten||'')}"></td><td><input class="ccin" data-bonv="${n.sdt}" inputmode="decimal" value="${tien((B[n.sdt]||{}).v)}" placeholder="0" aria-label="Thưởng thêm ${esc(n.ten||'')}"></td></tr>`).join('')}</tbody></table></div>
-    <small style="color:var(--muted)">Gõ <b>6</b> = 6 triệu, <b>5.5</b> = 5,5 triệu, hoặc gõ đủ số. Lương cơ bản để trống / 0 = không lương cơ bản (VD nhân viên hãng): chỉ chấm công + thưởng doanh số. Thưởng thêm chỉ tính cho ${ccTen(th)}.</small>
+    <div style="overflow-x:auto"><table class="cctb ccbl"><thead><tr><th>Nhân viên</th><th>Lương CB</th><th>Theo giờ</th><th>Thưởng</th></tr></thead><tbody>${N.map(n=>`<tr><td><b>${esc(n.ten||n.sdt)}</b></td><td><input class="ccin" data-cbnv="${n.sdt}" inputmode="decimal" value="${tien((L.nv[n.sdt]||{}).cb!=null?(L.nv[n.sdt]||{}).cb:X[n.sdt].cb)}" placeholder="0" aria-label="Lương cơ bản ${esc(n.ten||'')}"></td><td><input class="ccin" data-gionv="${n.sdt}" inputmode="decimal" value="${tien((L.nv[n.sdt]||{}).gio)}" placeholder="—" aria-label="Lương theo giờ ${esc(n.ten||'')}"></td><td><input class="ccin" data-bonv="${n.sdt}" inputmode="decimal" value="${tien((B[n.sdt]||{}).v)}" placeholder="0" aria-label="Thưởng thêm ${esc(n.ten||'')}"></td></tr>`).join('')}</tbody></table></div>
+    <small style="color:var(--muted)">Gõ <b>6</b> = 6 triệu, <b>5.5</b> = 5,5 triệu, hoặc gõ đủ số. Lương cơ bản để trống / 0 = không lương cơ bản (VD nhân viên hãng): chỉ chấm công + thưởng doanh số. Thưởng thêm chỉ tính cho ${ccTen(th)}.<br><b>Ca theo giờ:</b> điền đơn giá 1 giờ (gõ <b>25</b> = 25.000đ/giờ) → lương = đơn giá × giờ làm thực tế theo chấm công, không theo lương tháng. Để trống = tính theo tháng như cũ.</small>
     <button class="btn" type="submit">Lưu & tính lương</button></form>`}
-  h+=N.map(n=>{const x=X[n.sdt],tl=x.loai==='hang'?['Không lương CB','a']:['Lương CB '+(x.cb/1e6).toLocaleString('vi-VN')+'tr','g'];
-    return `<div class="ccnv"><div class="h"><div style="min-width:0"><b>${esc(n.ten||n.sdt)}</b> <span class="pill ${tl[1]}" style="white-space:nowrap">${tl[0]}</span><br><small style="color:var(--muted);font-size:12.5px">${x.loai==='hang'?'Chấm công + thưởng doanh số':money(x.cb)+' · '+ccDinhMuc(ch?{chuan:x.chuan,gioNgay:L.chung.gioNgay}:L.chung)}</small></div><div class="cctot num">${money(x.tong)}</div></div>
+  h+=N.map(n=>{const x=X[n.sdt],tl=x.loai==='gio'?['Theo giờ '+money(x.dg)+'/giờ','b']:x.loai==='hang'?['Không lương CB','a']:['Lương CB '+(x.cb/1e6).toLocaleString('vi-VN')+'tr','g'];
+    return `<div class="ccnv"><div class="h"><div style="min-width:0"><b>${esc(n.ten||n.sdt)}</b> <span class="pill ${tl[1]}" style="white-space:nowrap">${tl[0]}</span><br><small style="color:var(--muted);font-size:12.5px">${x.loai==='gio'?'Ca theo giờ · '+ccG(x.h)+' đã làm':x.loai==='hang'?'Chấm công + thưởng doanh số':money(x.cb)+' · '+ccDinhMuc(ch?{chuan:x.chuan,gioNgay:L.chung.gioNgay}:L.chung)}</small></div><div class="cctot num">${money(x.tong)}</div></div>
       <div style="margin-top:10px">${ccLuongHtml(x,0,!!ch)}</div></div>`}).join('');
   if(ch)h+=`<div class="ccrule" style="margin-top:10px">🔒 Đã chốt — không sửa lương, Bonus, giải trình ${ccTen(th)} được nữa. Nhân viên thấy "Đã chốt".</div>`;
   else if(ccChotHoi)h+=`<div class="cccf"><b>Chốt lương ${ccTen(th)} = ${money(tong)}?</b><span>Sau khi chốt: khoá số, không sửa Cài lương / Bonus / giải trình của tháng này; nhân viên thấy "Đã chốt"; lưu vào lịch sử.</span><div class="two"><button class="btn" data-ccchotok="1">Chốt lương</button><button class="ghost" data-ccchothuy="1">Huỷ</button></div></div>`;
@@ -4737,6 +4740,7 @@ function ccBangLuong(N){const L=ccL(),th=ccTh,ch=L.chot[th],cho=CC.gt.filter(g=>
 /* ----- sự kiện ----- */
 const ccNum=v=>+String(v||'').replace(/[^\d,]/g,'').replace(',','.')||0;
 /* tiền gõ tắt: 6 → 6 triệu, 5.5 / 5,5 → 5,5 triệu; số đủ (6.000.000) giữ nguyên */
+function ccGioTien(v){const n=ccNum(String(v||'').trim());return n>0&&n<1000?Math.round(n*1000):n}/* 29/11 ca theo giờ: gõ 25 = 25.000đ/giờ */
 function ccTien(v){const t=String(v||'').trim();if(!t)return 0;if(/^\d{1,3}([.,]\d{1,2})?$/.test(t)&&parseFloat(t.replace(',','.'))<1000)return Math.round(parseFloat(t.replace(',','.'))*1e6);return ccNum(t)}
 document.addEventListener('change',e=>{const i=e.target;if(i.classList&&i.classList.contains('ccin')){const v=ccTien(i.value);i.value=v?v.toLocaleString('vi-VN'):''}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ccall]');if(!b)return;const v=+b.dataset.ccall;document.querySelectorAll('[data-cbnv]').forEach(i=>i.value=v?v.toLocaleString('vi-VN'):'');toast(v?'Đã điền '+v/1e6+' triệu cho cả bảng — sửa riêng ai khác rồi bấm Lưu':'Đã để không lương cơ bản cho cả bảng')});
@@ -4768,11 +4772,11 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!/^fCc/.test(f.
   if(f.id==='fCcLuong'){const ngay=ccNum($('ccNgay').value),gioNgay=CC_GIO,pMay=ccNum($('ccMay').value),pKhac=ccNum($('ccKhac').value);
     if(![26,28,30].includes(ngay)){toast('Chọn định mức 26, 28 hoặc 30 ngày');return}if(pMay>20||pKhac>20){toast('% thưởng tối đa 20%');return}
     L.chung={ngay,gioNgay,chuan:Math.round(ngay*gioNgay*10)/10,pMay,pKhac,cb:0};const B=L.bonus[ccTh]=L.bonus[ccTh]||{};let sai='';
-    f.querySelectorAll('[data-cbnv]').forEach(i=>{const v=ccTien(i.value);if(v>200e6)sai='Lương cơ bản quá lớn';L.nv[i.dataset.cbnv]={cb:v}});
+    f.querySelectorAll('[data-cbnv]').forEach(i=>{const v=ccTien(i.value);if(v>200e6)sai='Lương cơ bản quá lớn';const gi=f.querySelector(`[data-gionv="${i.dataset.cbnv}"]`),g=ccGioTien(gi?gi.value:'');if(g>2e6)sai='Lương theo giờ quá lớn';L.nv[i.dataset.cbnv]=g>0?{cb:v,gio:g}:{cb:v}});
     f.querySelectorAll('[data-bonv]').forEach(i=>{const v=ccTien(i.value);if(v>50e6)sai='Thưởng thêm tối đa 50 triệu';if(v)B[i.dataset.bonv]={v,note:(B[i.dataset.bonv]||{}).note||''};else delete B[i.dataset.bonv]});
     if(sai){toast(sai);return}ccLuu('Đã lưu — bảng lương đã tính lại');return}
   if(f.id==='fCcChung'){const o=ccDocLuong('cc');if(!o)return;L.chung=o;ccSuaChung=null;ccLuu('Đã lưu mức lương chung');return}
-  if(f.id==='fCcNv'){const sd=f.dataset.sdt,ap=$('ccAp').value;if(ap==='rieng'){const cb=ccNum($('crCb').value);if(!(cb>0)){toast('Chọn hoặc điền mức lương riêng');return}L.nv[sd]={loai:'shop',rieng:{cb}}}else L.nv[sd]={loai:ap==='hang'?'hang':'shop',rieng:null};ccSua=null;ccLuu('Đã lưu lương của nhân viên');return}
+  if(f.id==='fCcNv'){const sd=f.dataset.sdt,ap=$('ccAp').value;if(ap==='rieng'){const cb=ccNum($('crCb').value);if(!(cb>0)){toast('Chọn hoặc điền mức lương riêng');return}L.nv[sd]={loai:'shop',rieng:{cb}}}else L.nv[sd]={loai:ap==='hang'?'hang':'shop',rieng:null,...(ap!=='hang'&&(L.nv[sd]||{}).gio?{gio:L.nv[sd].gio}:{})};ccSua=null;ccLuu('Đã lưu lương của nhân viên');return}
   if(f.id==='fCcBo'){const s=f.dataset.sdt,v=ccNum($('ccBo').value);if(v>50000000){toast('Bonus tối đa 50 triệu');return}const B=L.bonus[ccTh]=L.bonus[ccTh]||{};if(v)B[s]={v,note:$('ccBn').value.trim().slice(0,80)};else delete B[s];ccSua=null;ccLuu(v?'Đã thêm Bonus '+money(v):'Đã bỏ Bonus');return}
   if(f.id==='fCcGt'){const ra=$('ccGtRa').value,ly=$('ccGtLy').value.trim(),ngay=f.dataset.ngay,vao=f.dataset.vao;if(!ly){toast('Ghi lý do ngắn để chủ shop duyệt');return}
     const [a,b]=vao.split(':').map(Number),[c,dd]=ra.split(':').map(Number);if(c*60+dd<=a*60+b){toast('Giờ ra phải sau giờ vào '+vao);return}
