@@ -1350,18 +1350,20 @@ function nvApply(o){if(o&&o.kind==='nhap'){/* 04/11 phiếu nhập của nhân v
     else db.don.push({...base,loai:c.loai,ten:c.ten,giaBan:+c.giaBan,giaVon:+c.giaVon||0,soTien:+c.soTien||0,uocTinh:c.uocTinh})});
   if(tr.length){const f=db.don.find(x=>x.bill===o.id);if(f)f.note=(f.note?f.note+' · ':'')+'⚠ IMEI đã bán trước đó: '+tr.join(', ')}
   return 1}
-async function nvSync(){if(nvBusy||NV||XEM||!GG.token||db.sample)return;if(typeof TRAM!=='undefined'&&TRAM.bat()&&!TRAM.chinh())return;/* 21/11 trạm: chỉ máy chính nhận đơn PG (tránh 2 máy cùng trừ tồn) */nvBusy=true;
+const NV_NHUONG=5*60e3;/* 29/11 anh Thái "làm luôn": máy phụ cũng kéo đơn NV — nhường máy chính 5 phút đầu (tránh 2 máy cùng trừ tồn), quá 5 phút máy nào mở app cũng kéo */
+function nvTuoi(o){const g=String(o&&o.gio||'0:00').split(':'),t=new Date(String(o&&o.ngay||todayIso())+'T'+String(+g[0]||0).padStart(2,'0')+':'+String(+g[1]||0).padStart(2,'0')+':00').getTime();return isNaN(t)?Infinity:Date.now()-t}
+async function nvSync(){if(nvBusy||NV||XEM||!GG.token||db.sample)return;const phu=typeof TRAM!=='undefined'&&TRAM.bat()&&!TRAM.chinh();/* 21/11 trạm: máy chính nhận đơn PG ngay; 29/11: máy phụ nhận đơn đã chờ >5 phút */nvBusy=true;
   try{const ton={shop:{ten:db.shop.ten,bh:db.shop.bh,pct:db.shop.pct,mod:db.shop.mod,brands:db.shop.brands,bank:db.shop.bank,kho:db.shop.kho,km:kmChay(),web:linkNgan()},
       may:stock().map(m=>({imei:m.imei,ten:m.ten,hang:m.hang,giaBan:m.giaBan||0})),hang:db.hang.filter(h=>h.sl>0).map(h=>({id:h.id,ten:h.ten,nhom:h.nhom,loai:h.loai,sl:h.sl,giaBan:h.giaBan||0,min:h.min,...(h.ma?{ma:h.ma}:{})}))};
     const mq=nvMkQ(),gui=Object.keys(mq),kq=(db.shop.nhapKq||[]).slice();const ccP=typeof ccPay==='function'?sgTry(ccPay):null;const ackGui=nvAckOk();const r=await nvPost({act:'nvSync',token:GG.token,nv:(db.shop.nv||[]).map(x=>mq[x.sdt]?{...x,mk:mq[x.sdt]}:x),ton,ack:ackGui,nhapKq:kq,...(ccP?{cc:ccP}:{})});
     if(!r.ok){nvLastMsg='Chưa đồng bộ được: '+(r.msg||'lỗi máy chủ');return}
     if(r.cc&&typeof ccNhan==='function')sgTry(()=>ccNhan(r.cc,ccP));
     {const q=nvMkQ();gui.forEach(k=>{if(q[k]===mq[k])delete q[k]});nvMkSet(q)}nvCoMk={};(r.nv||[]).forEach(x=>nvCoMk[x.sdt]=!!x.coMk);
-    if(kq.length){db.shop.nhapKq=(db.shop.nhapKq||[]).filter(x=>!kq.some(y=>y.id===x.id));Store.save(db)}nvAck=nvAck.filter(id=>!ackGui.includes(id));nvAckN=nvAckN.filter(id=>!ackGui.includes(id));nvNhapMoi=0;let n=0;(r.don||[]).forEach(o=>{n+=nvApply(o);if(o&&o.kind==='nhap'){if(!nvAckN.includes(o.id))nvAckN.push(o.id)}else if(!nvAck.includes(o.id))nvAck.push(o.id)});
+    if(kq.length){db.shop.nhapKq=(db.shop.nhapKq||[]).filter(x=>!kq.some(y=>y.id===x.id));Store.save(db)}nvAck=nvAck.filter(id=>!ackGui.includes(id));nvAckN=nvAckN.filter(id=>!ackGui.includes(id));nvNhapMoi=0;let n=0,cho=0;(r.don||[]).forEach(o=>{if(phu&&o&&o.kind!=='nhap'&&nvTuoi(o)<NV_NHUONG){cho++;return}/* chưa ack → máy chính / lần sau nhận */n+=nvApply(o);if(o&&o.kind==='nhap'){if(!nvAckN.includes(o.id))nvAckN.push(o.id)}else if(!nvAck.includes(o.id))nvAck.push(o.id)});
     if(nvNhapMoi){Store.save(db);if(GG.token&&GG.sheetId)GG.queue();toast('📥 Nhân viên gửi '+nvNhapMoi+' phiếu nhập — vào Kho hàng để duyệt');if(!n)render()}
     if(r.trung&&r.trung.length)toast('Số '+r.trung.join(', ')+' đang là nhân viên của shop khác');
-    nvLastMsg='Đồng bộ lúc '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+(n?' · nhận '+n+' đơn nhân viên':'');
-    if(n){db.shop.nvCo=1;Store.save(db);if(GG.token&&GG.sheetId)GG.queue();toast('Nhận '+n+' đơn nhân viên bán');render();setTimeout(nvSync,1500)}
+    nvLastMsg='Đồng bộ lúc '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+(n?' · nhận '+n+' đơn nhân viên':'')+(cho?' · '+cho+' đơn mới chờ máy chính':'');
+    if(n){db.shop.nvCo=1;save()/* 29/11: qua save() → TRAM.ghi gửi đơn NV sang máy khác (trước chỉ Store.save + Drive: máy phụ không bao giờ thấy đơn NV đi đường máy chủ) */;toast('Nhận '+n+' đơn nhân viên bán');render();setTimeout(nvSync,1500)}
     else if(view==='more'&&more==='nvch')render()}
   catch(e){nvLastMsg='Chưa đồng bộ được, kiểm tra mạng'}finally{nvBusy=false}}
 setInterval(()=>{if(!NV&&!XEM&&GG.token&&((db.shop.nv||[]).length||db.shop.nvCo))nvSync()},60000);
@@ -3428,7 +3430,7 @@ document.addEventListener('focusin',e=>{if(e.target.id==='scSp'){kmLoad();if(e.t
 </script>
 <script>
 /* 26/10 anh Thái: TỰ CẬP NHẬT — mở app / quay lại app thì so bản trên shopgon.vn (ver.json), khác là tải bản mới ngay. Mỗi lần đẩy code phải đổi BUILD + app/ver.json cùng giá trị. */
-const BUILD='20261129-1330';let verLuc=0;
+const BUILD='20261129-1430';let verLuc=0;
 async function verCheck(){if(Date.now()-verLuc<60000)return;verLuc=Date.now();try{const r=await fetch('/app/ver.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();
   if(v.b&&v.b!==BUILD){let n=0;try{n=+sessionStorage.getItem('sg_rl')||0}catch(_){}if(Date.now()-n<120000)return;try{sessionStorage.setItem('sg_rl',String(Date.now()))}catch(_){}
     if(typeof cart!=='undefined'&&cart.length)return;location.reload()}}catch(_){}}
