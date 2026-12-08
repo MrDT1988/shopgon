@@ -1346,7 +1346,7 @@ function nvApply(o){if(o&&o.kind==='nhap'){/* 04/11 phiếu nhập của nhân v
   n0.forEach((c,i)=>{const base={id:'nv-'+o.id+'-'+i/* 09/11 v4: mã cố định → 2 máy chủ cùng nhận 1 đơn NV không thành 2 đơn */,bill:o.id,ngay:o.ngay||todayIso(),gio:o.gio||'',khach:o.khach||'',sdt:o.sdtKh||'',tt:o.tt||'Tiền mặt',huy:null,nv:o.nv||'',nvTen:o.nvTen||''};if(i===0&&+o.no)base.no=+o.no;if(i===0&&+c.tmPart)base.tmPart=+c.tmPart;if(c.tg&&typeof c.tg==='object'){const g=c.tg;Object.assign(base,{cty:String(g.cty||''),traTruoc:+g.traTruoc||0,ttTruoc:String(g.ttTruoc||''),kyHan:+g.kyHan||0,maHS:String(g.maHS||''),tgTT:TG_STEPS.includes(g.tgTT)?g.tgTT:'Chờ duyệt',tgTong:+g.tgTong||0,tgLog:Array.isArray(g.tgLog)?g.tgLog.slice(0,5):[]})}
     if(c.loai==='may'){const m=db.may.find(x=>x.imei===c.imei);if(m&&m.tt!=='ton')tr.push(c.imei);if(m)m.tt='ban';db.don.push({...base,loai:'may',imei:c.imei,ten:c.ten,hang:c.hang,giaBan:+c.giaBan,giaVon:m?m.giaNhap:0,bh:c.bh,note:m&&m.tt!=='ban'?'':''})}
     else if(c.hangId){const h=db.hang.find(x=>x.id===c.hangId);const sl=+c.sl||1;if(h)h.sl-=sl;db.don.push({...base,loai:c.loai,ten:c.ten,hangId:c.hangId,sl,giaBan:+c.giaBan,giaVon:h?h.giaNhap*sl:(+c.giaVon||0),...(c.lkSc?{lkSc:1}:{})})}
-    else if(c.loai==='thu'){if(!db.may.some(x=>x.imei===c.imei))db.may.push({imei:c.imei,ten:String(c.ten||'').replace(/^Thu máy cũ: /,'').replace(/ \(.*\)$/,'')+(/cũ/.test(c.ten)?'':' (cũ)'),hang:c.hang||'Khác',giaNhap:-(+c.giaBan),giaBan:0,ngayNhap:base.ngay,ncc:'Thu của khách (NV '+(o.nvTen||o.nv)+')',tt:'ton'});db.don.push({...base,loai:'thu',imei:c.imei,ten:c.ten,hang:c.hang,giaBan:+c.giaBan,giaVon:+c.giaBan})}
+    else if(c.loai==='thu'){mayVao({imei:c.imei,ten:String(c.ten||'').replace(/^Thu máy cũ: /,'').replace(/ \(.*\)$/,'')+(/cũ/.test(c.ten)?'':' (cũ)'),hang:c.hang||'Khác',giaNhap:-(+c.giaBan),giaBan:0,ngayNhap:base.ngay,ncc:'Thu của khách (NV '+(o.nvTen||o.nv)+')',tt:'ton'});db.don.push({...base,loai:'thu',imei:c.imei,ten:c.ten,hang:c.hang,giaBan:+c.giaBan,giaVon:+c.giaBan})}
     else db.don.push({...base,loai:c.loai,ten:c.ten,giaBan:+c.giaBan,giaVon:+c.giaVon||0,soTien:+c.soTien||0,uocTinh:c.uocTinh})});
   if(tr.length){const f=db.don.find(x=>x.bill===o.id);if(f)f.note=(f.note?f.note+' · ':'')+'⚠ IMEI đã bán trước đó: '+tr.join(', ')}
   return 1}
@@ -2407,7 +2407,7 @@ document.addEventListener('click',e=>{
     cart.forEach(c=>{const base={id:uid(),bill,ngay:todayIso(),gio,khach:cartKhach.trim(),sdt:cartSdt.trim(),tt:'Tiền mặt',huy:null};
       if(c.type==='may'){const m=db.may.find(x=>x.imei===c.imei);if(m)m.tt='ban';db.don.push({...base,loai:'may',imei:c.imei,ten:c.ten,hang:c.hang,giaBan:c.gia,giaVon:c.von,bh:c.bh,...(c.chia?{chia:1}:{})})}
       else if(c.type==='hang'){const h=db.hang.find(x=>x.id===c.hangId);if(h)h.sl-=c.sl;db.don.push({...base,loai:c.nhom,ten:c.ten+(c.sl>1?' ×'+c.sl:''),hangId:c.hangId,sl:c.sl,giaBan:c.gia*c.sl,giaVon:c.von*c.sl})}
-      else if(c.type==='thu'){if(!db.may.some(x=>x.imei===c.imei))db.may.push({imei:c.imei,ten:c.ten,hang:c.hang,giaNhap:-c.gia,giaBan:c.gb||0,ngayNhap:todayIso(),ncc:'Thu của khách'+(cartKhach.trim()?': '+cartKhach.trim():''),tt:'ton'});db.don.push({...base,loai:'thu',imei:c.imei,ten:'Thu máy cũ: '+c.ten+(c.note?' ('+c.note+')':''),hang:c.hang,giaBan:c.gia,giaVon:c.gia})}
+      else if(c.type==='thu'){mayVao({imei:c.imei,ten:c.ten,hang:c.hang,giaNhap:-c.gia,giaBan:c.gb||0,ngayNhap:todayIso(),ncc:'Thu của khách'+(cartKhach.trim()?': '+cartKhach.trim():''),tt:'ton'});db.don.push({...base,loai:'thu',imei:c.imei,ten:'Thu máy cũ: '+c.ten+(c.note?' ('+c.note+')':''),hang:c.hang,giaBan:c.gia,giaVon:c.gia})}
       else db.don.push({...base,loai:c.nhom,ten:c.ten,giaBan:c.gia,giaVon:c.von,uocTinh:c.uocTinh})});
     cart=[];cartKhach='';cartSdt='';kmOpen=false;kmQ='';save();render();banXongFx();openReceipt(bill);return}
   if(b.dataset.rm){rptMode=b.dataset.rm;rptSel=null;hlOpen=null;render();return}
@@ -2470,7 +2470,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.tgnext){const d=db.don.find(x=>x.id===b.dataset.tgnext);d.tgTT=TG_STEPS[TG_STEPS.indexOf(d.tgTT)+1];const n0=new Date();(d.tgLog=d.tgLog||[{tt:'Chờ duyệt',ngay:d.ngay,gio:d.gio}]).push({tt:d.tgTT,ngay:todayIso(),gio:n0.getHours()+':'+String(n0.getMinutes()).padStart(2,'0')});save();render();toast('Đã chuyển: '+d.tgTT);return}
   if(b.dataset.cancel){cancelId=b.dataset.cancel;render();setTimeout(()=>$('cReason')&&$('cReason').focus(),0);return}
   if(b.dataset.cancelok){const r=$('cReason').value.trim();if(!r){$('cReason').focus();toast('Ghi lý do hủy trước');return}
-    const d=db.don.find(x=>x.id===b.dataset.cancelok);if(d.loai==='thu'){const m=db.may.find(x=>x.imei===d.imei);if(m&&m.tt!=='ton'){toast('Máy cũ này đã bán lại, không hủy được');return}db.may=db.may.filter(x=>!(x.imei===d.imei&&x.tt==='ton'))}d.huy=r;if(d.loai==='may'){const m=db.may.find(x=>x.imei===d.imei);if(m)m.tt='ton';if(d.imei)giuImei([d.imei],'mo')}if(d.hangId){const h=db.hang.find(x=>x.id===d.hangId);if(h)h.sl+=d.sl||1}cancelId=null;save();render();toast('Đã hủy đơn');return}
+    const d=db.don.find(x=>x.id===b.dataset.cancelok);if(d.loai==='thu'){const m=db.may.find(x=>x.imei===d.imei);if(m&&m.tt!=='ton'){toast('Máy cũ này đã bán lại, không hủy được');return}mayBo(x=>x.imei===d.imei&&x.tt==='ton')}if(donCuNhapLai(d)){toast(NL_MSG);return}d.huy=r;if(d.loai==='may'){const m=db.may.find(x=>x.imei===d.imei);if(m)m.tt='ton';if(d.imei)giuImei([d.imei],'mo')}if(d.hangId){const h=db.hang.find(x=>x.id===d.hangId);if(h)h.sl+=d.sl||1}cancelId=null;save();render();toast('Đã hủy đơn');return}
   if(b.dataset.reset){const k=b.dataset.reset;if(k==='ask'){resetAsk=true;render();return}if(k==='no'){resetAsk=false;render();return}
     if(k==='ok'){const wasS=db.sample,shop=wasS?{...emptyDb().shop}:db.shop;resetAsk=false;
       if(wasS&&GG.token&&GG.sheetId){db=emptyDb();db.shop=shop;Store.save(db);toast('Đang mở lại sổ thật trên Google Drive…');GG.pull().then(()=>{render();toast('Đã mở sổ thật của shop')}).catch(()=>toast('Chưa tải được sổ, kiểm tra mạng rồi thử lại'));go('home');return}
@@ -2484,11 +2484,11 @@ document.addEventListener('click',e=>{
   if(b.dataset.doi){doiId=b.dataset.doi;traId=null;cancelId=null;render();setTimeout(()=>$('dMoi')&&$('dMoi').focus(),0);return}
   if(b.dataset.tra){const x=db.don.find(o=>o.id===b.dataset.tra);if(x){trQ='SG'+String(x.bill||x.id).slice(-6).toUpperCase();trSel=null;sellMode='tra';more='menu';go('sell')}return}
   if(b.dataset.doix){doiId=traId=suaId=xoaBill=null;render();return}
-  if(b.dataset.doiok){const d=db.don.find(x=>x.id===b.dataset.doiok);const im=($('dMoi').value||'').replace(/\D/g,'');const m2=db.may.find(x=>x.imei===im&&x.tt==='ton');
+  if(b.dataset.doiok){const d=db.don.find(x=>x.id===b.dataset.doiok);if(donCuNhapLai(d)){toast(NL_MSG);return}const im=($('dMoi').value||'').replace(/\D/g,'');const m2=db.may.find(x=>x.imei===im&&x.tt==='ton');
     if(!m2){toast('Không thấy IMEI này trong kho');$('dMoi').focus();return}const bu=parseMoney($('dBu').value);const m1=db.may.find(x=>x.imei===d.imei);if(m1)m1.tt='loi';m2.tt='ban';
     const n0=new Date();db.don.push({id:uid(),bill:uid(),ngay:todayIso(),gio:n0.getHours()+':'+String(n0.getMinutes()).padStart(2,'0'),loai:'doi',imei:m2.imei,ten:'Đổi máy: '+m2.ten+' (thay máy …'+d.imei.slice(-6)+')',hang:m2.hang,giaBan:bu,giaVon:m2.giaNhap-(+d.giaVon||0),bh:d.bh,khach:d.khach,sdt:d.sdt,tt:'Tiền mặt',huy:null});
     d.doi=m2.imei;doiId=null;save();render();toast('Đã đổi sang '+m2.ten+(bu?' · khách bù '+money(bu):''));return}
-  if(b.dataset.traok){const d=db.don.find(x=>x.id===b.dataset.traok);const hoan=parseMoney($('rHoan').value);const loi=$('rLoi').checked;const m=db.may.find(x=>x.imei===d.imei);if(m)m.tt=loi?'loi':'ton';
+  if(b.dataset.traok){const d=db.don.find(x=>x.id===b.dataset.traok);if(donCuNhapLai(d)){toast(NL_MSG);return}const hoan=parseMoney($('rHoan').value);const loi=$('rLoi').checked;const m=db.may.find(x=>x.imei===d.imei);if(m)m.tt=loi?'loi':'ton';
     const n0=new Date();db.don.push({id:uid(),bill:uid(),ngay:todayIso(),gio:n0.getHours()+':'+String(n0.getMinutes()).padStart(2,'0'),loai:'tra',imei:d.imei,ten:'Trả hàng: '+d.ten,hang:d.hang,giaBan:-hoan,giaVon:-(+d.giaVon||0),khach:d.khach,sdt:d.sdt,tt:'Tiền mặt',huy:null});
     d.tra=1;traId=null;if(d.imei)giuImei([d.imei],'mo');save();render();toast('Đã nhận trả hàng · hoàn khách '+money(hoan)+(loi?' · máy vào mục chờ bảo hành':' · máy về kho'));return}
   if(b.dataset.loiok){const m=db.may.find(x=>x.imei===b.dataset.loiok);if(m)m.tt='ton';save();render();toast('Máy đã về kho');return}
@@ -2557,7 +2557,7 @@ document.addEventListener('submit',e=>{
     {const b0=$('aTen').dataset.ngoai==='1'?null:KMbad.get(ten.toLowerCase());if(b0){err.textContent='Máy này có '+[b0.nc>1?b0.nc+' cấu hình':'',b0.nm>1?b0.nm+' màu':''].filter(Boolean).join(' và ')+' — chọn đúng dòng có đủ cấu hình + màu trong gợi ý rồi mới quét IMEI.';sugRender(true);return}}
     if(!lines.length){err.textContent='Nhập ít nhất 1 IMEI.';return} if(!gn){err.textContent='Nhập giá nhập.';return}
     const bad=lines.filter(s=>s.length!==15);if(bad.length){err.textContent='IMEI phải đủ 15 số: '+bad.join(', ');return}
-    const dup=lines.filter(s=>db.may.some(m=>m.imei===s));if(dup.length){err.textContent='IMEI đã có trong kho: '+dup.join(', ');return}
+    const dup=lines.filter(imeiChan);if(dup.length){err.textContent='IMEI đang còn trong kho (chưa bán): '+dup.join(', ');return}
     const dupP=lines.filter(s=>PN.dong.some(d=>d.t==='may'&&(d.imeis||[]).includes(s)));if(dupP.length){err.textContent='IMEI đã có trong phiếu đang nhập: '+dupP.join(', ');return}
     const wrong=lines.filter(s=>!luhnOk(s));const fl=pnFill!==null?PN.dong[pnFill]:null;
     if(fl&&fl.t==='may'){fl.imeis=[...(fl.imeis||[]),...lines];fl.ten=ten;fl.gn=gn;if(gb)fl.gb=gb;fl.hang=$('aHang').value;if(fl.can&&fl.imeis.length>=fl.can)delete fl.can;pnFill=null}
@@ -2864,9 +2864,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
     suaId=null;save();renderMore();toast('Đã sửa');return}
   if(d.xoaok){const L=bill(d.xoaok);if(!L.length)return;
     if(L.some(x=>x.tra||x.doi||x.loai==='tra'||x.loai==='doi')){toast('Đơn đã đổi/trả hàng, không xóa được — dùng Hủy từng dòng');return}
+    if(L.some(x=>!x.huy&&donCuNhapLai(x))){toast(NL_MSG);return}
     for(const x of L)if(x.loai==='thu'&&!x.huy){const m=db.may.find(o=>o.imei===x.imei);if(m&&m.tt!=='ton'){toast('Máy cũ thu trong đơn đã bán lại, không xóa được');return}}
     L.forEach(x=>{if(x.huy)return;if(x.loai==='may'){const m=db.may.find(o=>o.imei===x.imei);if(m)m.tt='ton'}
-      else if(x.loai==='thu')db.may=db.may.filter(o=>!(o.imei===x.imei&&o.tt==='ton'));
+      else if(x.loai==='thu')mayBo(o=>o.imei===x.imei&&o.tt==='ton');
       if(x.hangId){const h=db.hang.find(o=>o.id===x.hangId);if(h)h.sl+=x.sl||1}});
     const ids=new Set(L.map(x=>x.id));db.don=db.don.filter(x=>!ids.has(x.id));xoaBill=null;histOpen=null;save();renderMore();toast('Đã xóa đơn, hàng đã trả lại kho');return}
   if(d.hsave){const L=bill(d.hsave);if(!L.length)return;const kh=$('hKh').value.trim(),sd=$('hSd').value.trim(),tt=$('hTt').value;L.forEach(x=>{x.khach=kh;x.sdt=sd;x.tt=tt});L[0].note=$('hNote').value.trim();L[0].no=parseMoney($('hNo').value);save();renderMore();toast(L[0].no?'Đã lưu · khách còn nợ '+money(L[0].no):'Đã lưu ghi chú');return}
@@ -2986,9 +2987,21 @@ function renderAdd(){if(NV){renderNvNhap();return}if(addTab==='cho'){renderPnCho
   if(fl&&addMode==='may')$('v-add').insertAdjacentHTML('afterbegin',`<div class="pnhint" style="border-color:var(--amber)">📷 Đang quét IMEI cho <b>${esc(fl.ten)}</b>${fl.can?` (còn thiếu ${fl.can-(fl.imeis||[]).length})`:''} · <button class="wlink" data-pnfillx="1" style="display:inline;padding:0">bỏ</button></div>`);
   $('v-add').insertAdjacentHTML('beforeend',renderDraft());if(PN.dong.length)$('v-add').insertAdjacentHTML('afterbegin',`<button class="pnbar" data-pngo="1">🧾 Phiếu đang nhập: <b>${PN.dong.length} dòng · ${money(pnTong(PN.dong))}</b><span>Xem & Lưu ▾</span></button>`);$('v-add').insertAdjacentHTML('afterbegin',addTabs());
   if(fl&&addMode==='may'){const a=$('aTen');if(a&&!a.value){a.value=fl.ten;a.dispatchEvent(new Event('input',{bubbles:true}))}const g=$('aGN');if(g&&!g.value&&fl.gn)g.value=fl.gn.toLocaleString('vi-VN')}}
+/* 08/12 anh Thái: máy đã BÁN (VD bán Shopee) rồi mua lại → cho NHẬP LẠI. Chỉ chặn IMEI còn trong shop (tồn / chờ bảo hành).
+   Dùng lại đúng dòng máy cũ (mỗi IMEI 1 dòng → đồng bộ không đụng); đơn bán cũ giữ giá vốn riêng → lãi lần trước không đổi.
+   m.truoc = trạng thái trước khi nhập lại (hủy/xóa phiếu nhập lại → trả về như cũ) · m.donCu = các đơn bán trước khi nhập lại (cấm hủy/đổi/trả/xóa). */
+const NHAP_LAI=['ban','chuyen'];
+function imeiChan(s){const m=db.may.find(x=>x.imei===s);return !!m&&!NHAP_LAI.includes(m.tt)}
+function mayVao(o){const m=db.may.find(x=>x.imei===o.imei);if(!m){db.may.push(o);return 1}if(!NHAP_LAI.includes(m.tt))return 0;
+  const t={};['tt','ten','hang','giaNhap','giaBan','ngayNhap','ncc','pn'].forEach(k=>{t[k]=m[k]===undefined?null:m[k]});
+  const cu=db.don.filter(d=>d.loai==='may'&&d.imei===o.imei).map(d=>d.id);
+  Object.assign(m,o,{truoc:t,donCu:[...new Set([...(m.donCu||[]),...cu])]});giuImei([o.imei],'mo');return 1}
+function mayBo(pred){db.may=db.may.filter(m=>{if(!pred(m))return true;if(!m.truoc)return false;Object.assign(m,m.truoc);m.truoc=null;return true})}
+function donCuNhapLai(d){const m=d&&d.imei&&db.may.find(x=>x.imei===d.imei);return !!(m&&(m.donCu||[]).includes(d.id))}
+const NL_MSG='Máy này đã nhập lại kho sau đơn này — không hủy/đổi/trả/xóa đơn bán cũ được';
 function pnCommit(){const L=PN.dong;const ed=PN.edit;if(!L.length&&!ed)return;if(!L.length){PN={dong:[],ncc:'',ngay:''};pnFill=null;pnSave();save();addTab='da';render();toast('Phiếu không còn dòng nào — đã xóa phiếu');return}const id=ed?ed.id:uid(),ngay=PN.ngay||todayIso(),ncc=(PN.ncc||'').trim();let nMay=0;
   const now=new Date(),gio=ed&&ed.gio?ed.gio:now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
-  L.forEach(d=>{if(d.t==='may'){(d.imeis||[]).forEach(imei=>{if(db.may.some(m=>m.imei===imei))return;db.may.push({imei,ten:d.ten,hang:d.hang||'Khác',giaNhap:d.gn,giaBan:d.gb||giaMau(d.ten)||giaMauGk(d.ten)||((tgCua(d.ten)||{}).ny||0),ngayNhap:ngay,ncc,tt:'ton',pn:id});nMay++});if(d.gb){const k=gk(d.ten);db.may.forEach(m=>{if(m.tt==='ton'&&gk(m.ten)===k)m.giaBan=d.gb});(db.shop.giaTay=db.shop.giaTay||{})[k]=1}delete d.can;return}
+  L.forEach(d=>{if(d.t==='may'){(d.imeis||[]).forEach(imei=>{if(mayVao({imei,ten:d.ten,hang:d.hang||'Khác',giaNhap:d.gn,giaBan:d.gb||giaMau(d.ten)||giaMauGk(d.ten)||((tgCua(d.ten)||{}).ny||0),ngayNhap:ngay,ncc,tt:'ton',pn:id}))nMay++});if(d.gb){const k=gk(d.ten);db.may.forEach(m=>{if(m.tt==='ton'&&gk(m.ten)===k)m.giaBan=d.gb});(db.shop.giaTay=db.shop.giaTay||{})[k]=1}delete d.can;return}
     let h=(d.id&&db.hang.find(x=>x.id===d.id))||db.hang.find(x=>x.ten===d.ten&&x.nhom===d.nhom);
     if(h){h.giaNhap=Math.round((h.giaNhap*Math.max(0,h.sl)+d.gn*d.sl)/(Math.max(0,h.sl)+d.sl));h.sl+=d.sl;if(d.gb)h.giaBan=d.gb;if(d.min)h.min=d.min;if(d.loai)h.loai=d.loai;h.ngayNhap=ngay}
     else{h={id:uid(),ten:d.ten,nhom:d.nhom||'pk',loai:d.loai||'',giaNhap:d.gn,giaBan:d.gb||0,sl:d.sl,min:d.min??5,ngayNhap:ngay};db.hang.push(h)}d.id=h.id});
@@ -3002,7 +3015,7 @@ function pnRestore(){const ed=PN.edit;if(!ed)return;(ed.back||[]).forEach(d=>{if
 /* gỡ phiếu khỏi kho: máy chưa bán bỏ ra, phụ kiện trừ lại số lượng; trả về các dòng còn gỡ được */
 function pnUndo(p){const back=[];let ban=0;
   (p.dong||[]).forEach(d=>{if(d.t==='may'){const ms=db.may.filter(m=>m.pn===p.id&&m.ten===d.ten);const ton=ms.filter(m=>m.tt==='ton').map(m=>m.imei);ban+=ms.length-ton.length;
-      db.may=db.may.filter(m=>!(m.pn===p.id&&m.ten===d.ten&&m.tt==='ton'));const sold=ms.filter(m=>m.tt!=='ton').map(m=>m.imei);if(ton.length||sold.length)back.push({...d,imeis:ton,daBan:sold});return}
+      mayBo(m=>m.pn===p.id&&m.ten===d.ten&&m.tt==='ton');const sold=ms.filter(m=>m.tt!=='ton').map(m=>m.imei);if(ton.length||sold.length)back.push({...d,imeis:ton,daBan:sold});return}
     const h=db.hang.find(x=>x.id===d.id);if(h){const tru=Math.min(d.sl,Math.max(0,h.sl));h.sl-=tru;if(tru)back.push({...d,sl:tru})}else back.push({...d,id:''})});
   db.pn=(db.pn||[]).filter(x=>x.id!==p.id);return {back,ban}}
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='pnNo'){PN.no=parseMoney(t.value);pnSave();return}if(t.id==='pnNcc'){PN.ncc=t.value;pnSave()}else if(t.id==='pnNgay'){PN.ngay=t.value;pnSave()}else if(t.id==='pnQ'){pnQ=t.value;renderDaNhap();const i=$('pnQ');i.focus();i.setSelectionRange(i.value.length,i.value.length)}});
@@ -3023,7 +3036,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(d.pnimx!==undefined){const x=PN.dong[+d.pnimx];if(!x)return;x.imeis.splice(+d.k,1);if(x.can)x.can=Math.max(0,x.can-1);if(!x.imeis.length&&!(x.daBan||[]).length)PN.dong.splice(+d.pnimx,1);pnSave();render();return}
   if(d.pnimadd!==undefined){pnImAdd(+d.pnimadd);return}});
 function pnImAdd(i){const x=PN.dong[i],el=$('pnIm'+i);if(!x||!el)return;const im=el.value.replace(/\D/g,'');if(im.length<6){toast('IMEI chưa đủ số');return}
-  if((x.imeis||[]).includes(im)||PN.dong.some(y=>(y.imeis||[]).includes(im))||db.may.some(m=>m.imei===im)){toast('IMEI này đã có trong kho / phiếu');el.value='';return}
+  if((x.imeis||[]).includes(im)||PN.dong.some(y=>(y.imeis||[]).includes(im))||imeiChan(im)){toast('IMEI này đang còn trong kho / phiếu');el.value='';return}
   (x.imeis=x.imeis||[]).push(im);pnSave();render();toast('Đã thêm IMEI …'+im.slice(-6));setTimeout(()=>{const n=$('pnIm'+i);if(n)n.focus()},0)}
 document.addEventListener('input',e=>{const t=e.target,ds=t.dataset;
   if(ds.pnimi!==undefined){if(/^\d{15}$/.test(t.value.trim()))pnImAdd(+ds.pnimi);return}
@@ -3092,12 +3105,12 @@ document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='fEdLo'&&f.id!
   const lines=[...new Set($('eImei').value.split(/[\s,;]+/).map(x=>x.replace(/\D/g,'')).filter(Boolean))];
   if(!ten){err.textContent='Nhập tên máy.';return}if(!gn){err.textContent='Nhập giá nhập.';return}
   const bad=lines.filter(x=>x.length!==15);if(bad.length){err.textContent='IMEI phải đủ 15 số: '+bad.join(', ');return}
-  const mine=new Set(ms.map(m=>m.imei)),dup=lines.filter(x=>!mine.has(x)&&db.may.some(m=>m.imei===x));if(dup.length){err.textContent='IMEI đã có ở lô khác: '+dup.join(', ');return}
+  const mine=new Set(ms.map(m=>m.imei)),dup=lines.filter(x=>!mine.has(x)&&imeiChan(x));if(dup.length){err.textContent='IMEI đang còn ở lô khác: '+dup.join(', ');return}
   const ton=ms.filter(m=>m.tt==='ton'),keep=new Set(lines),go2={ten,hang:$('eHang').value,giaNhap:gn,giaBan:parseMoney($('eGB').value),ncc:$('eNcc').value.trim(),ngayNhap:$('eNgay').value||ms[0].ngayNhap};
   const del=ton.filter(m=>!keep.has(m.imei)).length,moi=lines.filter(x=>!mine.has(x));
-  db.may=db.may.filter(m=>!(m.tt==='ton'&&mine.has(m.imei)&&!keep.has(m.imei)));
+  mayBo(m=>m.tt==='ton'&&mine.has(m.imei)&&!keep.has(m.imei));
   db.may.forEach(m=>{if(mine.has(m.imei)&&m.tt==='ton')Object.assign(m,go2)});
-  moi.forEach(imei=>db.may.push(Object.assign({imei,tt:'ton'},go2)));
+  moi.forEach(imei=>mayVao(Object.assign({imei,tt:'ton'},go2)));
   edLo=null;save();render();toast(`Đã lưu lô ${ten}`+(del?` · bỏ ${del} máy`:'')+(moi.length?` · thêm ${moi.length} máy`:''))});
 function prepOcr(x){const k=norm(x.khop),k2=norm(x.ten);
   if(x.loai==='may'){const t=[...new Set(db.may.map(m=>m.ten))].find(t=>norm(t)===k||norm(t)===k2);return Object.assign({},x,{ok:true,match:t||'',ten:t||x.ten})}
@@ -3174,7 +3187,7 @@ function xlsDoc(wb){const may=[],hang=[];let boQua=0,mau=0,khongTen=0;
       if(!(sl>0)){boQua++;continue}
       hang.push({ten,nhom:C.nhom!==undefined?xlsNhom(g('nhom')):'pk',sl,gn,gb,min:C.min!==undefined&&g('min')!==''?xNum(g('min')):5})}}
   return {may,hang,boQua,mau,khongTen}}
-function xlsVaoPhieu(K){const daCo=new Set(db.may.map(m=>m.imei));PN.dong.forEach(d=>(d.imeis||[]).forEach(x=>daCo.add(x)));
+function xlsVaoPhieu(K){const daCo=new Set(db.may.filter(m=>imeiChan(m.imei)).map(m=>m.imei));PN.dong.forEach(d=>(d.imeis||[]).forEach(x=>daCo.add(x)));
   let nMay=0,trung=0,canQuet=0,nccs=new Set(),ngoai=new Set();const nhom={};
   K.may.forEach(x=>{const moi=x.imeis.filter(i=>{if(daCo.has(i)){trung++;return false}daCo.add(i);return true});
     if(x.imeis.length&&!moi.length)return;if(x.ncc)nccs.add(x.ncc);const k=x.ten+'|'+x.hang+'|'+x.gn+'|'+x.gb;
@@ -3430,7 +3443,7 @@ document.addEventListener('focusin',e=>{if(e.target.id==='scSp'){kmLoad();if(e.t
 </script>
 <script>
 /* 26/10 anh Thái: TỰ CẬP NHẬT — mở app / quay lại app thì so bản trên shopgon.vn (ver.json), khác là tải bản mới ngay. Mỗi lần đẩy code phải đổi BUILD + app/ver.json cùng giá trị. */
-const BUILD='20261129-1430';let verLuc=0;
+const BUILD='20261208-0830';let verLuc=0;
 async function verCheck(){if(Date.now()-verLuc<60000)return;verLuc=Date.now();try{const r=await fetch('/app/ver.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();
   if(v.b&&v.b!==BUILD){let n=0;try{n=+sessionStorage.getItem('sg_rl')||0}catch(_){}if(Date.now()-n<120000)return;try{sessionStorage.setItem('sg_rl',String(Date.now()))}catch(_){}
     if(typeof cart!=='undefined'&&cart.length)return;location.reload()}}catch(_){}}
@@ -3462,7 +3475,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id==='trQ'){trQ=t.va
   else if(t.id==='trSl'){const n=Math.max(1,parseMoney(t.value)||1),u=+t.dataset.tru||0;const h=$('trHoan');if(h)h.value=(u*n).toLocaleString('vi-VN')}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.trpick!==undefined){trSel=d.trpick||null;renderSell();return}
-  if(d.trok){const x=db.don.find(o=>o.id===d.trok);if(!x)return;const sl=x.sl||1,con=sl-(x.traSl||0);const q=$('trSl')?Math.min(con,Math.max(1,parseMoney($('trSl').value)||1)):con;
+  if(d.trok){const x=db.don.find(o=>o.id===d.trok);if(!x)return;if(donCuNhapLai(x)){toast(NL_MSG);return}const sl=x.sl||1,con=sl-(x.traSl||0);const q=$('trSl')?Math.min(con,Math.max(1,parseMoney($('trSl').value)||1)):con;
     const hoan=parseMoney($('trHoan').value),loi=$('trLoi').checked,ly=$('trLyDo').value.trim();let vonTra=0;
     if(x.loai==='may'){const m=db.may.find(o=>o.imei===x.imei);if(m)m.tt=loi?'loi':'ton';vonTra=+x.giaVon||0}
     else if(x.hangId){const h=db.hang.find(o=>o.id===x.hangId);const u=sl?(+x.giaVon||0)/sl:0;if(!loi){if(h)h.sl+=q;vonTra=Math.round(u*q)}}
@@ -3672,7 +3685,7 @@ document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='fNvpMay'&&f.i
     if(inp.dataset.ngoai!=='1'&&KM&&!KM.some(x=>x.ten.toLowerCase()===ten.toLowerCase())&&!db.may.some(m=>m.ten===ten)){err.textContent='Chọn 1 dòng đúng máy + cấu hình + màu trong gợi ý, hoặc bấm "Máy ngoài danh sách".';sugRender(true);return}
     if(!L.length){err.textContent='Quét ít nhất 1 IMEI.';return}
     const bad=L.filter(s=>s.length!==15);if(bad.length){err.textContent='IMEI phải đủ 15 số: '+bad.join(', ');return}
-    const dup=L.filter(s=>db.may.some(m=>m.imei===s)||P.dong.some(d=>(d.imeis||[]).includes(s)));if(dup.length){err.textContent='IMEI đã có trong kho / phiếu: '+dup.join(', ');return}
+    const dup=L.filter(s=>imeiChan(s)||P.dong.some(d=>(d.imeis||[]).includes(s)));if(dup.length){err.textContent='IMEI đã có trong kho / phiếu: '+dup.join(', ');return}
     const km=(KM||[]).find(x=>x.ten.toLowerCase()===ten.toLowerCase());let hg=km&&km.hang?km.hang==='Apple'?'iPhone':km.hang:guessBrand(ten);if(!hg||hg==='Khác')hg=guessBrand2(ten)||hg||'Khác';
     nvpAddLine({t:'may',ten,hang:hg,imeis:L,sl:L.length});return}
   {const e0=hTimTen($('hTen').value);if(e0)$('hTen').value=e0.ten}const ten=$('hTen').value.trim(),nr=$('hNhom').value.split('|'),sl=parseInt($('hSl').value)||0,err=$('hErr');
@@ -3693,7 +3706,7 @@ function renderPnCho(){const L=pnCho();
 function pnChoKq(id,kq){db.shop.pnCho=pnCho().filter(x=>x.id!==id);(db.shop.nhapKq=db.shop.nhapKq||[]).push({id,kq});save();nvQueue(300)}
 function pnChoDuyet(id){const o=pnCho().find(x=>x.id===id);if(!o)return;const err=$('pcErr_'+id),val=a=>parseMoney((document.querySelector(`[${a}="${id}|${i}"]`)||{}).value||'');let i=0;
   const dong=[];for(i=0;i<(o.lines||[]).length;i++){const d=o.lines[i],gn=val('data-pcgn'),gb=val('data-pcgb');if(!gn){if(err)err.textContent='Nhập giá nhập cho '+d.ten+'.';return}
-    if(d.t==='may'){const dup=(d.imeis||[]).filter(s=>db.may.some(m=>m.imei===s));if(dup.length){if(err)err.textContent='IMEI đã có trong kho: '+dup.join(', ')+' — trả lại phiếu để nhân viên sửa.';return}dong.push({t:'may',ten:d.ten,hang:d.hang||guessBrand(d.ten)||'Khác',imeis:[...(d.imeis||[])],gn,gb})}
+    if(d.t==='may'){const dup=(d.imeis||[]).filter(imeiChan);if(dup.length){if(err)err.textContent='IMEI đang còn trong kho: '+dup.join(', ')+' — trả lại phiếu để nhân viên sửa.';return}dong.push({t:'may',ten:d.ten,hang:d.hang||guessBrand(d.ten)||'Khác',imeis:[...(d.imeis||[])],gn,gb})}
     else dong.push({t:'hang',id:d.id||'',ten:d.ten,nhom:d.nhom||'pk',loai:d.loai||'',sl:+d.sl||1,gn,gb})}
   const keep=PN,keepF=pnFill,keepT=addTab;PN={dong,ncc:((o.ncc||'')+' (NV '+(o.nvTen||o.nv||'')+')').trim(),ngay:o.ngay||todayIso()};pnFill=null;
   try{pnCommit()}finally{PN=keep;pnFill=keepF;addTab=keepT;pnSave()}
@@ -4178,7 +4191,7 @@ function dcLsHtml(){const di=dcDi(),den=dcDen();const row=(p,ra)=>{const c=dcDem
 function dcNhan(x){if(!x||dcDen().some(p=>p.ckId===x.id)||dcDi().some(p=>p.id===x.id))return 0;
   const id=uid(),ngay=todayIso(),n0=new Date(),gio=n0.getHours()+':'+String(n0.getMinutes()).padStart(2,'0'),ncc='Chuyển từ '+(x.tu||'shop khác');let nMay=0;const dong=[];
   x.dong.forEach(d=>{if(d.t==='may'){const got=[];(d.imeis||[]).forEach(imei=>{imei=String(imei);const cu=db.may.find(m=>m.imei===imei);
-      if(cu&&cu.tt!=='chuyen')return;const gb=giaMauGk(d.ten)||d.gb||0;
+      if(cu&&!NHAP_LAI.includes(cu.tt))return;const gb=giaMauGk(d.ten)||d.gb||0;
       if(cu)Object.assign(cu,{ten:d.ten,hang:d.hang||cu.hang,giaNhap:+d.gn||0,giaBan:cu.giaBan||gb,ngayNhap:ngay,ncc,tt:'ton',pn:id});
       else db.may.push({imei,ten:d.ten,hang:d.hang||'Khác',giaNhap:+d.gn||0,giaBan:gb,ngayNhap:ngay,ncc,tt:'ton',pn:id});got.push(imei);nMay++});
       if(got.length)dong.push({t:'may',ten:d.ten,hang:d.hang,gn:+d.gn||0,gb:0,imeis:got});return}
