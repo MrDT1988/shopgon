@@ -1,0 +1,66 @@
+rules_version = '2';
+// LK Mobile — hệ thống 3 trong 1 (giai đoạn 1, 19/12/2026)
+// Quyền: chu (chủ) · ql (quản lý) · nv (nhân viên). Ai chưa có hồ sơ nv/{uid} còn hiệu lực thì không đọc ghi gì.
+// Giá vốn nằm riêng ở von/ + vonpk/ → chỉ chủ và quản lý đọc được.
+// Không ai xoá cứng đơn/máy: huỷ đơn = ghi huy, có nhật ký.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function me() { return get(/databases/$(database)/documents/nv/$(request.auth.uid)).data; }
+    function hasMe() { return signed() && exists(/databases/$(database)/documents/nv/$(request.auth.uid)) && me().khoa != true; }
+    function q() { return me().q; }
+    function isChu() { return hasMe() && q() == 'chu'; }
+    function isQL() { return hasMe() && (q() == 'chu' || q() == 'ql'); }
+    function staff() { return hasMe(); }
+    function onlyKeys(ks) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(ks); }
+    // Gmail chủ cài lúc lắp đặt — chỉ các Gmail này được tự tạo hồ sơ chủ lần đầu
+    function ownerEmail() { return signed() && request.auth.token.email in ['lkmobileofficailstore@gmail.com', 'duythaiopppo@gmail.com']; }
+
+    match /cauhinh/{id} {
+      allow read: if staff();
+      allow write: if isChu();
+    }
+    match /nv/{uid} {
+      allow read: if signed() && (request.auth.uid == uid || isQL());
+      allow create: if (ownerEmail() && request.auth.uid == uid && request.resource.data.q == 'chu')
+                    || (isChu() && request.resource.data.q in ['ql', 'nv'])
+                    || (isQL() && request.resource.data.q == 'nv');
+      allow update: if isChu() || (isQL() && resource.data.q == 'nv' && request.resource.data.q == 'nv');
+      allow delete: if false;
+    }
+    match /may/{imei} {
+      allow read: if staff();
+      allow create: if isQL() && request.resource.data.keys().hasAll(['imei', 'ten', 'giaBan', 'tt']);
+      // nhân viên chỉ được đổi trạng thái khi bán
+      allow update: if isQL() || (staff() && onlyKeys(['tt', 'don', 'ngayBan']));
+      allow delete: if false;
+    }
+    match /hang/{id} {
+      allow read: if staff();
+      allow create: if isQL();
+      // nhân viên chỉ được trừ số lượng khi bán
+      allow update: if isQL() || (staff() && onlyKeys(['sl']));
+      allow delete: if false;
+    }
+    match /von/{imei} { allow read, write: if isQL(); }
+    match /vonpk/{id} { allow read, write: if isQL(); }
+    match /don/{id} {
+      allow read: if isQL() || (staff() && resource.data.nv == request.auth.uid);
+      allow create: if staff() && request.resource.data.nv == request.auth.uid;
+      allow update: if isQL();
+      allow delete: if false;
+    }
+    match /khach/{sdt} {
+      allow get: if staff();
+      allow list: if isQL();
+      allow create, update: if staff();
+      allow delete: if isChu();
+    }
+    match /pn/{id} { allow read, create: if isQL(); allow update, delete: if false; }
+    match /nhatky/{id} {
+      allow create: if staff() && request.resource.data.ai == request.auth.uid;
+      allow read: if isChu();
+      allow update, delete: if false;
+    }
+  }
+}
