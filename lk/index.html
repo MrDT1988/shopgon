@@ -126,12 +126,12 @@ function render() {
   if (S.me.khoa) return A.innerHTML = '<div class="wrap"><div class="card">Tài khoản đã bị khoá. Liên hệ chủ shop. <button class="btn" data-a="out">Đăng xuất</button></div></div>';
   if (S.me.moi) return A.innerHTML = `<div class="wrap"><div class="card" style="display:flex;flex-direction:column;gap:10px"><b>Tài khoản ${esc(S.user.email)} chưa được cấp quyền</b><div class="mut">Nhờ chủ shop thêm bạn ở mục Nhân viên. Nếu đây là Gmail chủ, bấm nút dưới để tạo hồ sơ chủ (chỉ làm 1 lần).</div><div style="display:flex;gap:8px"><button class="btn p" data-a="taochu">Tạo hồ sơ chủ</button><button class="btn" data-a="out">Đăng xuất</button></div></div></div>`;
   const giu = document.activeElement && document.activeElement.id, pos = giu && document.activeElement.selectionStart;
-  const tabs = [['ban', 'Bán hàng'], ['kho', 'Kho'], ['don', 'Đơn hôm nay']].concat(isQL() ? [['nv', 'Nhân viên']] : []);
+  const tabs = [['ban', 'Bán hàng'], ['kho', 'Kho'], ['don', 'Đơn hôm nay']].concat(isQL() ? [['nv', 'Nhân viên']] : []).concat(isChu() ? [['cd', 'Cài đặt']] : []);
   A.innerHTML = `<div class="top"><b>${esc(S.shop.ten)}</b><span class="mut">${esc(S.me.ten)} · ${S.me.q === 'chu' ? 'Chủ' : S.me.q === 'ql' ? 'Quản lý' : 'Nhân viên'}</span>
     <nav class="tabs">${tabs.map(([k, l]) => `<button class="tab ${S.view === k ? 'on' : ''}" data-a="view" data-k="${k}">${l}</button>`).join('')}<button class="tab" data-a="out">Thoát</button></nav></div>
     ${S.cho ? `<div class="bar y">${S.cho} thay đổi chưa lên máy chủ — đừng xoá app, đừng đăng xuất cho tới khi hết dòng này</div>` : ''}
     ${S.loiGhi ? `<div class="bar r">${esc(S.loiGhi)}</div>` : ''}
-    <div class="wrap">${S.view === 'ban' ? vBan() : S.view === 'kho' ? vKho() : S.view === 'don' ? vDon() : vNv()}</div>
+    <div class="wrap">${S.view === 'ban' ? vBan() : S.view === 'kho' ? vKho() : S.view === 'don' ? vDon() : S.view === 'cd' ? vCd() : vNv()}</div>
     ${S.hoaDon ? vHoaDon() : ''}${S.form ? vForm() : ''}`;
   if (giu && $('#' + giu)) { const e = $('#' + giu); e.focus(); try { e.setSelectionRange(pos, pos); } catch (_) {} }
 }
@@ -186,6 +186,19 @@ function vDon() {
   ${bc.trung.length ? `<div class="bar r" style="border-radius:10px">IMEI bán 2 lần (2 máy bán lúc mất mạng): ${bc.trung.map(x => esc(x.imei)).join(', ')} — kiểm lại và huỷ 1 đơn</div>` : ''}
   <section class="card"><table><thead><tr><th style="width:10%">Giờ</th><th style="width:40%">Hàng</th><th style="width:14%">NV</th><th style="width:16%">Thanh toán</th><th style="width:14%;text-align:right">Tiền</th><th style="width:6%"></th></tr></thead><tbody>
   ${S.don.map(d => `<tr style="${d.huy ? 'opacity:.45;text-decoration:line-through' : ''}"><td>${d.gio}</td><td>${d.lines.map(l => esc(l.ten) + (l.loai === 'pk' ? ' ×' + l.sl : '')).join('<br>')}${d.khach ? `<div class="mut">${esc(d.khach.ten)} ${esc(d.khach.sdt)}</div>` : ''}</td><td>${esc(d.nvTen)}</td><td>${esc(d.tt)}</td><td style="text-align:right"><b>${L.tien(d.tong)}</b></td><td>${isChu() && !d.huy ? `<button class="qb" data-a="huy" data-k="${esc(d.id)}" aria-label="Huỷ đơn">×</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="6" class="mut">Chưa có đơn hôm nay</td></tr>'}</tbody></table></section>`;
+}
+function vCd() {
+  const v = S.shop;
+  return `<form id="fCd" class="card" style="max-width:560px;display:flex;flex-direction:column;gap:10px"><b style="font-size:17px">Cài đặt cửa hàng</b>
+    <label class="mut">Tên anh (hiện trên đơn, hoá đơn)<input class="in" name="tenToi" value="${esc(S.me.ten)}"></label>
+    <label class="mut">Tên cửa hàng<input class="in" name="ten" value="${esc(v.ten || '')}"></label>
+    <label class="mut">Địa chỉ<input class="in" name="dc" value="${esc(v.dc || '')}"></label>
+    <label class="mut">SĐT cửa hàng<input class="in" name="sdt" inputmode="tel" value="${esc(v.sdt || '')}"></label>
+    <div style="display:flex;gap:8px"><label class="mut" style="flex:1">Mã ngân hàng (VietQR, vd: VCB, MB, TCB, ACB)<input class="in" name="nh" value="${esc(v.nh || '')}"></label>
+    <label class="mut" style="flex:1">Số tài khoản nhận tiền<input class="in" name="stk" inputmode="numeric" value="${esc(v.stk || '')}" autocomplete="off"></label></div>
+    <label class="mut">Tên chủ tài khoản<input class="in" name="ctk" value="${esc(v.ctk || '')}"></label>
+    <div class="mut">Có mã ngân hàng + số tài khoản thì hoá đơn chuyển khoản tự hiện mã QR đúng số tiền.</div>
+    <button class="btn p">Lưu cài đặt</button></form>`;
 }
 function vNv() {
   return `<div><button class="btn p" data-a="fNv">+ Thêm nhân viên</button></div><section class="card"><table><thead><tr><th style="width:30%">Tên</th><th style="width:40%">Email</th><th style="width:15%">Quyền</th><th style="width:15%"></th></tr></thead><tbody>
@@ -278,6 +291,12 @@ document.addEventListener('submit', async (ev) => {
     try { await FB.setPersistence(auth, FB.browserLocalPersistence); await FB.signInWithEmailAndPassword(auth, v.e.trim(), v.p); }
     catch (e) { $('#lgErr').textContent = 'Sai email hoặc mật khẩu (' + (e.code || '') + ')'; }
     return;
+  }
+  if (f.id === 'fCd') {
+    const d = { ten: v.ten.trim() || 'LK Mobile', dc: v.dc.trim(), sdt: v.sdt.trim(), nh: v.nh.trim().toUpperCase(), stk: v.stk.replace(/\s/g, ''), ctk: v.ctk.trim() };
+    const ops = [{ op: 'set', path: 'cauhinh/shop', data: d, merge: true }];
+    if (v.tenToi.trim() && v.tenToi.trim() !== S.me.ten) { ops.push({ op: 'update', path: 'nv/' + S.user.uid, data: { ten: v.tenToi.trim() } }); S.me.ten = v.tenToi.trim(); }
+    ghi(ops, 'Sửa cài đặt cửa hàng'); S.shop = { ...S.shop, ...d }; toast('Đã lưu cài đặt'); return render();
   }
   if (f.id === 'fMay') {
     const c = S.form.chon || { ten: (S.form.tim || '').trim(), hang: '', anh: '' };
