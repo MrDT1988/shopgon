@@ -14,7 +14,7 @@
   L.themMay = (cart, m) => {
     if (!m || m.tt !== 'ton') return { cart, loi: 'Máy không còn trong kho' };
     if (cart.some(l => l.loai === 'may' && l.imei === m.imei)) return { cart, loi: 'Máy này đã có trong đơn' };
-    return { cart: cart.concat([{ loai: 'may', imei: m.imei, ten: m.ten, gia: L.so(m.giaBan), giaLe: L.so(m.giaBan), giaSi: L.so(m.giaSi), sl: 1 }]) };
+    return { cart: cart.concat([{ loai: 'may', imei: m.imei, ten: m.ten, gia: L.so(m.giaBan), giaLe: L.so(m.giaBan), giaSi: L.so(m.giaSi), giaSan: L.so(m.giaSan), sl: 1 }]) };
   };
   L.themPk = (cart, h, n) => {
     n = n || 1; const ton = L.so(h.sl);
@@ -23,7 +23,7 @@
     if (co + n > ton) return { cart, loi: 'Chỉ còn ' + ton + ' ' + h.ten };
     if (i >= 0) { const c = cart.slice(); c[i] = { ...c[i], sl: co + n }; if (c[i].sl <= 0) c.splice(i, 1); return { cart: c }; }
     if (n <= 0) return { cart };
-    return { cart: cart.concat([{ loai: 'pk', id: h.id, ten: h.ten, gia: L.so(h.giaBan), giaLe: L.so(h.giaBan), giaSi: L.so(h.giaSi), sl: n }]) };
+    return { cart: cart.concat([{ loai: 'pk', id: h.id, ten: h.ten, gia: L.so(h.giaBan), giaLe: L.so(h.giaBan), giaSi: L.so(h.giaSi), giaSan: L.so(h.giaSan), sl: n }]) };
   };
   L.tong = (cart) => cart.reduce((t, l) => t + L.so(l.gia) * l.sl, 0);
 
@@ -46,13 +46,14 @@
   };
 
   /* Đơn: trả về danh sách thao tác ghi (để app chuyển sang writeBatch, test kiểm được) */
-  L.taoDon = ({ cart, tt, khach, nv, nvTen, now, id, kenh }) => {
+  L.taoDon = ({ cart, tt, khach, nv, nvTen, now, id, kenh, san, maSan }) => {
     if (!cart.length) throw new Error('Đơn trống');
     now = now || new Date(); id = id || ('d' + L.uid());
     const ngay = L.ngay(now);
     const lines = cart.map(l => ({ loai: l.loai, imei: l.imei || '', id: l.id || '', ten: l.ten, gia: L.so(l.gia), sl: l.sl }));
     const k = khach && L.so(khach.sdt) ? { sdt: String(khach.sdt).replace(/\D/g, ''), ten: (khach.ten || '').trim() } : null;
-    const don = { id, ngay, gio: L.gio(now), thang: ngay.slice(0, 7), lines, tong: L.tong(cart), tt: tt || 'Tiền mặt', nv, nvTen: nvTen || '', khach: k, huy: null, kenh: kenh === 'si' ? 'si' : 'le' };
+    const don = { id, ngay, gio: L.gio(now), thang: ngay.slice(0, 7), lines, tong: L.tong(cart), tt: tt || 'Tiền mặt', nv, nvTen: nvTen || '', khach: k, huy: null, kenh: ['si', 'san'].includes(kenh) ? kenh : 'le' };
+    if (don.kenh === 'san') { don.san = san || ''; don.maSan = String(maSan || '').trim(); }
     const ops = [{ op: 'set', path: 'don/' + id, data: don }];
     lines.forEach(l => {
       if (l.loai === 'may') ops.push({ op: 'update', path: 'may/' + l.imei, data: { tt: 'ban', don: id, ngayBan: ngay } });
