@@ -90,6 +90,8 @@ label.mut{display:flex;flex-direction:column;gap:6px;font-weight:600}
 .kpi.hero .v{color:#fff;text-shadow:0 0 20px rgba(0,224,122,.5)}.kpi.hero .mut{color:#B5D9C7}
 .bar{padding:9px 16px;font-size:13px;font-weight:600;text-align:center}
 .bar.y{background:var(--yel);color:#FACC15}.bar.r{background:var(--red-soft);color:var(--red)}
+.lk-imei{margin-top:4px;padding:2px 0;border:0;background:none;color:var(--pen);font-size:12px;font-weight:600;cursor:pointer;min-height:28px}
+.imeis{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:4px;margin-top:6px}.imeis span{font:12px ui-monospace,Menlo,monospace;color:var(--mut);background:var(--s1);border:1px solid var(--line);border-radius:8px;padding:3px 6px}
 /* bảng */
 table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
 th{text-align:left;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);padding:10px 8px;border-bottom:1px solid var(--line)}
@@ -151,7 +153,7 @@ const L = window.LKL, $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = FB.initializeApp(CFG), auth = FB.getAuth(app);
 const db = FB.initializeFirestore(app, { localCache: FB.persistentLocalCache({ tabManager: FB.persistentMultipleTabManager() }) });
-const S = { user: null, me: null, view: 'ban', may: [], hang: [], don: [], von: null, vonpk: null, nv: [], cart: [], q: '', loc: 'may', pay: 'Chuyển khoản', khach: { sdt: '', ten: '' }, hoaDon: null, cho: 0, loiGhi: '', form: null, cat: [], shop: { ten: 'LK Mobile' } };
+const S = { moImei: new Set(), user: null, me: null, view: 'ban', may: [], hang: [], don: [], von: null, vonpk: null, nv: [], cart: [], q: '', loc: 'may', pay: 'Chuyển khoản', khach: { sdt: '', ten: '' }, hoaDon: null, cho: 0, loiGhi: '', form: null, cat: [], shop: { ten: 'LK Mobile' } };
 const unsub = [];
 const isQL = () => S.me && (S.me.q === 'chu' || S.me.q === 'ql');
 const isChu = () => S.me && S.me.q === 'chu';
@@ -281,7 +283,7 @@ function vKho() {
     <div class="card kpi"><span class="ic">${ic('money')}</span><div><div class="mut">Giá trị máy theo giá bán</div><div class="v">${L.tien(giaTri)}</div></div></div></div>
   <div class="row"><section class="card" style="flex:2 1 520px;min-width:0"><div class="h"><span class="ic">${ic('phone')}</span>Điện thoại tồn: ${nMay} máy</div>
     <table class="st"><thead><tr><th style="width:46%">Máy</th><th style="width:10%">Tồn</th><th style="width:20%;text-align:right">Giá bán</th>${isQL() ? '<th style="width:24%;text-align:right">Vốn TB</th>' : '<th style="width:24%"></th>'}</tr></thead><tbody>
-    ${ton.map(m => { const v = isQL() && S.von ? m.ds.reduce((t, x) => t + L.so((S.von[x.imei] || {}).giaNhap), 0) / m.ds.length : 0; return `<tr><td class="w"><b>${esc(m.ten)}</b><div class="mut">${m.ds.map(x => '…' + esc(x.imei.slice(-5))).join(' · ')}</div></td><td data-l="Tồn"><span class="chip ${m.ds.length <= 1 ? '' : 'g'}" style="${m.ds.length <= 1 ? 'background:var(--red-soft);color:var(--red)' : ''}">${m.ds.length}</span></td><td data-l="Giá bán" style="text-align:right"><b>${L.tien(m.gia)}</b></td><td ${isQL() ? 'data-l="Vốn TB"' : ''} style="text-align:right">${isQL() ? L.tien(v) : ''}</td></tr>`; }).join('') || '<tr><td colspan="4"><div class="empty">' + ic('box') + 'Chưa có máy tồn</div></td></tr>'}</tbody></table></section>
+    ${ton.map(m => { const v = isQL() && S.von ? m.ds.reduce((t, x) => t + L.so((S.von[x.imei] || {}).giaNhap), 0) / m.ds.length : 0; return `<tr><td class="w"><b>${esc(m.ten)}</b><div><button class="lk-imei" data-a="moImei" data-k="${esc(m.ten)}">${S.moImei.has(m.ten) ? 'Ẩn IMEI' : 'Xem IMEI'}</button></div>${S.moImei.has(m.ten) ? `<div class="imeis">${m.ds.map(x => `<span>${esc(x.imei)}</span>`).join('')}</div>` : ''}</td><td data-l="Tồn"><span class="chip ${m.ds.length <= 1 ? '' : 'g'}" style="${m.ds.length <= 1 ? 'background:var(--red-soft);color:var(--red)' : ''}">${m.ds.length}</span></td><td data-l="Giá bán" style="text-align:right"><b>${L.tien(m.gia)}</b></td><td ${isQL() ? 'data-l="Vốn TB"' : ''} style="text-align:right">${isQL() ? L.tien(v) : ''}</td></tr>`; }).join('') || '<tr><td colspan="4"><div class="empty">' + ic('box') + 'Chưa có máy tồn</div></td></tr>'}</tbody></table></section>
   <section class="card" style="flex:1 1 320px;min-width:0"><div class="h"><span class="ic">${ic('plug')}</span>Phụ kiện, sim</div><table><thead><tr><th style="width:60%">Tên</th><th style="width:15%">Tồn</th><th style="width:25%;text-align:right">Giá bán</th></tr></thead><tbody>
     ${S.hang.map(h => `<tr><td>${esc(h.ten)}</td><td class="${L.so(h.sl) <= 2 ? 'red' : ''}"><b>${L.so(h.sl)}</b></td><td style="text-align:right">${L.tien(h.giaBan)}</td></tr>`).join('') || '<tr><td colspan="3" class="mut">Chưa có</td></tr>'}</tbody></table></section></div>`;
 }
@@ -344,6 +346,7 @@ document.addEventListener('click', async (ev) => {
   if (a === 'taochu') return taoHoSoChu();
   if (a === 'view') { S.view = k; if (k === 'kho') taiDanhMuc(); }
   else if (a === 'loc') S.loc = k;
+  else if (a === 'moImei') { S.moImei.has(k) ? S.moImei.delete(k) : S.moImei.add(k); }
   else if (a === 'addModel') { const m = S.may.filter(x => x.tt === 'ton' && x.ten === k && !S.cart.some(l => l.imei === x.imei)).sort((x, y) => (x.ngayNhap || '').localeCompare(y.ngayNhap || ''))[0]; if (!m) toast('Hết máy này'); else them(L.themMay(S.cart, m)); }
   else if (a === 'addPk') them(L.themPk(S.cart, S.hang.find(h => h.id === k), 1));
   else if (a === 'sl') { const l = S.cart[i]; them(L.themPk(S.cart, S.hang.find(h => h.id === l.id) || { id: l.id, sl: 0 }, +t.dataset.n)); }
