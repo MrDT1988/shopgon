@@ -44,7 +44,7 @@ async function oppo(ctx) {
           const ngu = ms => new Promise(r => setTimeout(r, ms)); const so = s => +String(s).replace(/[^\d]/g, '');
           const lb = re => [...document.querySelectorAll('.label__title')].filter(e => re.test(e.textContent.trim()));
           const box = document.querySelector('.product-information__price');
-          const gia = () => { const m = (box ? box.innerText : '').match(/[\d\.]+\s?₫/g) || []; return { giaHang: so(m[0]), niemyet: m[1] ? so(m[1]) : so(m[0]) }; };
+          const gia = () => { const n = ((box ? box.innerText : '').match(/[\d\.]+\s?₫/g) || []).map(so).filter(x => x > 0); const max = n.length ? Math.max(...n) : 0; const g = n.filter(x => x >= max * 0.3); /* 20/12: trang OPPO thêm dòng "giảm 300.000₫" → bỏ số nhỏ bất thường */ return { giaHang: g.length ? Math.min(...g) : 0, niemyet: max }; };
           const bt = []; for (const c of lb(/^\d+\s?\+\s?\d+\s?(G|GB|T|TB)$/i)) { c.click(); await ngu(1500); bt.push({ dl: c.textContent.trim().replace(/G$/, 'GB'), ...gia() }); }
           if (!bt.length && box) bt.push({ dl: '', ...gia() });
           const mau = lb(/[A-Za-zÀ-ỹ]/).filter(e => !/\+|\d+GB/i.test(e.textContent)).map(e => e.textContent.trim());
@@ -184,6 +184,21 @@ for (const [h, ds] of Object.entries(cu.hang || {})) {
   let giu = 0;
   for (const s of ds) if (!co.has(khoa(s.ten))) { co.add(khoa(s.ten)); moi.hang[h].push(s.nguon === 'bo-sung' ? s : { ...s, ngung: s.ngung || homNay }); giu++; }
   if (giu) log(h, 'giữ lại', giu, 'máy không còn trên web hãng');
+}
+
+// ---------- chốt chặn giá (20/12): giá niêm yết mới tụt > 50% so với lần trước → giữ giá cũ, ghi log ----------
+{
+  const giaCu = new Map();
+  for (const [h, ds] of Object.entries(cu.hang || {})) for (const s of ds) for (const b of s.bienThe || []) giaCu.set(h + '|' + khoa(s.ten) + '|' + khoa(b.dl), b);
+  let chan = 0; moi.giaChan = [];
+  for (const [h, ds] of Object.entries(moi.hang)) for (const s of ds) for (const b of s.bienThe || []) {
+    const c = giaCu.get(h + '|' + khoa(s.ten) + '|' + khoa(b.dl));
+    if (c && c.niemyet && b.niemyet && b.niemyet < c.niemyet * 0.5) {
+      moi.giaChan.push(h + ' | ' + s.ten + ' ' + b.dl + ' | mới ' + b.niemyet + ' → giữ ' + c.niemyet);
+      b.niemyet = c.niemyet; if (!b.giaHang || b.giaHang < c.niemyet * 0.5) b.giaHang = c.giaHang || c.niemyet; chan++;
+    }
+  }
+  if (chan) log('Chặn', chan, 'giá tụt bất thường (giữ giá cũ):', moi.giaChan.slice(0, 5).join(' ; '));
 }
 
 // ---------- bổ sung tay: kho/bo-sung.json (máy web hãng không có: hãng khác, đời cũ còn bán) ----------
