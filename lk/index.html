@@ -36,7 +36,7 @@ label.mut{display:flex;flex-direction:column;gap:6px;font-weight:600}
 /* đầu trang */
 .top{position:sticky;top:0;z-index:10;background:rgba(5,8,10,.72);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid var(--line)}
 .top::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(0,224,122,.7),transparent)}
-.top-in{max-width:1400px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 16px}
+.top-in{max-width:none;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 16px}
 .logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#00F087,#007A3D);color:#03140B;display:grid;place-items:center;font-weight:800;font-size:15px;flex:none;box-shadow:0 0 20px rgba(0,224,122,.35)}
 .who{display:flex;flex-direction:column;line-height:1.2;min-width:0}.who b{font-size:16px;letter-spacing:.01em}.who span{font-size:12px;color:var(--mut)}
 .tabs{display:flex;gap:4px;margin-left:auto;background:var(--s1);border:1px solid var(--line);padding:4px;border-radius:14px}
@@ -45,7 +45,7 @@ label.mut{display:flex;flex-direction:column;gap:6px;font-weight:600}
 .tab.on{background:var(--pen-soft);color:var(--pen);box-shadow:inset 0 0 0 1px rgba(0,224,122,.35)}
 .out{margin-left:8px;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--s1);color:var(--mut);display:grid;place-items:center;cursor:pointer;flex:none}
 .out:hover{color:var(--red);border-color:rgba(255,107,107,.4)}
-.wrap{max-width:1400px;margin:0 auto;padding:18px 16px 28px;display:flex;flex-direction:column;gap:16px}
+.wrap{max-width:none;margin:0 auto;padding:18px 24px 28px;display:flex;flex-direction:column;gap:16px}
 .row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
 /* bán hàng */
 .search{position:relative}.search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--pen);width:22px;height:22px;filter:drop-shadow(0 0 6px rgba(0,224,122,.6))}
@@ -90,8 +90,15 @@ label.mut{display:flex;flex-direction:column;gap:6px;font-weight:600}
 .kpi.hero .v{color:#fff;text-shadow:0 0 20px rgba(0,224,122,.5)}.kpi.hero .mut{color:#B5D9C7}
 .bar{padding:9px 16px;font-size:13px;font-weight:600;text-align:center}
 .bar.y{background:var(--yel);color:#FACC15}.bar.r{background:var(--red-soft);color:var(--red)}
-.lk-imei{margin-top:4px;padding:2px 0;border:0;background:none;color:var(--pen);font-size:12px;font-weight:600;cursor:pointer;min-height:28px}
-.imeis{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:4px;margin-top:6px}.imeis span{font:12px ui-monospace,Menlo,monospace;color:var(--mut);background:var(--s1);border:1px solid var(--line);border-radius:8px;padding:3px 6px}
+.mrow{cursor:pointer}.mrow:hover td{background:rgba(0,224,122,.06)!important}
+.chev{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:6px;vertical-align:-5px;color:var(--mut);transition:transform .2s}.chev svg{width:16px;height:16px}
+.mrow.on .chev{transform:rotate(180deg);color:var(--pen)}.mrow.on td{background:rgba(0,224,122,.05);border-bottom-color:transparent}
+.irow td{padding:0 8px 14px;background:rgba(0,224,122,.05)}
+.imeis{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line);border-radius:10px;overflow:hidden}
+.imeis span{display:flex;align-items:center;gap:8px;font:14px ui-monospace,Menlo,monospace;letter-spacing:.03em;color:var(--ink);padding:9px 10px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(0,0,0,.25)}
+.imeis i{font:600 11px 'Be Vietnam Pro',system-ui;color:var(--mut);min-width:18px;font-style:normal}
+@media (max-width:1100px){.imeis{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:760px){.imeis{grid-template-columns:repeat(2,1fr)}.imeis span{font-size:12px;padding:8px 6px}table.st tr.irow{padding:0 0 12px}table.st tr.irow td{display:block;margin:0}}
 /* bảng */
 table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
 th{text-align:left;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);padding:10px 8px;border-bottom:1px solid var(--line)}
@@ -281,10 +288,10 @@ function vKho() {
   <div class="kpis"><div class="card kpi"><span class="ic">${ic('phone')}</span><div><div class="mut">Điện thoại tồn</div><div class="v">${nMay} máy</div><div class="mut">${ton.length} mẫu</div></div></div>
     <div class="card kpi"><span class="ic">${ic('plug')}</span><div><div class="mut">Phụ kiện, sim tồn</div><div class="v">${nPk} cái</div><div class="mut">${S.hang.length} mã hàng</div></div></div>
     <div class="card kpi"><span class="ic">${ic('money')}</span><div><div class="mut">Giá trị máy theo giá bán</div><div class="v">${L.tien(giaTri)}</div></div></div></div>
-  <div class="row"><section class="card" style="flex:2 1 520px;min-width:0"><div class="h"><span class="ic">${ic('phone')}</span>Điện thoại tồn: ${nMay} máy</div>
+  <div class="row"><section class="card" style="flex:1 1 100%;min-width:0"><div class="h"><span class="ic">${ic('phone')}</span>Điện thoại tồn: ${nMay} máy</div>
     <table class="st"><thead><tr><th style="width:46%">Máy</th><th style="width:10%">Tồn</th><th style="width:20%;text-align:right">Giá bán</th>${isQL() ? '<th style="width:24%;text-align:right">Vốn TB</th>' : '<th style="width:24%"></th>'}</tr></thead><tbody>
-    ${ton.map(m => { const v = isQL() && S.von ? m.ds.reduce((t, x) => t + L.so((S.von[x.imei] || {}).giaNhap), 0) / m.ds.length : 0; return `<tr><td class="w"><b>${esc(m.ten)}</b><div><button class="lk-imei" data-a="moImei" data-k="${esc(m.ten)}">${S.moImei.has(m.ten) ? 'Ẩn IMEI' : 'Xem IMEI'}</button></div>${S.moImei.has(m.ten) ? `<div class="imeis">${m.ds.map(x => `<span>${esc(x.imei)}</span>`).join('')}</div>` : ''}</td><td data-l="Tồn"><span class="chip ${m.ds.length <= 1 ? '' : 'g'}" style="${m.ds.length <= 1 ? 'background:var(--red-soft);color:var(--red)' : ''}">${m.ds.length}</span></td><td data-l="Giá bán" style="text-align:right"><b>${L.tien(m.gia)}</b></td><td ${isQL() ? 'data-l="Vốn TB"' : ''} style="text-align:right">${isQL() ? L.tien(v) : ''}</td></tr>`; }).join('') || '<tr><td colspan="4"><div class="empty">' + ic('box') + 'Chưa có máy tồn</div></td></tr>'}</tbody></table></section>
-  <section class="card" style="flex:1 1 320px;min-width:0"><div class="h"><span class="ic">${ic('plug')}</span>Phụ kiện, sim</div><table><thead><tr><th style="width:60%">Tên</th><th style="width:15%">Tồn</th><th style="width:25%;text-align:right">Giá bán</th></tr></thead><tbody>
+    ${ton.map(m => { const v = isQL() && S.von ? m.ds.reduce((t, x) => t + L.so((S.von[x.imei] || {}).giaNhap), 0) / m.ds.length : 0, mo = S.moImei.has(m.ten); return `<tr class="mrow ${mo ? 'on' : ''}" data-a="moImei" data-k="${esc(m.ten)}"><td class="w"><span class="chev">${ic('down')}</span><b>${esc(m.ten)}</b></td><td data-l="Tồn"><span class="chip ${m.ds.length <= 1 ? '' : 'g'}" style="${m.ds.length <= 1 ? 'background:var(--red-soft);color:var(--red)' : ''}">${m.ds.length}</span></td><td data-l="Giá bán" style="text-align:right"><b>${L.tien(m.gia)}</b></td><td ${isQL() ? 'data-l="Vốn TB"' : ''} style="text-align:right">${isQL() ? L.tien(v) : ''}</td></tr>${mo ? `<tr class="irow"><td colspan="4"><div class="imeis">${m.ds.map((x, n) => `<span><i>${n + 1}</i>${esc(x.imei)}</span>`).join('')}</div></td></tr>` : ''}`; }).join('') || '<tr><td colspan="4"><div class="empty">' + ic('box') + 'Chưa có máy tồn</div></td></tr>'}</tbody></table></section>
+  <section class="card" style="flex:1 1 100%;min-width:0"><div class="h"><span class="ic">${ic('plug')}</span>Phụ kiện, sim</div><table><thead><tr><th style="width:60%">Tên</th><th style="width:15%">Tồn</th><th style="width:25%;text-align:right">Giá bán</th></tr></thead><tbody>
     ${S.hang.map(h => `<tr><td>${esc(h.ten)}</td><td class="${L.so(h.sl) <= 2 ? 'red' : ''}"><b>${L.so(h.sl)}</b></td><td style="text-align:right">${L.tien(h.giaBan)}</td></tr>`).join('') || '<tr><td colspan="3" class="mut">Chưa có</td></tr>'}</tbody></table></section></div>`;
 }
 function vDon() {
