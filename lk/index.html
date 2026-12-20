@@ -412,7 +412,7 @@ function theNhomPk(k, ds) {
 }
 function vBan() {
   const f = L.timNhanh(S.q, S.may, S.hang), co = !!S.q.trim();
-  const models = L.gomModel(co ? f.may : S.may).filter(m => !S.nhom || hangMay(m) === S.nhom).sort((x, y) => (((THU_HANG.indexOf(hangMay(x)) + 1) || 99) - ((THU_HANG.indexOf(hangMay(y)) + 1) || 99)) || (y.ds.length - x.ds.length)), pk = (co ? f.pk : S.hang).filter(h => (!S.nhom || nhomPk(h) === S.nhom) && (!S.hieu || hieuPk(h) === S.hieu)).sort((x, y) => nhomPk(x).localeCompare(nhomPk(y)) || x.ten.localeCompare(y.ten));
+  const models = L.gomModel(co ? f.may : S.may).filter(m => !S.nhom || hangMay(m) === S.nhom).sort((x, y) => (((THU_HANG.indexOf(hangMay(x)) + 1) || 99) - ((THU_HANG.indexOf(hangMay(y)) + 1) || 99)) || (y.ds.length - x.ds.length)), pk = (co ? f.pk : S.hang).filter(h => (!S.nhom || nhomPk(h) === S.nhom) && (!S.hieu || hieuPk(h) === S.hieu)).sort((x, y) => (((THU_PK.indexOf(nhomPk(x)) + 1) || 99) - ((THU_PK.indexOf(nhomPk(y)) + 1) || 99)) || (((THU_HIEU.indexOf(hieuPk(x)) + 1) || 99) - ((THU_HIEU.indexOf(hieuPk(y)) + 1) || 99)) || x.ten.localeCompare(y.ten));
   const tong = L.tong(S.cart), sl = S.cart.reduce((t, l) => t + (l.sl || 1), 0), nMay = S.may.filter(m => m.tt === 'ton').length;
   const anhOf = (l) => { if (l.loai !== 'may') { const h = S.hang.find(x => x.id === l.id); return `<span class="th">${ic(h ? icPk(h) : 'plug')}</span>`; } const m = S.may.find(x => x.imei === l.imei); return m && m.anh ? `<span class="th"><img src="${esc(m.anh)}" alt=""></span>` : `<span class="th">${ic('phone')}</span>`; };
   const chips = (S.loc === 'may' ? nhomTheo(L.gomModel(S.may), hangMay, THU_HANG).map(([g, ds]) => [g, ds.reduce((t, m) => t + m.ds.length, 0)]) : nhomTheo(S.hang, nhomPk, THU_PK).map(([g, ds]) => [g, ds.length]));
