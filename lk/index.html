@@ -99,6 +99,8 @@ label.mut{display:flex;flex-direction:column;gap:6px;font-weight:600}
 .imeis i{font:600 11px 'Be Vietnam Pro',system-ui;color:var(--mut);min-width:18px;font-style:normal}
 @media (max-width:1100px){.imeis{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:760px){.imeis{grid-template-columns:repeat(2,1fr)}.imeis span{font-size:12px;padding:8px 6px}table.st tr.irow{padding:0 0 12px}table.st tr.irow td{display:block;margin:0}}
+.grow td{padding:18px 8px 8px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--pen);border-bottom:1px solid rgba(0,224,122,.35);background:none!important}.grow span{margin-left:8px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--mut)}
+table.st tr.grow td{display:block;margin:0}
 /* bảng */
 table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
 th{text-align:left;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);padding:10px 8px;border-bottom:1px solid var(--line)}
@@ -281,6 +283,12 @@ function vHoaDon() {
     <div class="mut" style="text-align:center">Cảm ơn quý khách!</div>
     <div class="noprint" style="display:flex;gap:8px"><button class="btn" style="flex:1" data-a="in">${ic('print')}In hoá đơn</button><button class="btn p" style="flex:1" data-a="dongHD">Đơn mới</button></div></div></div>`;
 }
+/* chia nhóm: điện thoại theo hãng, phụ kiện theo loại (đoán từ tên, không đổi dữ liệu) */
+const THU_HANG = ['OPPO', 'Samsung', 'iPhone', 'Xiaomi', 'Vivo', 'realme', 'Khác'];
+const hangMay = (m) => { const h = (m.ds[0] && m.ds[0].hang) || '', t = L.chuan(h + ' ' + m.ten); return /oppo/.test(t) ? 'OPPO' : /samsung|galaxy/.test(t) ? 'Samsung' : /iphone|apple/.test(t) ? 'iPhone' : /xiaomi|redmi|poco/.test(t) ? 'Xiaomi' : /vivo/.test(t) ? 'Vivo' : /realme/.test(t) ? 'realme' : (h || 'Khác'); };
+const THU_PK = ['Tai nghe', 'Sạc dự phòng', 'Củ sạc, bộ sạc', 'Cáp sạc', 'Cường lực', 'Ốp lưng', 'Sim', 'Khác'];
+const nhomPk = (h) => { const t = L.chuan(h.ten); return /tai nghe|enco|buds|airpod/.test(t) ? 'Tai nghe' : /du phong|pin /.test(t) ? 'Sạc dự phòng' : /cu sac|bo sac|sac nhanh|adapter/.test(t) ? 'Củ sạc, bộ sạc' : /cap|day sac/.test(t) ? 'Cáp sạc' : /cuong luc|kinh|dan man/.test(t) ? 'Cường lực' : /op lung|^op /.test(t) ? 'Ốp lưng' : /sim/.test(t) ? 'Sim' : 'Khác'; };
+const nhomTheo = (ds, f, thu) => { const g = {}; ds.forEach(x => (g[f(x)] = g[f(x)] || []).push(x)); return Object.entries(g).sort((a, b) => ((thu.indexOf(a[0]) + 1) || 99) - ((thu.indexOf(b[0]) + 1) || 99)); };
 function vKho() {
   const ton = L.gomModel(S.may), nMay = S.may.filter(m => m.tt === 'ton').length, nPk = S.hang.reduce((t, h) => t + L.so(h.sl), 0);
   const giaTri = S.may.filter(m => m.tt === 'ton').reduce((t, m) => t + L.so(m.giaBan), 0);
@@ -290,9 +298,9 @@ function vKho() {
     <div class="card kpi"><span class="ic">${ic('money')}</span><div><div class="mut">Giá trị máy theo giá bán</div><div class="v">${L.tien(giaTri)}</div></div></div></div>
   <div class="row"><section class="card" style="flex:1 1 100%;min-width:0"><div class="h"><span class="ic">${ic('phone')}</span>Điện thoại tồn: ${nMay} máy</div>
     <table class="st"><thead><tr><th style="width:46%">Máy</th><th style="width:10%">Tồn</th><th style="width:20%;text-align:right">Giá bán</th>${isQL() ? '<th style="width:24%;text-align:right">Vốn TB</th>' : '<th style="width:24%"></th>'}</tr></thead><tbody>
-    ${ton.map(m => { const v = isQL() && S.von ? m.ds.reduce((t, x) => t + L.so((S.von[x.imei] || {}).giaNhap), 0) / m.ds.length : 0, mo = S.moImei.has(m.ten); return `<tr class="mrow ${mo ? 'on' : ''}" data-a="moImei" data-k="${esc(m.ten)}"><td class="w"><span class="chev">${ic('down')}</span><b>${esc(m.ten)}</b></td><td data-l="Tồn"><span class="chip ${m.ds.length <= 1 ? '' : 'g'}" style="${m.ds.length <= 1 ? 'background:var(--red-soft);color:var(--red)' : ''}">${m.ds.length}</span></td><td data-l="Giá bán" style="text-align:right"><b>${L.tien(m.gia)}</b></td><td ${isQL() ? 'data-l="Vốn TB"' : ''} style="text-align:right">${isQL() ? L.tien(v) : ''}</td></tr>${mo ? `<tr class="irow"><td colspan="4"><div class="imeis">${m.ds.map((x, n) => `<span><i>${n + 1}</i>${esc(x.imei)}</span>`).join('')}</div></td></tr>` : ''}`; }).join('') || '<tr><td colspan="4"><div class="empty">' + ic('box') + 'Chưa có máy tồn</div></td></tr>'}</tbody></table></section>
+    ${nhomTheo(ton, hangMay, THU_HANG).map(([g, ds]) => `<tr class="grow"><td colspan="4">${esc(g)} <span>${ds.reduce((t, m) => t + m.ds.length, 0)} máy · ${ds.length} mẫu</span></td></tr>` + ds.map(m => { const v = isQL() && S.von ? m.ds.reduce((t, x) => t + L.so((S.von[x.imei] || {}).giaNhap), 0) / m.ds.length : 0, mo = S.moImei.has(m.ten); return `<tr class="mrow ${mo ? 'on' : ''}" data-a="moImei" data-k="${esc(m.ten)}"><td class="w"><span class="chev">${ic('down')}</span><b>${esc(m.ten)}</b></td><td data-l="Tồn"><span class="chip ${m.ds.length <= 1 ? '' : 'g'}" style="${m.ds.length <= 1 ? 'background:var(--red-soft);color:var(--red)' : ''}">${m.ds.length}</span></td><td data-l="Giá bán" style="text-align:right"><b>${L.tien(m.gia)}</b></td><td ${isQL() ? 'data-l="Vốn TB"' : ''} style="text-align:right">${isQL() ? L.tien(v) : ''}</td></tr>${mo ? `<tr class="irow"><td colspan="4"><div class="imeis">${m.ds.map((x, n) => `<span><i>${n + 1}</i>${esc(x.imei)}</span>`).join('')}</div></td></tr>` : ''}`; }).join('')).join('') || '<tr><td colspan="4"><div class="empty">' + ic('box') + 'Chưa có máy tồn</div></td></tr>'}</tbody></table></section>
   <section class="card" style="flex:1 1 100%;min-width:0"><div class="h"><span class="ic">${ic('plug')}</span>Phụ kiện, sim</div><table><thead><tr><th style="width:60%">Tên</th><th style="width:15%">Tồn</th><th style="width:25%;text-align:right">Giá bán</th></tr></thead><tbody>
-    ${S.hang.map(h => `<tr><td>${esc(h.ten)}</td><td class="${L.so(h.sl) <= 2 ? 'red' : ''}"><b>${L.so(h.sl)}</b></td><td style="text-align:right">${L.tien(h.giaBan)}</td></tr>`).join('') || '<tr><td colspan="3" class="mut">Chưa có</td></tr>'}</tbody></table></section></div>`;
+    ${nhomTheo([...S.hang].sort((x, y) => x.ten.localeCompare(y.ten)), nhomPk, THU_PK).map(([g, ds]) => `<tr class="grow"><td colspan="3">${esc(g)} <span>${ds.reduce((t, h) => t + L.so(h.sl), 0)} cái · ${ds.length} mã</span></td></tr>` + S.hang.map(h => `<tr><td>${esc(h.ten)}</td><td class="${L.so(h.sl) <= 2 ? 'red' : ''}"><b>${L.so(h.sl)}</b></td><td style="text-align:right">${L.tien(h.giaBan)}</td></tr>`)).join('') || '<tr><td colspan="3" class="mut">Chưa có</td></tr>'}</tbody></table></section></div>`;
 }
 function vDon() {
   const bc = L.baoCao(S.don, isQL() ? S.von : null, isQL() ? S.vonpk : null);
