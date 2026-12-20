@@ -100,7 +100,6 @@ label.mut{display:flex;flex-direction:column;gap:6px;font-weight:600}
 .imeis i{font:600 11px 'Be Vietnam Pro',system-ui;color:var(--mut);min-width:18px;font-style:normal}
 @media (max-width:760px){.imeis{grid-template-columns:repeat(2,1fr)}.imeis span{font-size:12px;padding:8px 6px}table.st tr.irow{padding:0 0 12px}table.st tr.irow td{display:block;margin:0}}
 .grow td{padding:18px 8px 8px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--pen);border-bottom:1px solid rgba(0,224,122,.35);background:none!important}.grow span{margin-left:8px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--mut)}
-table.st tr.grow td{display:block;margin:0}
 .loc2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pill.big{min-height:58px;border:1px solid var(--line);background:var(--s1);border-radius:16px;font-size:16px;font-weight:700;gap:10px}.pill.big svg{width:22px;height:22px}.pill.big .n{font-size:13px;padding:2px 10px}
 .pill.big.on{background:var(--pen-soft);border-color:rgba(0,224,122,.5)}
@@ -110,10 +109,11 @@ table.st tr.grow td{display:block;margin:0}
 .chipb.on{background:var(--pen);border-color:var(--pen);color:#03140B}.chipb.on span{opacity:.8}
 .chipb.sm{min-height:34px;font-size:13px;padding:0 12px}.chips.hieu .chipb.on{background:rgba(0,224,122,.18);color:var(--pen);border-color:rgba(0,224,122,.6)}
 @media (max-width:760px){.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.pill.big{font-size:14px}}
-.in.gs{width:130px;min-height:36px;text-align:right;padding:0 10px;font-weight:600;display:inline-block}
+.in.gs{width:130px;min-height:34px;text-align:right;padding:0 10px;font-weight:700;display:inline-block;background:transparent;border:1px dashed rgba(255,255,255,.14);color:#FDBA74}.in.gs::placeholder{color:#55635D;font-weight:500}.in.gs:hover{border-color:rgba(251,146,60,.5)}
 .cart.si{border-color:rgba(251,146,60,.5);box-shadow:0 0 30px rgba(251,146,60,.12)}.kenh .pill{font-size:14px}.cart.si .kenh .pill.on{background:rgba(251,146,60,.16);color:#FDBA74;box-shadow:inset 0 0 0 1px rgba(251,146,60,.5)}
-.ton{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 6px;border-radius:999px;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums;color:var(--pen);background:var(--pen-soft);border:1.5px solid rgba(0,224,122,.55);box-shadow:0 0 10px rgba(0,224,122,.15)}
+.ton{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 6px;border-radius:999px;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums;color:var(--pen);background:var(--pen-soft);border:1.5px solid rgba(0,224,122,.55);box-shadow:0 0 10px rgba(0,224,122,.15)}
 .ton.it{color:var(--red);background:var(--red-soft);border-color:rgba(255,107,107,.6);box-shadow:none}
+table.st tbody td{vertical-align:middle}
 /* bảng */
 table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
 th{text-align:left;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);padding:10px 8px;border-bottom:1px solid var(--line)}
@@ -157,6 +157,7 @@ tbody tr{transition:background .15s}tbody tr:hover td{background:rgba(0,224,122,
   table.st tr{padding:12px 0;border-bottom:1px solid var(--line)}
   table.st td{border:0;padding:3px 0;text-align:left!important;display:inline-block;margin:6px 12px 0 0;vertical-align:middle}
   table.st td.w{display:block;margin:4px 0 0}
+  table.st tr.grow td{display:block;margin:0}
   table.st td[data-l]::before{content:attr(data-l) ': ';color:var(--mut);font-size:12px}
   table.st .qb{width:44px;height:44px}
   .kpis{grid-template-columns:1fr 1fr;gap:10px}.kpi.hero{grid-column:1/-1}.kpi{flex-direction:column;align-items:flex-start;gap:8px;padding:14px}.kpi .v{font-size:20px}.kpi .ic{width:38px;height:38px}
@@ -301,7 +302,7 @@ function vHoaDon() {
 const THU_HANG = ['OPPO', 'SAMSUNG', 'APPLE', 'XIAOMI', 'VIVO', 'REALME', 'KHÁC'];
 const hangMay = (m) => { const h = (m.ds[0] && m.ds[0].hang) || '', t = L.chuan(h + ' ' + m.ten); return /oppo/.test(t) ? 'OPPO' : /samsung|galaxy/.test(t) ? 'SAMSUNG' : /iphone|apple|ipad/.test(t) ? 'APPLE' : /xiaomi|redmi|poco/.test(t) ? 'XIAOMI' : /vivo/.test(t) ? 'VIVO' : /realme/.test(t) ? 'REALME' : (h ? h.toUpperCase() : 'KHÁC'); };
 const THU_HIEU = ['OPPO', 'APPLE', 'SAMSUNG', 'REMAX', 'ANKER', 'BASEUS', 'UGREEN', 'MESCOM', 'REMARK', 'OLIKE', 'KINGKONG', 'KHÁC'];
-const hieuPk = (h) => { const t = L.chuan(h.ten); const b = ['remax', 'anker', 'baseus', 'ugreen', 'mescom', 'remark', 'olike', 'kingkong', 'hoco', 'borofone', 'oppo', 'apple', 'samsung', 'xiaomi'].find(x => t.includes(x)); return b ? b.toUpperCase() : /airpod|lightning|iphone/.test(t) ? 'APPLE' : 'KHÁC'; };
+const hieuPk = (h) => { const t = L.chuan(h.ten); const b = /enco|supervooc/.test(t) ? 'oppo' : ['remax', 'anker', 'baseus', 'ugreen', 'mescom', 'remark', 'olike', 'kingkong', 'hoco', 'borofone', 'oppo', 'apple', 'samsung', 'xiaomi'].find(x => t.includes(x)); return b ? b.toUpperCase() : /airpod|lightning|iphone/.test(t) ? 'APPLE' : 'KHÁC'; };
 const THU_PK = ['Tai nghe', 'Sạc dự phòng', 'Củ sạc, bộ sạc', 'Cáp sạc', 'Cường lực', 'Ốp lưng', 'Sim', 'Khác'];
 const nhomPk = (h) => { const t = L.chuan(h.ten); return /tai nghe|enco|buds|airpod/.test(t) ? 'Tai nghe' : /du phong|pin /.test(t) ? 'Sạc dự phòng' : /cu sac|bo sac|sac nhanh|adapter/.test(t) ? 'Củ sạc, bộ sạc' : /cap|day sac/.test(t) ? 'Cáp sạc' : /cuong luc|kinh|dan man/.test(t) ? 'Cường lực' : /op lung|^op /.test(t) ? 'Ốp lưng' : /sim/.test(t) ? 'Sim' : 'Khác'; };
 const nhomTheo = (ds, f, thu) => { const g = {}; ds.forEach(x => (g[f(x)] = g[f(x)] || []).push(x)); return Object.entries(g).sort((a, b) => ((thu.indexOf(a[0]) + 1) || 99) - ((thu.indexOf(b[0]) + 1) || 99)); };
