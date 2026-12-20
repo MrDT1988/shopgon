@@ -46,13 +46,13 @@
   };
 
   /* Đơn: trả về danh sách thao tác ghi (để app chuyển sang writeBatch, test kiểm được) */
-  L.taoDon = ({ cart, tt, khach, nv, nvTen, now, id, kenh, san, maSan }) => {
+  L.taoDon = ({ cart, tt, khach, nv, nvTen, now, id, kenh, san, maSan, giam, ghiChu, khachDua }) => {
     if (!cart.length) throw new Error('Đơn trống');
     now = now || new Date(); id = id || ('d' + L.uid());
     const ngay = L.ngay(now);
     const lines = cart.map(l => ({ loai: l.loai, imei: l.imei || '', id: l.id || '', ten: l.ten, gia: L.so(l.gia), sl: l.sl }));
     const k = khach && L.so(khach.sdt) ? { sdt: String(khach.sdt).replace(/\D/g, ''), ten: (khach.ten || '').trim() } : null;
-    const don = { id, ngay, gio: L.gio(now), thang: ngay.slice(0, 7), lines, tong: L.tong(cart), tt: tt || 'Tiền mặt', nv, nvTen: nvTen || '', khach: k, huy: null, kenh: ['si', 'san'].includes(kenh) ? kenh : 'le' };
+    const don = { id, ngay, gio: L.gio(now), thang: ngay.slice(0, 7), lines, tamTinh: L.tong(cart), giam: Math.min(L.so(giam), L.tong(cart)), tong: L.tong(cart) - Math.min(L.so(giam), L.tong(cart)), ghiChu: String(ghiChu || '').trim(), khachDua: L.so(khachDua), tt: tt || 'Tiền mặt', nv, nvTen: nvTen || '', khach: k, huy: null, kenh: ['si', 'san'].includes(kenh) ? kenh : 'le' };
     if (don.kenh === 'san') { don.san = san || ''; don.maSan = String(maSan || '').trim(); }
     const ops = [{ op: 'set', path: 'don/' + id, data: don }];
     lines.forEach(l => {
@@ -96,12 +96,13 @@
   };
 
   /* Báo cáo ngày: doanh thu, số máy, lãi (chỉ khi có giá vốn) + cảnh báo IMEI bán 2 lần */
+  L.giamTien = (txt, tamTinh) => { const t = String(txt || '').trim(); if (!t) return 0; const n = parseFloat(t.replace(/[^0-9.,]/g, '').replace(/\./g, '').replace(',', '.')) || 0; return Math.min(Math.round(t.includes('%') ? tamTinh * Math.min(n, 100) / 100 : n), tamTinh); };
   L.baoCao = (dons, von, vonpk) => {
     const ok = dons.filter(d => !d.huy);
     let dt = 0, may = 0, pk = 0, lai = 0, coVon = !!(von && vonpk);
     const imeiDon = {};
     ok.forEach(d => {
-      dt += d.tong;
+      dt += d.tong; if (coVon) lai -= L.so(d.giam);
       d.lines.forEach(l => {
         if (l.loai === 'may') { may++; (imeiDon[l.imei] = imeiDon[l.imei] || []).push(d.id); if (coVon) lai += l.gia - L.so((von[l.imei] || {}).giaNhap); }
         else { pk += l.sl; if (coVon) lai += (l.gia - L.so((vonpk[l.id] || {}).giaNhap)) * l.sl; }
