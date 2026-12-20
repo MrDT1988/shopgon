@@ -101,6 +101,14 @@ label.mut{display:flex;flex-direction:column;gap:6px;font-weight:600}
 @media (max-width:760px){.imeis{grid-template-columns:repeat(2,1fr)}.imeis span{font-size:12px;padding:8px 6px}table.st tr.irow{padding:0 0 12px}table.st tr.irow td{display:block;margin:0}}
 .grow td{padding:18px 8px 8px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--pen);border-bottom:1px solid rgba(0,224,122,.35);background:none!important}.grow span{margin-left:8px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--mut)}
 table.st tr.grow td{display:block;margin:0}
+.loc2{display:flex;justify-content:space-between;gap:10px}
+.pill.big{flex:1;max-width:320px;min-height:48px;border:1px solid var(--line);background:var(--s1);border-radius:14px;font-size:15px}
+.pill.big.on{background:var(--pen-soft);border-color:rgba(0,224,122,.5)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chipb{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--s1);color:var(--mut);font-weight:600;cursor:pointer;white-space:nowrap}
+.chipb span{margin-left:4px;font-size:12px;opacity:.75}.chipb:hover{color:var(--ink)}
+.chipb.on{background:var(--pen);border-color:var(--pen);color:#03140B}.chipb.on span{opacity:.8}
+@media (max-width:760px){.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.pill.big{font-size:14px}}
 /* bảng */
 table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
 th{text-align:left;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);padding:10px 8px;border-bottom:1px solid var(--line)}
@@ -257,11 +265,12 @@ function vDangNhap() {
 }
 function vBan() {
   const f = L.timNhanh(S.q, S.may, S.hang), co = !!S.q.trim();
-  const models = L.gomModel(co ? f.may : S.may), pk = co ? f.pk : S.hang;
+  const models = L.gomModel(co ? f.may : S.may).filter(m => !S.nhom || hangMay(m) === S.nhom), pk = (co ? f.pk : S.hang).filter(h => !S.nhom || nhomPk(h) === S.nhom);
   const tong = L.tong(S.cart), sl = S.cart.reduce((t, l) => t + (l.sl || 1), 0);
   return `<div class="row"><section style="flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:14px">
     <div class="search">${ic('scan')}<input id="q" class="in" placeholder="Quét / gõ IMEI, tên máy, phụ kiện…" value="${esc(S.q)}" autocomplete="off" autofocus><kbd>Enter để thêm</kbd></div>
-    <div class="seg"><button class="pill ${S.loc === 'may' ? 'on' : ''}" data-a="loc" data-k="may">${ic('phone')}Điện thoại <span class="n">${S.may.filter(m => m.tt === 'ton').length}</span></button><button class="pill ${S.loc === 'pk' ? 'on' : ''}" data-a="loc" data-k="pk">${ic('plug')}Phụ kiện, sim <span class="n">${S.hang.length}</span></button></div>
+    <div class="loc2"><button class="pill big ${S.loc === 'may' ? 'on' : ''}" data-a="loc" data-k="may">${ic('phone')}Điện thoại <span class="n">${S.may.filter(m => m.tt === 'ton').length}</span></button><button class="pill big ${S.loc === 'pk' ? 'on' : ''}" data-a="loc" data-k="pk">${ic('plug')}Phụ kiện, sim <span class="n">${S.hang.length}</span></button></div>
+    <div class="chips">${(S.loc === 'may' ? nhomTheo(L.gomModel(S.may), hangMay, THU_HANG).map(([g, ds]) => [g, ds.reduce((t, m) => t + m.ds.length, 0)]) : nhomTheo(S.hang, nhomPk, THU_PK).map(([g, ds]) => [g, ds.length])).reduce((a, x) => a.concat([x]), [['Tất cả', S.loc === 'may' ? S.may.filter(m => m.tt === 'ton').length : S.hang.length]]).map(([g, n]) => `<button class="chipb ${(S.nhom || 'Tất cả') === g ? 'on' : ''}" data-a="nhom" data-k="${esc(g)}">${esc(g)} <span>${n}</span></button>`).join('')}</div>
     <div class="grid">${S.loc === 'may' ? models.map(m => `<button class="sp" data-a="addModel" data-k="${esc(m.ten)}"><span class="badge ${m.ds.length <= 1 ? 'low' : ''}">còn ${m.ds.length}</span><span class="im">${m.anh ? `<img src="${esc(m.anh)}" alt="" loading="lazy">` : ic('phone')}</span><span class="nm">${esc(m.ten)}</span><span class="pr">${L.tien(m.gia)}</span></button>`).join('') || '<div class="empty" style="grid-column:1/-1">' + ic('box') + 'Không có máy khớp. Máy chưa nhập kho thì vào tab Kho › Nhập máy.</div>'
       : pk.map(h => `<button class="sp" data-a="addPk" data-k="${esc(h.id)}"><span class="badge ${L.so(h.sl) <= 2 ? 'low' : ''}">còn ${L.so(h.sl)}</span><span class="im" style="height:72px">${ic('plug')}</span><span class="nm">${esc(h.ten)}</span><span class="pr">${L.tien(h.giaBan)}</span></button>`).join('') || '<div class="empty" style="grid-column:1/-1">' + ic('plug') + 'Chưa có phụ kiện.</div>'}</div></section>
   <aside class="card cart" id="gio"><div class="h" style="margin:0"><span class="ic">${ic('cart')}</span>Đơn hàng${sl ? `<span class="cnt">${sl} món</span>` : ''}</div>
@@ -360,7 +369,8 @@ document.addEventListener('click', async (ev) => {
   if (a === 'out') { await FB.signOut(auth); S.cart = []; return; }
   if (a === 'taochu') return taoHoSoChu();
   if (a === 'view') { S.view = k; if (k === 'kho') taiDanhMuc(); }
-  else if (a === 'loc') S.loc = k;
+  else if (a === 'loc') { S.loc = k; S.nhom = ''; }
+  else if (a === 'nhom') S.nhom = k === 'Tất cả' ? '' : k;
   else if (a === 'moImei') { S.moImei.has(k) ? S.moImei.delete(k) : S.moImei.add(k); }
   else if (a === 'addModel') { const m = S.may.filter(x => x.tt === 'ton' && x.ten === k && !S.cart.some(l => l.imei === x.imei)).sort((x, y) => (x.ngayNhap || '').localeCompare(y.ngayNhap || ''))[0]; if (!m) toast('Hết máy này'); else them(L.themMay(S.cart, m)); }
   else if (a === 'addPk') them(L.themPk(S.cart, S.hang.find(h => h.id === k), 1));
