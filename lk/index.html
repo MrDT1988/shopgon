@@ -268,7 +268,7 @@ function vDangNhap() {
 }
 function vBan() {
   const f = L.timNhanh(S.q, S.may, S.hang), co = !!S.q.trim();
-  const models = L.gomModel(co ? f.may : S.may).filter(m => !S.nhom || hangMay(m) === S.nhom), pk = (co ? f.pk : S.hang).filter(h => (!S.nhom || nhomPk(h) === S.nhom) && (!S.hieu || hieuPk(h) === S.hieu));
+  const models = L.gomModel(co ? f.may : S.may).filter(m => !S.nhom || hangMay(m) === S.nhom).sort((x, y) => (((THU_HANG.indexOf(hangMay(x)) + 1) || 99) - ((THU_HANG.indexOf(hangMay(y)) + 1) || 99)) || (y.ds.length - x.ds.length)), pk = (co ? f.pk : S.hang).filter(h => (!S.nhom || nhomPk(h) === S.nhom) && (!S.hieu || hieuPk(h) === S.hieu));
   const tong = L.tong(S.cart), sl = S.cart.reduce((t, l) => t + (l.sl || 1), 0);
   return `<div class="row"><section style="flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:14px">
     <div class="search">${ic('scan')}<input id="q" class="in" placeholder="Quét / gõ IMEI, tên máy, phụ kiện…" value="${esc(S.q)}" autocomplete="off" autofocus><kbd>Enter để thêm</kbd></div>
