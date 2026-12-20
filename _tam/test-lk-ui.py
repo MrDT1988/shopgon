@@ -29,7 +29,7 @@ async def main():
         await pg.fill('#fTim', 'a6c 4+64'); await pg.wait_for_timeout(200)
         t('gợi ý danh mục Shop Gọn', await pg.locator('[data-a=chonCat]').count() >= 1)
         await pg.click('[data-a=chonCat] >> nth=0'); await pg.wait_for_timeout(100)
-        await pg.fill('input[name=gn]', '4552000')
+        await pg.fill('input[name=gn]', '4552000'); await pg.fill('input[name=gb]', '5690000')
         await pg.fill('textarea[name=imeis]', '860000000000011\n860000000000029')
         await pg.click('#fMay button.p'); await pg.wait_for_timeout(400)
         t('kho có 2 máy', 'Điện thoại tồn: 2 máy' in await pg.content())

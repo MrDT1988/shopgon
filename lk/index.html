@@ -198,7 +198,7 @@ function vForm() {
     const k = L.chuan(F.tim || ''), sug = k ? S.cat.filter(c => L.chuan(c.ten).includes(k)).slice(0, 12) : [];
     return `<div class="modal"><form id="fMay" style="width:480px"><b style="font-size:18px">Nhập máy theo IMEI</b>
       <label class="mut">Máy (gõ để tìm trong danh mục Shop Gọn)<input id="fTim" class="in" value="${esc(F.tim || '')}" autocomplete="off" placeholder="vd: a6c 4+64"></label>
-      ${sug.length && !F.chon ? `<div class="sug">${sug.map((c, i) => `<button type="button" data-a="chonCat" data-i="${S.cat.indexOf(c)}">${esc(c.ten)} · <b>${L.tien(c.gia)}</b></button>`).join('')}</div>` : ''}
+      ${sug.length && !F.chon ? `<div class="sug">${sug.map((c, i) => `<button type="button" data-a="chonCat" data-i="${S.cat.indexOf(c)}">${esc(c.ten)}${c.gia >= 1000000 ? ' · <b>' + L.tien(c.gia) + '</b>' : ' · <span class="red">giá danh mục lỗi, gõ tay</span>'}</button>`).join('')}</div>` : ''}
       <div style="display:flex;gap:8px"><label class="mut" style="flex:1">Giá nhập<input class="in" name="gn" inputmode="numeric" value="${esc(F.gn || '')}"></label><label class="mut" style="flex:1">Giá bán<input class="in" name="gb" inputmode="numeric" value="${esc(F.gb || '')}"></label></div>
       <label class="mut">IMEI — quét liên tục, mỗi máy 1 dòng<textarea class="in" name="imeis">${esc(F.imeis || '')}</textarea></label>
       <div class="red" id="fLoi" style="font-size:13px"></div>
@@ -247,7 +247,7 @@ document.addEventListener('click', async (ev) => {
   else if (a === 'fPk') S.form = { k: 'pk' };
   else if (a === 'fNv') S.form = { k: 'nv' };
   else if (a === 'dongForm') S.form = null;
-  else if (a === 'chonCat') { const c = S.cat[i]; S.form = { ...S.form, tim: c.ten, chon: c, gb: String(c.gia) }; }
+  else if (a === 'chonCat') { const c = S.cat[i]; S.form = { ...S.form, tim: c.ten, chon: c, gb: c.gia >= 1000000 ? String(c.gia) : '' }; }
   else if (a === 'khoa') { const n = S.nv.find(x => x.uid === k); ghi([{ op: 'update', path: 'nv/' + k, data: { khoa: !n.khoa } }], (n.khoa ? 'Mở khoá ' : 'Khoá ') + n.ten); }
   render();
 });
