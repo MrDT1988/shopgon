@@ -185,17 +185,6 @@ table.st tbody td{vertical-align:middle}
 [data-mau="3"] .sp .im img{max-height:118px;max-width:86%}[data-mau="3"] .sp .wm{font-size:16px}
 [data-mau="3"] .sp .badge{top:auto;bottom:10px;left:10px;right:auto}
 [data-mau="3"] .sp .nm{padding-top:16px}
-/* Mẫu 4 — Sáng sang trọng */
-[data-mau="4"]{--bg:#F3F5F4;--s1:#fff;--s2:#F1F4F2;--ink:#101513;--mut:#5E6B65;--line:#E2E7E4;--pen:#008A45;--pen-soft:#E3F4EA;color-scheme:light}
-[data-mau="4"] body,body[data-mau="4"]{background:#F3F5F4;color:#101513}body[data-mau="4"]::before{display:none}
-[data-mau="4"] .top{background:rgba(255,255,255,.85)}[data-mau="4"] .top::after{background:linear-gradient(90deg,transparent,rgba(0,138,69,.5),transparent)}
-[data-mau="4"] .card,[data-mau="4"] .sp,[data-mau="4"] .spk{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(16,21,19,.06)}
-[data-mau="4"] .sp .im,[data-mau="4"] .th{background:linear-gradient(180deg,#F6F8F7,#ECF1EE)}
-[data-mau="4"] .sp .pr,[data-mau="4"] .spk .pr,[data-mau="4"] .total b:last-child{text-shadow:none;color:#008A45}
-[data-mau="4"] .in{background:#fff}[data-mau="4"] .search .in{background:#fff;box-shadow:0 0 0 1px rgba(0,138,69,.35),0 6px 20px rgba(0,138,69,.08)}
-[data-mau="4"] .badge{background:#fff;color:#008A45}[data-mau="4"] .wm{color:rgba(0,138,69,.07)!important}
-[data-mau="4"] .btn.p{color:#fff;background:linear-gradient(135deg,#00A352,#007A3D)}[data-mau="4"] .chipb.on{color:#fff}
-[data-mau="4"] .tab{color:#5E6B65}[data-mau="4"] .logo{color:#fff}[data-mau="4"] .total{background:#E3F4EA}
 /* Mẫu 5 — Cột hãng bên trái */
 @media (min-width:761px){
 [data-mau="5"] .ban{grid-template-columns:200px minmax(0,1fr) 380px}
@@ -251,6 +240,50 @@ table.st tbody td{vertical-align:middle}
 @media (max-width:760px){.keys,.stbar .sep,.stbar #clk{display:none}}
 .cart{gap:9px}.cart .kh .in,.cart #khachDua,.cart #maSan{min-height:40px}.cart .pm{min-height:50px}.cart .ln{padding:8px 0}.cart .goiy .chipb{min-height:32px}
 @media (max-height:960px) and (min-width:761px){.keys{display:none}.cart .ch{display:none}.dtabs{margin:0}}
+
+/* ===== GIAO DIỆN SÁNG (mặc định) ===== */
+[data-theme="sang"]{--bg:#F2F5F3;--s1:#FFFFFF;--s2:#F1F4F2;--ink:#111816;--mut:#5C6964;--line:#DDE4E0;--pen:#00843F;--pen2:#00A04D;--pen-d:#006B33;--pen-soft:#E2F4E9;--red:#D92D20;--red-soft:#FDECEA;--grn:#00843F;--yel:#FEF3C7;--glow:0 0 0 1px rgba(0,132,63,.35),0 6px 20px rgba(0,132,63,.10);color-scheme:light}
+body[data-theme="sang"]{background:radial-gradient(1000px 500px at 90% -10%,rgba(0,160,77,.08),transparent 60%),#F2F5F3}
+body[data-theme="sang"]::before{display:none}
+[data-theme="sang"] .top{background:rgba(255,255,255,.9);border-bottom-color:var(--line)}
+[data-theme="sang"] .top::after{background:linear-gradient(90deg,transparent,rgba(0,132,63,.45),transparent)}
+[data-theme="sang"] .logo{color:#fff;background:linear-gradient(135deg,#00A04D,#006B33);box-shadow:0 4px 12px rgba(0,107,51,.25)}
+[data-theme="sang"] .card,[data-theme="sang"] .sp,[data-theme="sang"] .spk{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 1px 2px rgba(17,24,22,.04),0 6px 18px rgba(17,24,22,.05)}
+[data-theme="sang"] .sp:hover,[data-theme="sang"] .spk:hover{box-shadow:0 10px 28px rgba(0,107,51,.14)}
+[data-theme="sang"] .sp::after{display:none}
+[data-theme="sang"] .sp .im,[data-theme="sang"] .th{background:linear-gradient(180deg,#F6F9F7,#E9F0EC)}
+[data-theme="sang"] .sp .im img{filter:drop-shadow(0 8px 12px rgba(0,0,0,.15))}
+[data-theme="sang"] .wm{color:rgba(0,132,63,.07)!important}
+[data-theme="sang"] .sp .pr,[data-theme="sang"] .spk .pr,[data-theme="sang"] .total b:last-child,[data-theme="sang"] .kpi.hero .v{text-shadow:none}
+[data-theme="sang"] .in,[data-theme="sang"] .search .in,[data-theme="sang"] .hsel{background:#fff}
+[data-theme="sang"] .in::placeholder{color:#8A9690}
+[data-theme="sang"] .search .in{box-shadow:0 0 0 1px rgba(0,132,63,.3),0 6px 18px rgba(0,132,63,.08)}
+[data-theme="sang"] .search svg{filter:none}
+[data-theme="sang"] .badge{background:#fff;color:var(--pen)}
+[data-theme="sang"] .btn{background:#fff}[data-theme="sang"] .btn.p{color:#fff;background:linear-gradient(135deg,#00A04D,#007A3D);box-shadow:0 6px 18px rgba(0,122,61,.25)}
+[data-theme="sang"] .btn:disabled{background:#D5DCD8;color:#fff}
+[data-theme="sang"] .chipb.on,[data-theme="sang"] .chips.bar .chipb.on{color:#fff}
+[data-theme="sang"] .cnt,[data-theme="sang"] .dtab span{color:#fff}
+[data-theme="sang"] .total{background:#E2F4E9;border-color:rgba(0,132,63,.3)}
+[data-theme="sang"] .cart{box-shadow:0 10px 30px rgba(17,24,22,.08)}
+[data-theme="sang"] .ton{box-shadow:none}[data-theme="sang"] .tonbig{box-shadow:none}
+[data-theme="sang"] .kpi.hero{background:linear-gradient(135deg,#00843F,#005A2B);border:0;box-shadow:0 10px 26px rgba(0,107,51,.25)}
+[data-theme="sang"] .kpi.hero .mut{color:#D6F0E1}
+[data-theme="sang"] .modal{background:rgba(17,24,22,.4)}
+[data-theme="sang"] .modal>div,[data-theme="sang"] .modal>form{background:#fff;border-color:var(--line);box-shadow:0 30px 70px rgba(0,0,0,.2)}
+[data-theme="sang"] .sug,[data-theme="sang"] select.in option{background:#fff}
+[data-theme="sang"] .toast{background:#111816;color:#fff;border-color:transparent}
+[data-theme="sang"] .imeis span{background:#F7FAF8;color:var(--ink)}
+[data-theme="sang"] .irow td,[data-theme="sang"] .mrow.on td{background:#F1F8F4}
+[data-theme="sang"] tbody tr:hover td{background:#F6FAF8}
+[data-theme="sang"] .chip.b{color:#1D4ED8;background:#E8F0FE;border-color:#C7D7FB}[data-theme="sang"] .chip.o{color:#B45309;background:#FFF1E6;border-color:#FBD5B5}
+[data-theme="sang"] .gsi{color:#C2410C}
+[data-theme="sang"] .bar.y{color:#92400E}
+[data-theme="sang"] .login{background:radial-gradient(900px 500px at 10% -10%,rgba(0,160,77,.15),transparent 60%),#F2F5F3}
+[data-theme="sang"] .mbar{background:linear-gradient(135deg,#00843F,#005A2B);border:0}[data-theme="sang"] .mbar b{color:#fff}[data-theme="sang"] .mbar .btn{color:var(--pen)}
+@media (max-width:760px){[data-theme="sang"] .top{background:#fff}[data-theme="sang"] .tabs{background:rgba(255,255,255,.96);box-shadow:0 8px 30px rgba(17,24,22,.15)}}
+.theme{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--s1);color:var(--mut);display:grid;place-items:center;cursor:pointer;flex:none;margin-left:8px}.theme:hover{color:var(--pen)}
+@media (max-width:760px){.theme{margin-left:auto}.theme+.out{margin-left:8px}}
 /* bảng */
 table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
 th{text-align:left;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);padding:10px 8px;border-bottom:1px solid var(--line)}
@@ -312,6 +345,8 @@ const CFG = { apiKey: 'AIzaSyD_2m1pRUXMv1s2AgxArPTEW__2kE1Qo24', authDomain: 'lk
 const L = window.LKL, $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 document.body.dataset.mau = new URLSearchParams(location.search).get('mau') || '3';
+try { document.body.dataset.theme = localStorage.getItem('lk-theme') || 'sang'; } catch (_) { document.body.dataset.theme = 'sang'; }
+document.querySelector('meta[name=theme-color]').content = document.body.dataset.theme === 'sang' ? '#FFFFFF' : '#05080A';
 const app = FB.initializeApp(CFG), auth = FB.getAuth(app);
 const db = FB.initializeFirestore(app, { localCache: FB.persistentLocalCache({ tabManager: FB.persistentMultipleTabManager() }) });
 const S = { kenh: 'le', san: 'Shopee', maSan: '', giam: '', khachDua: '', ghiChu: '', tabs: [], ti: 0, moImei: new Set(), user: null, me: null, view: 'ban', may: [], hang: [], don: [], von: null, vonpk: null, nv: [], cart: [], q: '', loc: 'may', pay: 'Chuyển khoản', khach: { sdt: '', ten: '' }, hoaDon: null, cho: 0, loiGhi: '', form: null, cat: [], shop: { ten: 'LK Mobile' } };
@@ -377,7 +412,7 @@ async function taiDanhMuc() {
 }
 
 /* ---------- giao diện ---------- */
-const P = { cart: '<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>', box: '<path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/>', rec: '<path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2z"/><path d="M8 8h8M8 12h8M8 16h5"/>', users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>', set: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>', scan: '<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M11 8v8M15 8v8M18 8v8"/>', phone: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>', plug: '<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/>', money: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>', up: '<path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/>', plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>', print: '<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>', lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>', down: '<path d="M6 9l6 6 6-6"/>', head: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/>', bat: '<rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2M6 10v4M10 10v4"/>', cable: '<path d="M5 21v-6a4 4 0 0 1 8 0v2a4 4 0 0 0 8 0V5"/><rect x="18" y="2" width="6" height="4" rx="1"/>', shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>', sim: '<path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><rect x="8" y="11" width="8" height="7" rx="1"/>', bank: '<path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M2 21h20M12 3l9 5H3z"/>', card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>' };
+const P = { cart: '<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>', box: '<path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/>', rec: '<path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2z"/><path d="M8 8h8M8 12h8M8 16h5"/>', users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>', set: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>', scan: '<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M11 8v8M15 8v8M18 8v8"/>', phone: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>', plug: '<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/>', money: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>', up: '<path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/>', plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>', print: '<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>', lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>', down: '<path d="M6 9l6 6 6-6"/>', head: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/>', bat: '<rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2M6 10v4M10 10v4"/>', cable: '<path d="M5 21v-6a4 4 0 0 1 8 0v2a4 4 0 0 0 8 0V5"/><rect x="18" y="2" width="6" height="4" rx="1"/>', shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>', sim: '<path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><rect x="8" y="11" width="8" height="7" rx="1"/>', bank: '<path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M2 21h20M12 3l9 5H3z"/>', moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>' };
 const ic = (k) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
 const viTat = (t) => { const w = String(t || 'LK').split(/\s+/).filter(Boolean); return (w[0] && w[0].length <= 3 ? w[0] : w.slice(0, 2).map(x => x[0]).join('')).toUpperCase(); };
 const quyen = (q) => q === 'chu' ? 'Chủ' : q === 'ql' ? 'Quản lý' : 'Nhân viên';
@@ -392,7 +427,7 @@ function render() {
   const tabs = [['ban', 'Bán hàng', 'cart'], ['kho', 'Kho', 'box'], ['don', 'Đơn hôm nay', 'rec']].concat(isQL() ? [['nv', 'Nhân viên', 'users']] : []).concat(isChu() ? [['cd', 'Cài đặt', 'set']] : []);
   A.innerHTML = `<header class="top"><div class="top-in"><div class="logo">${esc(viTat(S.shop.ten))}</div><div class="who"><b>${esc(S.shop.ten)}</b><span>${esc(S.me.ten)} · ${quyen(S.me.q)}</span></div>
     <nav class="tabs">${tabs.map(([k, l, i]) => `<button class="tab ${S.view === k ? 'on' : ''}" data-a="view" data-k="${k}">${ic(i)}<span>${l}</span></button>`).join('')}</nav>
-    <button class="out" data-a="out" aria-label="Đăng xuất" title="Đăng xuất">${ic('out')}</button></div></header>
+    <button class="theme" data-a="theme" aria-label="Đổi sáng/tối" title="Đổi sáng/tối">${ic(document.body.dataset.theme === 'sang' ? 'moon' : 'sun')}</button><button class="out" data-a="out" aria-label="Đăng xuất" title="Đăng xuất">${ic('out')}</button></div></header>
     ${S.cho ? `<div class="bar y">${S.cho} thay đổi chưa lên máy chủ — đừng xoá app, đừng đăng xuất cho tới khi hết dòng này</div>` : ''}
     ${S.loiGhi ? `<div class="bar r">${esc(S.loiGhi)}</div>` : ''}
     <main class="wrap">${S.view === 'ban' ? vBan() : S.view === 'kho' ? vKho() : S.view === 'don' ? vDon() : S.view === 'cd' ? vCd() : vNv()}</main>
@@ -567,6 +602,7 @@ document.addEventListener('click', async (ev) => {
   else if (a === 'pay') S.pay = k;
   else if (a === 'kenh') { S.kenh = k; apKenh(); }
   else if (a === 'san') S.san = k;
+  else if (a === 'theme') { document.body.dataset.theme = document.body.dataset.theme === 'sang' ? 'toi' : 'sang'; try { localStorage.setItem('lk-theme', document.body.dataset.theme); } catch (_) {} document.querySelector('meta[name=theme-color]').content = document.body.dataset.theme === 'sang' ? '#FFFFFF' : '#05080A'; }
   else if (a === 'dua') S.khachDua = L.so(k).toLocaleString('vi-VN').replace(/,/g, '.');
   else if (a === 'tab') moTab(i);
   else if (a === 'tabMoi') { luuTab(); S.tabs.push(donTrong()); moTab(S.tabs.length - 1); toast('Đã mở Đơn ' + S.tabs.length + ' — đơn cũ vẫn giữ'); }
