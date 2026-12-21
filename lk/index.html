@@ -548,7 +548,7 @@ function vDon() {
 }
 
 /* ===== CÔNG NỢ PK SALE — đọc sổ Kho HUB (sheet App Dealer, tab "Công nợ PK Sale ") + dò đơn sỉ LK chưa ghi nợ ===== */
-const HUB_SHEET = '1TzdjBrVDQTq3PYPS9p6cMjQYDn62jW5RqQvgtnuyKuQ', HUB_TAB = 'Công nợ PK Sale ', NO_N1 = 10, NO_N2 = 20, NO_TL = 0.9;
+const HUB_SHEET = '1TzdjBrVDQTq3PYPS9p6cMjQYDn62jW5RqQvgtnuyKuQ', HUB_TAB = 'Công nợ PK Sale ', HUB_GID = '1373427022' /* export đọc đủ dòng, gviz bỏ dòng bị bộ lọc ẩn */, NO_N1 = 10, NO_N2 = 20, NO_TL = 0.9;
 const csvRows = (t) => { const out = []; let r = [], f = '', q = false; for (let i = 0; i < t.length; i++) { const c = t[i]; if (q) { if (c === '"' && t[i + 1] === '"') { f += '"'; i++; } else if (c === '"') q = false; else f += c; } else if (c === '"') q = true; else if (c === ',') { r.push(f); f = ''; } else if (c === '\n') { r.push(f); out.push(r); r = []; f = ''; } else if (c !== '\r') f += c; } if (f || r.length) { r.push(f); out.push(r); } return out; };
 const soT = v => Number(String(v == null ? '' : v).replace(/[^\d]/g, '')) || 0;
 const ngayVN = (v) => { const m = String(v || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0') : ''; };
@@ -569,7 +569,7 @@ function dongNo(r) {
 async function taiNoHub() {
   S.noHub = { dang: 1 }; render();
   try {
-    const t = await (await fetch('https://docs.google.com/spreadsheets/d/' + HUB_SHEET + '/gviz/tq?tqx=out:csv&headers=1&sheet=' + encodeURIComponent(HUB_TAB) + '&t=' + Date.now(), { cache: 'no-store' })).text();
+    const t = await (await fetch('https://docs.google.com/spreadsheets/d/' + HUB_SHEET + '/export?format=csv&gid=' + HUB_GID + '&t=' + Date.now(), { cache: 'no-store' })).text();
     const rows = csvRows(t), h = (rows[0] || []).map(x => L.chuan(x)), ci = k => h.findIndex(x => x.indexOf(k) === 0);
     const iN = ci('ngay'), iS = ci('sale'), iC = ci('cong no'), i1 = ci('tt lan 1'), iG = ci('note'), iT = ci('tong nhap');
     if (iN < 0 || iS < 0 || iC < 0) throw new Error('không đọc được cột Ngày · Sale · Công nợ');
