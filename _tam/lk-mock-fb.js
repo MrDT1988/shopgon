@@ -20,7 +20,7 @@
     createUserWithEmailAndPassword: async (a, e, p) => { const uid = 'u' + Math.random().toString(36).slice(2, 7); users[e] = { uid, pw: p }; return { user: { uid } }; },
     initializeFirestore: () => ({}), persistentLocalCache: () => ({}), persistentMultipleTabManager: () => ({}),
     doc: (db, path) => ({ path }), collection: (db, col) => ({ col, wh: [] }),
-    query: (c, ...w) => ({ col: c.col, wh: w }), where: (f, op, v) => ({ f, v }),
+    query: (c, ...w) => ({ col: c.col, wh: w }), where: (f, op, v) => ({ f, op, v }),
     getDoc: async (ref) => docObj(ref.path, getPath(ref.path)),
     setDoc: async (ref, data) => { const d = load(); d[ref.path] = data; save(d); notify(); },
     increment: (n) => ({ __inc: n }), serverTimestamp: () => Date.now(),
@@ -29,7 +29,7 @@
       const run = () => {
         if (ref.path) return cb(docObj(ref.path, getPath(ref.path)));
         if (!canRead(ref.col)) return err && err({ code: 'permission-denied' });
-        const d = load(), docs = Object.keys(d).filter(p => p.startsWith(ref.col + '/') && p.split('/').length === 2).map(p => ({ ...d[p], __id: p.split('/')[1] })).filter(x => (ref.wh || []).every(w => x[w.f] === w.v));
+        const d = load(), docs = Object.keys(d).filter(p => p.startsWith(ref.col + '/') && p.split('/').length === 2).map(p => ({ ...d[p], __id: p.split('/')[1] })).filter(x => (ref.wh || []).every(w => w.op === '>=' ? x[w.f] >= w.v : w.op === '<=' ? x[w.f] <= w.v : x[w.f] === w.v));
         cb({ docs: docs.map(x => ({ id: x.__id, data: () => { const { __id, ...r } = x; return r; }, metadata: { hasPendingWrites: false } })) });
       };
       subs.push(run); setTimeout(run, 0); return () => { const i = subs.indexOf(run); if (i >= 0) subs.splice(i, 1); };

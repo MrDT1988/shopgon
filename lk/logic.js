@@ -104,8 +104,8 @@
     ok.forEach(d => {
       dt += d.tong; if (coVon) lai -= L.so(d.giam);
       d.lines.forEach(l => {
-        if (l.loai === 'may') { may++; (imeiDon[l.imei] = imeiDon[l.imei] || []).push(d.id); if (coVon) lai += l.gia - L.so((von[l.imei] || {}).giaNhap); }
-        else { pk += l.sl; if (coVon) lai += (l.gia - L.so((vonpk[l.id] || {}).giaNhap)) * l.sl; }
+        if (l.loai === 'may') { may++; (imeiDon[l.imei] = imeiDon[l.imei] || []).push(d.id); if (coVon) lai += l.gia - (l.von != null ? L.so(l.von) : L.so((von[l.imei] || {}).giaNhap)); }
+        else { pk += l.sl; if (coVon) lai += (l.gia - (l.von != null ? L.so(l.von) : L.so((vonpk[l.id] || {}).giaNhap))) * l.sl; }
       });
     });
     const trung = Object.entries(imeiDon).filter(([, ds]) => ds.length > 1).map(([imei, ds]) => ({ imei, don: ds }));
