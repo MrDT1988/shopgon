@@ -334,7 +334,7 @@ tbody tr{transition:background .15s}tbody tr:hover td{background:rgba(0,224,122,
   .kpis{grid-template-columns:1fr 1fr;gap:10px}.kpi.hero{grid-column:1/-1}.kpi{flex-direction:column;align-items:flex-start;gap:8px;padding:14px}.kpi .v{font-size:20px}.kpi .ic{width:38px;height:38px}
 }
 
-/* ===== Sheet chọn món (kiểu order nhanh) + tem dán hộp ===== */
+/* ===== Sheet chọn món (kiểu order nhanh) + hoá đơn kiểu tem ===== */
 .sheet{position:fixed;inset:0;z-index:25;background:rgba(10,20,16,.45);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:16px;animation:fd .18s}
 @keyframes fd{from{opacity:0}}@keyframes up{from{transform:translateY(24px);opacity:0}}
 .sheet>div{width:560px;max-width:100%;max-height:calc(100vh - 32px);overflow:auto;background:#0E1513;color:var(--ink);border:1px solid var(--line);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 30px 80px rgba(0,0,0,.25);animation:up .22s cubic-bezier(.2,.8,.2,1)}
@@ -357,13 +357,18 @@ tbody tr{transition:background .15s}tbody tr:hover td{background:rgba(0,224,122,
 .sp .add{cursor:pointer}
 [data-theme="sang"] .sheet>div{background:#fff}
 @media (max-width:760px){.sheet{align-items:flex-end;padding:0}.sheet>div{border-radius:24px 24px 0 0;max-height:88vh}.opt{grid-template-columns:1fr}.opt>span{padding:0}.shd .pic{width:96px;height:96px}}
-.tems{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-.tem{width:300px;border:1px solid #111;border-radius:10px;padding:10px 12px;background:#fff;color:#111;font-size:12px;display:flex;flex-direction:column;gap:4px;break-inside:avoid}
-.tem .tt{display:flex;justify-content:space-between;font-weight:700;font-size:11px;border-bottom:1px dashed #999;padding-bottom:4px}.tem .tt b{background:#111;color:#fff;border-radius:6px;padding:0 6px}
-.tem h4{margin:2px 0;font-size:16px;text-transform:uppercase;line-height:1.2}
-.tem .r{display:grid;grid-template-columns:64px 1fr;gap:4px}.tem .r span{color:#555}
-.tem svg.bc{width:100%;height:40px}
-@media print{.tem-in>*:not(.tem-wrap){display:none!important}.tem-wrap{position:static!important;background:none!important;padding:0!important}.tem-wrap>div{box-shadow:none!important;border:0!important;width:auto!important;max-height:none!important;padding:0!important}.tem-wrap .noprint{display:none!important}.tem{border-radius:0;page-break-inside:avoid;margin:0 0 4mm}}
+.bill{background:#fff;color:#111;border:1px solid #111;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;font-size:13px}
+.bill .mut{color:#555}.bill .bt{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:12px;border-bottom:1px dashed #999;padding-bottom:8px}.bill .bt b{background:#111;color:#fff;border-radius:6px;padding:1px 8px}
+.bill .bh{display:flex;gap:10px;align-items:center}.bill .bh .logo{width:40px;height:40px;font-size:15px;flex:none}.bill .bh b{font-size:16px}
+.bill .bmeta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#444;border-bottom:1px dashed #999;padding-bottom:8px}
+.bill .bl{display:flex;flex-direction:column;gap:4px;padding-bottom:8px;border-bottom:1px dashed #ccc}
+.bill .bn{display:flex;justify-content:space-between;gap:10px;font-size:15px}.bill .bn b:first-child{text-transform:uppercase}.bill .bn b:last-child{white-space:nowrap}
+.bill .bg{display:grid;grid-template-columns:72px 1fr;gap:2px 6px}.bill .bg span{color:#555}.bill .mono{font-family:ui-monospace,Menlo,monospace;letter-spacing:.02em}
+.bill .bs{display:flex;justify-content:space-between;gap:10px}
+.bill .btot{display:flex;justify-content:space-between;align-items:center;border:2px solid #111;border-radius:10px;padding:10px 12px;font-weight:700}.bill .btot b{font-size:22px}
+.bill .bqr{align-self:center;width:180px}.bill svg.bc{width:70%;height:36px;align-self:center}.bill .bend{text-align:center;font-size:12px;color:#444}
+@media print{@page{size:80mm auto;margin:3mm}html,body{background:#fff!important;min-height:0!important}body.in-hd>*:not(#inbill){display:none!important}body.in-hd::before,body.in-hd::after{display:none!important}#inbill .bill{border:0;border-radius:0;padding:0;font-size:11pt;width:74mm}#inbill .bill .btot b{font-size:16pt}#inbill .logo{background:#111!important;color:#fff!important;box-shadow:none!important}}
+#inbill{display:none}@media print{body.in-hd #inbill{display:block}}
 @media print{body{background:#fff;color:#000}body::before,.top,.bar,.noprint,.tabs,.mbar{display:none!important}.modal{position:static;background:none;padding:0;backdrop-filter:none}.modal>div{background:#fff;color:#000;border:0;box-shadow:none}.mut{color:#444}.total{background:none;border:1px solid #000}.total b:last-child{color:#000;text-shadow:none}}
 </style>
 </head>
@@ -459,6 +464,7 @@ function taiDon(kieu, gt) {
   unDs = FB.onSnapshot(q, (sn) => { S.dsDon = sn.docs.map(d => d.data()).filter(d => d.ngay >= a && d.ngay <= b).sort((x, y) => (y.ngay + y.gio).localeCompare(x.ngay + x.gio)); render(); }, (e) => { S.loiGhi = 'Không đọc được đơn: ' + e.code; render(); });
 }
 function render() {
+  if (S.hoaDon) setTimeout(veBc, 0);
   const A = $('#app'); if (S.me && !S.me.moi) luuTab();
   if (!S.user) return A.innerHTML = vDangNhap();
   if (!S.me) return A.innerHTML = '<div class="wrap"><div class="card">Đang kiểm quyền…</div></div>';
@@ -472,7 +478,7 @@ function render() {
     ${S.cho ? `<div class="bar y">${S.cho} thay đổi chưa lên máy chủ — đừng xoá app, đừng đăng xuất cho tới khi hết dòng này</div>` : ''}
     ${S.loiGhi ? `<div class="bar r">${esc(S.loiGhi)}</div>` : ''}
     <main class="wrap">${S.view === 'ban' ? vBan() : S.view === 'kho' ? vKho() : S.view === 'don' ? vDon() : S.view === 'cd' ? vCd() : S.view === 'no' ? vNo() : vNv()}</main>
-    ${S.hoaDon ? vHoaDon() : ''}${S.form ? vForm() : ''}${S.sp ? vSp() : ''}${S.tem ? vTem() : ''}`;
+    ${S.hoaDon ? vHoaDon() : ''}${S.form ? vForm() : ''}${S.sp ? vSp() : ''}`;
   if (giu && $('#' + giu)) { const e = $('#' + giu); e.focus(); try { e.setSelectionRange(pos, pos); } catch (_) {} }
 }
 function vDangNhap() {
@@ -568,28 +574,28 @@ function spThem() {
   else P2.chon.forEach(im => { const m = S.may.find(x => x.imei === im); if (m) them(L.themMay(S.cart, m)); });
   S.sp = null; toast('Đã thêm vào đơn');
 }
-/* ===== Tem dán hộp: mỗi máy 1 tem (tên · bản · màu · IMEI + mã vạch · ngày mua · BH 12 tháng) ===== */
+function vHoaDon() {
+  const d = S.hoaDon, ck = d.tt === 'Chuyển khoản' && S.shop.stk, ma = d.id.slice(-6).toUpperCase(), nd = d.ngay.split('-').reverse().join('/');
+  const bh = (() => { const x = new Date(d.ngay + 'T00:00:00'); x.setMonth(x.getMonth() + 12); return x.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }); })();
+  const nSp = d.lines.reduce((t, l) => t + (l.sl || 1), 0);
+  const dong = (l) => { const t = tachTen(l.ten), may = l.loai === 'may';
+    return `<div class="bl"><div class="bn"><b>${esc(may ? hangMay({ ten: l.ten, ds: [{}] }) + ' ' + t.md : l.ten)}</b><b>${L.tien(l.gia * (l.sl || 1))}</b></div>
+      <div class="bg">${may ? `${t.cap ? `<span>Bản</span><b>${esc(t.cap)}</b>` : ''}${t.mau ? `<span>Màu</span><b>${esc(t.mau)}</b>` : ''}<span>IMEI</span><b class="mono">${esc(l.imei)}</b><span>Bảo hành</span><b>12 tháng · đến ${bh}</b>` : `<span>SL</span><b>${l.sl} × ${L.tien(l.gia)}</b>`}</div></div>`; };
+  return `<div class="modal bill-wrap"><div role="dialog" aria-label="Hoá đơn"><div class="bill">
+    <div class="bt"><span>${esc(S.shop.ten)} · HĐ ${esc(ma)}</span><b>${nSp} SP</b></div>
+    <div class="bh"><div class="logo">${esc(viTat(S.shop.ten))}</div><div><b>${esc(S.shop.ten)}</b><div class="mut">${esc(S.shop.dc || '')}${S.shop.sdt ? ' · ' + esc(S.shop.sdt) : ''}</div></div></div>
+    <div class="bmeta"><span>${nd} · ${esc(d.gio)}</span><span>NV ${esc(d.nvTen || '')}</span>${d.khach && (d.khach.ten || d.khach.sdt) ? `<span>Khách ${esc(d.khach.ten || '')}${d.khach.sdt ? ' · ' + esc(d.khach.sdt) : ''}</span>` : ''}${d.kenh === 'san' ? `<span>${esc(d.san || 'Sàn')}${d.maSan ? ' · ' + esc(d.maSan) : ''}</span>` : d.kenh === 'si' ? '<span>Bán sỉ</span>' : ''}</div>
+    ${d.lines.map(dong).join('')}
+    ${d.giam ? `<div class="bs"><span>Tạm tính</span><span>${L.tien(d.tamTinh)}</span></div><div class="bs"><span>Giảm giá</span><span>− ${L.tien(d.giam)}</span></div>` : ''}
+    <div class="btot"><span>Tổng · ${esc(d.tt)}</span><b>${L.tien(d.tong)}</b></div>
+    ${d.khachDua ? `<div class="bs"><span>Khách đưa</span><span>${L.tien(d.khachDua)}</span></div><div class="bs"><span>Tiền thừa</span><b>${L.tien(Math.max(0, d.khachDua - d.tong))}</b></div>` : ''}${d.ghiChu ? `<div class="bs"><span>Ghi chú</span><span>${esc(d.ghiChu)}</span></div>` : ''}
+    ${ck ? `<img alt="Mã QR chuyển khoản" class="bqr" src="https://img.vietqr.io/image/${encodeURIComponent(S.shop.nh)}-${encodeURIComponent(S.shop.stk)}-compact.png?amount=${d.tong}&addInfo=${encodeURIComponent('LK ' + ma)}">` : ''}
+    <svg class="bc" data-bc="${esc(ma)}"></svg><div class="bend">Cảm ơn quý khách · Giữ hoá đơn để bảo hành</div></div>
+    <div class="noprint" style="display:flex;gap:8px"><button class="btn" style="flex:1" data-a="dongHD">Đơn mới</button><button class="btn p" style="flex:1" data-a="in">${ic('print')}In hoá đơn</button></div></div></div>`;
+}
 let jsbc = null;
 const napBc = () => jsbc || (jsbc = new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'jsbarcode.min.js'; sc.onload = () => ok(true); sc.onerror = () => ok(false); document.head.appendChild(sc); }));
-function vTem() {
-  const d = S.tem, may = d.lines.filter(l => l.loai === 'may'), n = may.length, nd = d.ngay.split('-').reverse().join('/');
-  const bh = (() => { const x = new Date(d.ngay + 'T00:00:00'); x.setMonth(x.getMonth() + 12); return x.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }); })();
-  return `<div class="modal tem-wrap"><div style="width:680px"><div class="mh noprint"><span class="ic">${ic('print')}</span>Tem dán hộp · ${n} máy</div>
-    <div class="tems">${may.map((l, i) => { const t = tachTen(l.ten); return `<div class="tem"><div class="tt"><span>${esc(S.shop.ten)} · HĐ ${esc(d.id.slice(-6).toUpperCase())} · ${nd}</span><b>${i + 1}/${n}</b></div><h4>${esc(hangMay({ ten: l.ten, ds: [{}] }) + ' ' + t.md)}</h4>
-      <div class="r"><span>Bản</span><b>${esc(t.cap || '—')}</b><span>Màu</span><b>${esc(t.mau || '—')}</b><span>IMEI</span><b>${esc(l.imei)}</b><span>Bảo hành</span><b>12 tháng · đến ${bh}</b></div><svg class="bc" data-bc="${esc(l.imei)}"></svg></div>`; }).join('')}</div>
-    <div class="noprint" style="display:flex;gap:8px"><button class="btn" style="flex:1" data-a="dongTem">Đóng</button><button class="btn p" style="flex:1" data-a="inTem">${ic('print')}In tem</button></div></div></div>`;
-}
-async function veBc() { if (!S.tem || !(await napBc()) || !window.JsBarcode) return; document.querySelectorAll('svg[data-bc]').forEach(el => { try { JsBarcode(el, el.dataset.bc, { format: 'CODE128', height: 40, width: 1.6, displayValue: false, margin: 0 }); } catch (_) {} }); }
-function vHoaDon() {
-  const d = S.hoaDon, ck = d.tt === 'Chuyển khoản' && S.shop.stk;
-  return `<div class="modal"><div role="dialog" aria-label="Hoá đơn"><div class="hd-top"><div class="logo" style="margin:0 auto 8px">${esc(viTat(S.shop.ten))}</div><b style="font-size:18px">${esc(S.shop.ten)}</b><div class="mut">${esc(S.shop.dc || '')}${S.shop.sdt ? ' · ' + esc(S.shop.sdt) : ''}</div><div class="mut">HĐ ${esc(d.id.slice(-6).toUpperCase())} · ${d.ngay.split('-').reverse().join('/')} ${d.gio} · NV ${esc(d.nvTen)}</div></div>
-    ${d.lines.map(l => `<div style="display:flex;justify-content:space-between;gap:10px"><span>${esc(l.ten)}${l.loai === 'may' ? '<br><span class="mut">IMEI ' + esc(l.imei) + ' · BH 12 tháng</span>' : ' × ' + l.sl}</span><b>${L.tien(l.gia * l.sl)}</b></div>`).join('')}
-    ${d.giam ? `<div class="sub"><span>Tạm tính</span><span>${L.tien(d.tamTinh)}</span></div><div class="sub"><span>Giảm giá</span><span>− ${L.tien(d.giam)}</span></div>` : ''}<div class="total"><b>Tổng · ${esc(d.tt)}</b><b style="font-size:22px">${L.tien(d.tong)}</b></div>
-    ${ck ? `<img alt="Mã QR chuyển khoản" style="align-self:center;width:200px" src="https://img.vietqr.io/image/${encodeURIComponent(S.shop.nh)}-${encodeURIComponent(S.shop.stk)}-compact.png?amount=${d.tong}&addInfo=${encodeURIComponent('LK ' + d.id.slice(-6).toUpperCase())}">` : ''}
-    ${d.khachDua ? `<div class="sub"><span>Khách đưa</span><span>${L.tien(d.khachDua)}</span></div><div class="sub"><span>Tiền thừa</span><b>${L.tien(Math.max(0, d.khachDua - d.tong))}</b></div>` : ''}${d.ghiChu ? `<div class="mut">Ghi chú: ${esc(d.ghiChu)}</div>` : ''}
-    <div class="mut" style="text-align:center">Cảm ơn quý khách!</div>
-    <div class="noprint" style="display:flex;gap:8px"><button class="btn" style="flex:1" data-a="in">${ic('print')}In hoá đơn</button>${d.lines.some(l => l.loai === 'may') ? `<button class="btn" style="flex:1" data-a="moTem">${ic('print')}In tem máy</button>` : ''}<button class="btn p" style="flex:1" data-a="dongHD">Đơn mới</button></div></div></div>`;
-}
+async function veBc() { if (!(await napBc()) || !window.JsBarcode) return; document.querySelectorAll('svg[data-bc]').forEach(el => { if (el.childNodes.length) return; try { JsBarcode(el, el.dataset.bc, { format: 'CODE128', height: 36, width: 2, displayValue: false, margin: 0 }); } catch (_) {} }); }
 /* chia nhóm: điện thoại theo hãng, phụ kiện theo loại (đoán từ tên, không đổi dữ liệu) */
 const THU_HANG = ['OPPO', 'SAMSUNG', 'APPLE', 'XIAOMI', 'VIVO', 'REALME', 'KHÁC'];
 const hangMay = (m) => { const h = (m.ds[0] && m.ds[0].hang) || '', t = L.chuan(h + ' ' + m.ten); return /oppo/.test(t) ? 'OPPO' : /samsung|galaxy/.test(t) ? 'SAMSUNG' : /iphone|apple|ipad/.test(t) ? 'APPLE' : /xiaomi|redmi|poco/.test(t) ? 'XIAOMI' : /vivo/.test(t) ? 'VIVO' : /realme/.test(t) ? 'REALME' : (h ? h.toUpperCase() : 'KHÁC'); };
@@ -757,9 +763,6 @@ document.addEventListener('click', async (ev) => {
   else if (a === 'spDoi') { const ds = tonMay(k); S.sp = { loai: 'may', ten: k, chon: ds.length ? [ds[0].imei] : [] }; }
   else if (a === 'spImei') { const c = S.sp.chon; S.sp.chon = c.includes(k) ? c.filter(x => x !== k) : c.concat(k); }
   else if (a === 'spThem') spThem();
-  else if (a === 'moTem') { S.tem = S.hoaDon; render(); return veBc(); }
-  else if (a === 'dongTem') S.tem = null;
-  else if (a === 'inTem') { document.body.classList.add('tem-in'); window.print(); document.body.classList.remove('tem-in'); return; }
   else if (a === 'addPk') them(L.themPk(S.cart, S.hang.find(h => h.id === k), 1));
   else if (a === 'sl') { const l = S.cart[i]; them(L.themPk(S.cart, S.hang.find(h => h.id === l.id) || { id: l.id, sl: 0 }, +t.dataset.n)); }
   else if (a === 'bo') S.cart.splice(i, 1);
@@ -779,7 +782,7 @@ document.addEventListener('click', async (ev) => {
     const r = L.taoDon({ cart: S.cart, tt: S.kenh === 'san' ? 'Sàn ' + S.san : S.pay, khach: S.khach, nv: S.user.uid, nvTen: S.me.ten, kenh: S.kenh, san: S.san, maSan: S.maSan, giam: L.giamTien(S.giam, L.tong(S.cart)), ghiChu: S.ghiChu, khachDua: S.pay === 'Tiền mặt' ? S.khachDua : 0 });
     ghi(r.ops); S.hoaDon = r.don; S.cart = []; S.khach = { sdt: '', ten: '' }; S.q = ''; S.kenh = 'le'; S.maSan = ''; S.giam = ''; S.khachDua = ''; S.ghiChu = '';
   }
-  else if (a === 'in') return window.print();
+  else if (a === 'in') { const bl = document.querySelector('.bill'); if (!bl) return window.print(); let o = document.getElementById('inbill'); if (!o) { o = document.createElement('div'); o.id = 'inbill'; document.body.appendChild(o); } o.innerHTML = bl.outerHTML; document.body.classList.add('in-hd'); window.print(); document.body.classList.remove('in-hd'); o.innerHTML = ''; return; }
   else if (a === 'xemDon') { const g = $('#gio'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   else if (a === 'dongHD') S.hoaDon = null;
   else if (a === 'huy') {
@@ -830,9 +833,9 @@ document.addEventListener('keydown', (ev) => {
   render();
 });
 document.addEventListener('keydown', (ev) => {
-  if ((S.sp || S.tem) && ev.key === 'Escape') { S.sp = null; S.tem = null; return render(); }
+  if (S.sp && ev.key === 'Escape') { S.sp = null; return render(); }
   if (S.sp && ev.key === 'Enter' && ev.target.tagName !== 'BUTTON') { spThem(); return render(); }
-  if (!S.me || S.me.moi || S.view !== 'ban' || S.hoaDon || S.form || S.sp || S.tem) return;
+  if (!S.me || S.me.moi || S.view !== 'ban' || S.hoaDon || S.form || S.sp) return;
   const k = ev.key, f = (id) => { const e = $('#' + id); if (e) { e.focus(); e.select && e.select(); } };
   if (k === 'F1') { ev.preventDefault(); luuTab(); S.tabs.push(donTrong()); moTab(S.tabs.length - 1); render(); f('q'); }
   else if (k === 'F2' || k === 'F3') { ev.preventDefault(); f('q'); }
