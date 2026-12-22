@@ -868,7 +868,7 @@ document.addEventListener('submit', async (ev) => {
   }
   if (f.id === 'fMay') {
     const c = S.form.chon || { ten: (S.form.tim || '').trim(), hang: '', anh: '' };
-    const r = L.nhapMay({ ten: c.ten, hang: c.hang, anh: c.anh, imeis: v.imeis, giaNhap: v.gn, giaBan: v.gb, giaSi: v.gs, coSan: new Set(S.may.map(m => m.imei)) });
+    const r = L.nhapMay({ ten: c.ten, hang: c.hang, anh: c.anh, imeis: v.imeis, giaNhap: v.gn, giaBan: v.gb, giaSi: v.gs, coSan: new Set(S.may.filter(m => m.tt !== 'xoa').map(m => m.imei)) });
     if (r.loi.length) return loi(r.loi.slice(0, 4).join(' · '));
     ghi(r.ops, 'Nhập ' + r.sl + ' máy ' + c.ten); S.form = null; toast('Đã nhập ' + r.sl + ' máy'); return render();
   }
