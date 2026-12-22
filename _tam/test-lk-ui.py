@@ -44,7 +44,7 @@ async def main():
         await pg.click('[data-a=view][data-k=ban]'); await pg.wait_for_timeout(200)
         await pg.fill('#q', '860000000000011'); await pg.press('#q', 'Enter'); await pg.wait_for_timeout(200)
         t('quét IMEI vào đơn', 'IMEI 860000000000011' in await pg.content())
-        await pg.click('[data-a=loc][data-k=pk]'); await pg.click('[data-a=addPk] >> nth=0'); await pg.wait_for_timeout(100)
+        await pg.click('[data-a=loc][data-k=pk]'); await pg.click('[data-a=moPk1] >> nth=0'); await pg.wait_for_timeout(100); t('sheet phu kien mo', await pg.locator('.sheet').count() == 1); await pg.click('[data-a=spThem]'); await pg.wait_for_timeout(100); t('sheet dong sau them', await pg.locator('.sheet').count() == 0)
         await pg.fill('#kSdt', '0901234567'); await pg.fill('#kTen', 'Anh Bảy')
         await pg.click('[data-a=checkout]'); await pg.wait_for_timeout(400)
         t('hoá đơn hiện', await pg.locator('[aria-label="Hoá đơn"]').count() == 1)
