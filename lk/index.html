@@ -355,6 +355,7 @@ tbody tr{transition:background .15s}tbody tr:hover td{background:rgba(0,224,122,
 .qty button{width:46px;height:50px;border:0;background:none;font-size:22px;cursor:pointer;color:inherit}.qty b{min-width:34px;text-align:center;font-size:18px}
 .shf .btn.p{flex:1;height:52px;font-size:16px}
 .sp .add{cursor:pointer}
+.nlen{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.nlen>span{grid-column:1/-1;font-size:11.5px;font-weight:700;color:var(--mut);letter-spacing:.04em;text-transform:uppercase}.nlen .ch2{min-height:40px;padding:4px 6px;font-size:13px;justify-content:center;white-space:nowrap}
 [data-theme="sang"] .sheet>div{background:#fff}
 @media (max-width:760px){.sheet{align-items:flex-end;padding:0}.sheet>div{border-radius:24px 24px 0 0;max-height:88vh}.opt{grid-template-columns:1fr}.opt>span{padding:0}.shd .pic{width:96px;height:96px}}
 .bill{background:#fff;color:#111;border:1px solid #111;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;font-size:13px}
@@ -529,6 +530,7 @@ function vBan() {
     <div class="lines">${S.cart.length ? S.cart.map((l, i) => `<div class="ln">${anhOf(l)}<div class="t"><b>${esc(l.ten)}</b><span class="mut">${l.loai === 'may' ? 'IMEI ' + esc(l.imei) : L.tien(l.gia) + ' / cái'}</span>
         <div class="lr">${l.loai === 'pk' ? `<span class="qty"><button class="qb" data-a="sl" data-i="${i}" data-n="-1" aria-label="Bớt">−</button><b>${l.sl}</b><button class="qb" data-a="sl" data-i="${i}" data-n="1" aria-label="Thêm">+</button></span>` : '<span></span>'}<input class="in gia" data-a="gia" data-i="${i}" value="${L.so(l.gia).toLocaleString('vi-VN').replace(/,/g, '.')}" aria-label="Giá bán"></div></div>
         ${l.loai === 'may' ? `<button class="qb x" data-a="bo" data-i="${i}" aria-label="Bỏ máy">${ic('x')}</button>` : ''}</div>`).join('') : `<div class="empty">${ic('scan')}<span>Quét IMEI hoặc bấm vào máy để thêm vào đơn</span></div>`}</div>
+    <div class="nlen"><span>Người lên đơn</span>${NGUOI_LEN.map(n => `<button type="button" class="ch2 ${S.nguoiLen === n ? 'on' : ''}" data-a="nguoiLen" data-k="${esc(n)}">${esc(n)}</button>`).join('')}</div>
     <div class="kh"><input id="kSdt" class="in" placeholder="SĐT khách (F4)" inputmode="tel" value="${esc(S.khach.sdt)}"><input id="kTen" class="in" placeholder="Tên khách" value="${esc(S.khach.ten)}"></div>
     <div class="kh"><input id="giamIn" class="in" placeholder="Giảm: 10% hoặc 200.000 (F6)" value="${esc(S.giam)}" autocomplete="off"><input id="ghiChu" class="in" placeholder="Ghi chú đơn" value="${esc(S.ghiChu)}" autocomplete="off"></div>
     ${S.kenh === 'san' ? `<div class="sanbox"><div class="sanpick">${['Shopee', 'TikTok Shop', 'Lazada'].map(t => `<button class="pm ${S.san === t ? 'on' : ''}" data-a="san" data-k="${t}">${ic('cart')}<span>${t}</span></button>`).join('')}</div><input id="maSan" class="in" placeholder="Mã đơn trên sàn" value="${esc(S.maSan)}" autocomplete="off"></div>` : `<div class="pay3">${[['Tiền mặt', 'money'], ['Chuyển khoản', 'bank'], ['Trả góp', 'card']].map(([t, i]) => `<button class="pm ${S.pay === t ? 'on' : ''}" data-a="pay" data-k="${t}">${ic(i)}<span>${t}</span></button>`).join('')}</div>`}
@@ -584,7 +586,7 @@ function vHoaDon() {
   return `<div class="modal bill-wrap"><div role="dialog" aria-label="Hoá đơn"><div class="bill">
     <div class="bt"><span>${esc(S.shop.ten)} · HĐ ${esc(ma)}</span><b>${nSp} SP</b></div>
     <div class="bh"><div class="logo">${esc(viTat(S.shop.ten))}</div><div><b>${esc(S.shop.ten)}</b><div class="mut">${esc(S.shop.dc || '')}${S.shop.sdt ? ' · ' + esc(S.shop.sdt) : ''}</div></div></div>
-    <div class="bmeta"><span>${nd} · ${esc(d.gio)}</span><span>NV ${esc(d.nvTen || '')}</span>${d.khach && (d.khach.ten || d.khach.sdt) ? `<span>Khách ${esc(d.khach.ten || '')}${d.khach.sdt ? ' · ' + esc(d.khach.sdt) : ''}</span>` : ''}${d.kenh === 'san' ? `<span>${esc(d.san || 'Sàn')}${d.maSan ? ' · ' + esc(d.maSan) : ''}</span>` : d.kenh === 'si' ? '<span>Bán sỉ</span>' : ''}</div>
+    <div class="bmeta"><span>${nd} · ${esc(d.gio)}</span><span>Lên đơn: ${esc(d.nguoiLen || d.nvTen || '')}</span>${d.khach && (d.khach.ten || d.khach.sdt) ? `<span>Khách ${esc(d.khach.ten || '')}${d.khach.sdt ? ' · ' + esc(d.khach.sdt) : ''}</span>` : ''}${d.kenh === 'san' ? `<span>${esc(d.san || 'Sàn')}${d.maSan ? ' · ' + esc(d.maSan) : ''}</span>` : d.kenh === 'si' ? '<span>Bán sỉ</span>' : ''}</div>
     ${d.lines.map(dong).join('')}
     ${d.giam ? `<div class="bs"><span>Tạm tính</span><span>${L.tien(d.tamTinh)}</span></div><div class="bs"><span>Giảm giá</span><span>− ${L.tien(d.giam)}</span></div>` : ''}
     <div class="btot"><span>Tổng · ${esc(d.tt)}</span><b>${L.tien(d.tong)}</b></div>
@@ -627,8 +629,8 @@ function vDon() {
     <div class="card kpi"><span class="ic">${ic('rec')}</span><div><div class="mut">Đơn</div><div class="v">${bc.don}</div><div class="mut">${bc.may} máy · ${bc.pk} phụ kiện</div></div></div>
     ${bc.lai !== null ? `<div class="card kpi"><span class="ic">${ic('up')}</span><div><div class="mut">Lãi gộp (chỉ chủ/QL thấy)</div><div class="v grn">${L.tien(bc.lai)}</div></div></div>` : ''}</div>
   ${bc.trung.length ? `<div class="bar r" style="border-radius:12px">IMEI bán 2 lần (2 máy bán lúc mất mạng): ${bc.trung.map(x => esc(x.imei)).join(', ')} — kiểm lại và huỷ 1 đơn</div>` : ''}
-  <section class="card"><div class="h"><span class="ic">${ic('rec')}</span>Đơn ${nhan} (${DS.filter(d => !d.huy).length})</div><table class="st"><thead><tr><th style="width:10%">Giờ</th><th style="width:40%">Hàng</th><th style="width:14%">NV</th><th style="width:16%">Thanh toán</th><th style="width:14%;text-align:right">Tiền</th><th style="width:6%"></th></tr></thead><tbody>
-  ${DS.map(d => `<tr style="${d.huy ? 'opacity:.45;text-decoration:line-through' : ''}"><td><span class="chip">${S.xem && S.xem.kieu === 'thang' ? d.ngay.slice(8, 10) + '/' + d.ngay.slice(5, 7) + ' ' : ''}${d.gio}</span>${d.nguon === 'shopgon' ? '<div class="mut" style="font-size:11px;margin-top:4px">Shop Gọn</div>' : ''}</td><td class="w"><b>${d.lines.map(l => esc(l.ten) + (l.loai === 'pk' ? ' ×' + l.sl : '')).join('<br>')}</b>${d.khach && (d.khach.ten || d.khach.sdt) ? `<div class="mut">${esc(d.khach.ten)} ${esc(d.khach.sdt)}</div>` : ''}</td><td data-l="NV">${esc(d.nvTen)}</td><td>${d.kenh === 'san' ? '' : ttChip(d.tt)}${d.kenh === 'si' ? ' <span class="chip o">Sỉ</span>' : d.kenh === 'san' ? ` <span class="chip b">${esc(d.san || 'Sàn')}${d.maSan ? ' · ' + esc(d.maSan) : ''}</span>` : ''}</td><td data-l="Tiền" style="text-align:right"><b>${L.tien(d.tong)}</b></td><td>${isChu() && !d.huy ? `<button class="qb x" data-a="huy" data-k="${esc(d.id)}" aria-label="Huỷ đơn">${ic('x')}</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="6"><div class="empty">' + ic('rec') + 'Chưa có đơn hôm nay</div></td></tr>'}</tbody></table></section>`;
+  <section class="card"><div class="h"><span class="ic">${ic('rec')}</span>Đơn ${nhan} (${DS.filter(d => !d.huy).length})</div><table class="st"><thead><tr><th style="width:10%">Giờ</th><th style="width:40%">Hàng</th><th style="width:14%">Lên đơn</th><th style="width:16%">Thanh toán</th><th style="width:14%;text-align:right">Tiền</th><th style="width:6%"></th></tr></thead><tbody>
+  ${DS.map(d => `<tr style="${d.huy ? 'opacity:.45;text-decoration:line-through' : ''}"><td><span class="chip">${S.xem && S.xem.kieu === 'thang' ? d.ngay.slice(8, 10) + '/' + d.ngay.slice(5, 7) + ' ' : ''}${d.gio}</span>${d.nguon === 'shopgon' ? '<div class="mut" style="font-size:11px;margin-top:4px">Shop Gọn</div>' : ''}</td><td class="w"><b>${d.lines.map(l => esc(l.ten) + (l.loai === 'pk' ? ' ×' + l.sl : '')).join('<br>')}</b>${d.khach && (d.khach.ten || d.khach.sdt) ? `<div class="mut">${esc(d.khach.ten)} ${esc(d.khach.sdt)}</div>` : ''}</td><td data-l="Lên đơn">${esc(d.nguoiLen || d.nvTen)}</td><td>${d.kenh === 'san' ? '' : ttChip(d.tt)}${d.kenh === 'si' ? ' <span class="chip o">Sỉ</span>' : d.kenh === 'san' ? ` <span class="chip b">${esc(d.san || 'Sàn')}${d.maSan ? ' · ' + esc(d.maSan) : ''}</span>` : ''}</td><td data-l="Tiền" style="text-align:right"><b>${L.tien(d.tong)}</b></td><td>${isChu() && !d.huy ? `<button class="qb x" data-a="huy" data-k="${esc(d.id)}" aria-label="Huỷ đơn">${ic('x')}</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="6"><div class="empty">' + ic('rec') + 'Chưa có đơn hôm nay</div></td></tr>'}</tbody></table></section>`;
 }
 
 /* ===== CÔNG NỢ PK SALE — đọc sổ Kho HUB (sheet App Dealer, tab "Công nợ PK Sale ") + dò đơn sỉ LK chưa ghi nợ ===== */
@@ -736,12 +738,14 @@ function vForm() {
 const KEY = { si: 'giaSi', san: 'giaSan' };
 const giaKenh = (o, gl) => { const k = KEY[S.kenh]; return k && L.so(o[k]) > 0 ? L.so(o[k]) : L.so(gl); };
 function apKenh() { S.cart = S.cart.map(l => ({ ...l, gia: giaKenh(l, l.giaLe || l.gia) })); }
-const TF = ['cart', 'khach', 'kenh', 'pay', 'san', 'maSan', 'giam', 'khachDua', 'ghiChu'];
-const donTrong = () => ({ cart: [], khach: { sdt: '', ten: '' }, kenh: 'le', pay: 'Chuyển khoản', san: 'Shopee', maSan: '', giam: '', khachDua: '', ghiChu: '' });
+const TF = ['cart', 'khach', 'kenh', 'pay', 'san', 'maSan', 'giam', 'khachDua', 'ghiChu', 'nguoiLen'];
+const NGUOI_LEN = ['Hân admin', 'Tâm admin', 'Nhân viên LK'];
+const nguoiCu = () => { try { return localStorage.getItem('lk-nguoi-len') || ''; } catch (_) { return ''; } };
+const donTrong = () => ({ cart: [], khach: { sdt: '', ten: '' }, kenh: 'le', pay: 'Chuyển khoản', san: 'Shopee', maSan: '', giam: '', khachDua: '', ghiChu: '', nguoiLen: nguoiCu() });
 const khoaCho = () => 'lk-don-cho-' + (S.user ? S.user.uid : '');
 function luuTab() { if (!S.user) return; S.tabs[S.ti] = JSON.parse(JSON.stringify(Object.fromEntries(TF.map(k => [k, S[k]])))); try { localStorage.setItem(khoaCho(), JSON.stringify({ tabs: S.tabs, ti: S.ti })); } catch (_) {} }
 function moTab(i) { luuTab(); S.ti = Math.max(0, Math.min(i, S.tabs.length - 1)); Object.assign(S, JSON.parse(JSON.stringify(S.tabs[S.ti] || donTrong()))); }
-function napTab() { try { const o = JSON.parse(localStorage.getItem(khoaCho()) || 'null'); if (o && o.tabs && o.tabs.length) { S.tabs = o.tabs; S.ti = Math.min(o.ti || 0, o.tabs.length - 1); Object.assign(S, JSON.parse(JSON.stringify(S.tabs[S.ti]))); return; } } catch (_) {} S.tabs = [donTrong()]; S.ti = 0; }
+function napTab() { try { const o = JSON.parse(localStorage.getItem(khoaCho()) || 'null'); if (o && o.tabs && o.tabs.length) { S.tabs = o.tabs; S.ti = Math.min(o.ti || 0, o.tabs.length - 1); Object.assign(S, JSON.parse(JSON.stringify(S.tabs[S.ti]))); if (!S.nguoiLen) S.nguoiLen = nguoiCu(); return; } } catch (_) {} S.tabs = [donTrong()]; S.ti = 0; }
 function them(r) { if (r.loi) toast(r.loi); else { S.cart = r.cart; apKenh(); } }
 document.addEventListener('click', async (ev) => {
   if (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA') return;
@@ -778,8 +782,10 @@ document.addEventListener('click', async (ev) => {
   else if (a === 'tabMoi') { luuTab(); S.tabs.push(donTrong()); moTab(S.tabs.length - 1); toast('Đã mở Đơn ' + S.tabs.length + ' — đơn cũ vẫn giữ'); }
   else if (a === 'tabDong') { if (S.cart.length && t0 !== 'tab' + S.ti) { t0 = 'tab' + S.ti; toast('Đơn đang có hàng — bấm × lần nữa để bỏ'); setTimeout(() => t0 = null, 4000); return; } t0 = null; S.tabs.splice(S.ti, 1); S.ti = Math.max(0, S.ti - 1); Object.assign(S, JSON.parse(JSON.stringify(S.tabs[S.ti]))); }
   else if (a === 'moPk') S.moPk = k || '';
+  else if (a === 'nguoiLen') { S.nguoiLen = k; try { localStorage.setItem('lk-nguoi-len', k); } catch (_) {} }
   else if (a === 'checkout') {
-    const r = L.taoDon({ cart: S.cart, tt: S.kenh === 'san' ? 'Sàn ' + S.san : S.pay, khach: S.khach, nv: S.user.uid, nvTen: S.me.ten, kenh: S.kenh, san: S.san, maSan: S.maSan, giam: L.giamTien(S.giam, L.tong(S.cart)), ghiChu: S.ghiChu, khachDua: S.pay === 'Tiền mặt' ? S.khachDua : 0 });
+    if (!S.nguoiLen) { toast('Chọn người lên đơn trước'); return render(); }
+    const r = L.taoDon({ cart: S.cart, tt: S.kenh === 'san' ? 'Sàn ' + S.san : S.pay, khach: S.khach, nv: S.user.uid, nvTen: S.me.ten, nguoiLen: S.nguoiLen, kenh: S.kenh, san: S.san, maSan: S.maSan, giam: L.giamTien(S.giam, L.tong(S.cart)), ghiChu: S.ghiChu, khachDua: S.pay === 'Tiền mặt' ? S.khachDua : 0 });
     ghi(r.ops); S.hoaDon = r.don; S.cart = []; S.khach = { sdt: '', ten: '' }; S.q = ''; S.kenh = 'le'; S.maSan = ''; S.giam = ''; S.khachDua = ''; S.ghiChu = '';
   }
   else if (a === 'in') { const bl = document.querySelector('.bill'); if (!bl) return window.print(); let o = document.getElementById('inbill'); if (!o) { o = document.createElement('div'); o.id = 'inbill'; document.body.appendChild(o); } o.innerHTML = bl.outerHTML; document.body.classList.add('in-hd'); window.print(); document.body.classList.remove('in-hd'); o.innerHTML = ''; return; }

@@ -46,7 +46,10 @@ async def main():
         t('quét IMEI vào đơn', 'IMEI 860000000000011' in await pg.content())
         await pg.click('[data-a=loc][data-k=pk]'); await pg.click('[data-a=moPk1] >> nth=0'); await pg.wait_for_timeout(100); t('sheet phu kien mo', await pg.locator('.sheet').count() == 1); await pg.click('[data-a=spThem]'); await pg.wait_for_timeout(100); t('sheet dong sau them', await pg.locator('.sheet').count() == 0)
         await pg.fill('#kSdt', '0901234567'); await pg.fill('#kTen', 'Anh Bảy')
-        await pg.click('[data-a=checkout]'); await pg.wait_for_timeout(400)
+        await pg.click('[data-a=checkout]'); await pg.wait_for_timeout(200)
+        t('chua chon nguoi len don thi chan', await pg.locator('.bill').count() == 0)
+        await pg.click('[data-a=nguoiLen][data-k="Tâm admin"]'); await pg.click('[data-a=checkout]'); await pg.wait_for_timeout(400)
+        t('hoa don ghi nguoi len don', 'Tâm admin' in await pg.locator('.bill').inner_text())
         t('hoá đơn hiện', await pg.locator('[aria-label="Hoá đơn"]').count() == 1)
         t('tổng đúng', '5.780.000đ' in await pg.inner_text('[aria-label="Hoá đơn"]'))
         await pg.click('[data-a=dongHD]'); await pg.wait_for_timeout(200)
@@ -78,7 +81,7 @@ async def main():
         t('NV không thấy lãi', 'Lãi gộp' not in await pg2.inner_text('.wrap'))
         # NV bán được
         await pg2.click('[data-a=view][data-k=ban]'); await pg2.fill('#q', '0029'); await pg2.press('#q', 'Enter'); await pg2.wait_for_timeout(200)
-        await pg2.click('[data-a=checkout]'); await pg2.wait_for_timeout(400)
+        await pg2.click('[data-a=nguoiLen] >> nth=0'); await pg2.click('[data-a=checkout]'); await pg2.wait_for_timeout(400)
         db = json.loads(await pg2.evaluate("localStorage.getItem('mockdb')"))
         t('NV bán được', db['may/860000000000029']['tt'] == 'ban')
         dnv = [v for k, v in db.items() if k.startswith('don/') and v['nv'] == 'uNv']
