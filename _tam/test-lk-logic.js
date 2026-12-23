@@ -57,4 +57,25 @@ t('báo cáo doanh thu', bc.dt === d1.tong + 5590000 && bc.don === 2);
 t('lãi', bc.lai === (5690000 - 4552000) + 70000 * 3 + (5590000 - 4552000));
 t('IMEI bán 2 lần', bc.trung.length === 1 && bc.trung[0].don.length === 2);
 t('NV không có lãi', L.baoCao([d1], null, null).lai === null);
+// 23/12 phiếu nhập: người nhập + giờ + sửa phiếu
+{ const now = new Date('2026-12-23T09:05:00');
+  const r1 = L.nhapMay({ ten: 'OPPO A6c', imeis: '860000000000045\n860000000000052', giaNhap: 4500000, giaBan: 5690000, nguoiNhap: 'Hân admin', now });
+  const pn = r1.ops.find(o => o.path.startsWith('pn/')).data;
+  t('phiếu máy có người + giờ', pn.nguoiNhap === 'Hân admin' && pn.gio === '09:05' && pn.giaBan === 5690000);
+  const rp = L.nhapPk({ ten: 'Cường lực A6', sl: 5, giaNhap: 30000, hangCo: hang, nguoiNhap: 'Tâm admin', now });
+  const pp = rp.ops.find(o => o.path.startsWith('pn/')).data;
+  t('phiếu PK có mã hàng', pp.hid === 'h1' && pp.nguoiNhap === 'Tâm admin');
+  const mayCo = { '860000000000045': { imei: '860000000000045', tt: 'ton', ten: 'OPPO A6c', giaBan: 5690000 }, '860000000000052': { imei: '860000000000052', tt: 'ban', ten: 'OPPO A6c', giaBan: 5690000 } };
+  const s1 = L.suaPnMay({ pn, ten: 'OPPO A6c', giaNhap: 4400000, giaBan: 5690000, imeis: '860000000000052\n860000000000060', nguoiNhap: 'Tâm admin', mayCo, now });
+  t('sửa: bỏ IMEI còn tồn → xoá khỏi kho', s1.loi.length === 0 && s1.ops.some(o => o.path === 'may/860000000000045' && o.data.tt === 'xoa'));
+  t('sửa: thêm IMEI mới', s1.ops.some(o => o.path === 'may/860000000000060' && o.data.tt === 'ton'));
+  t('sửa: đổi giá nhập máy giữ lại', s1.ops.some(o => o.path === 'von/860000000000052' && o.data.giaNhap === 4400000));
+  const s2 = L.suaPnMay({ pn, ten: 'OPPO A6c', giaNhap: 4500000, giaBan: 5690000, imeis: '860000000000045', mayCo, now });
+  t('sửa: không bỏ được máy đã bán', s2.loi.some(x => x.includes('đã bán')));
+  const sp = L.suaPnPk({ pn: { ...pp, id: 'px' }, sl: 2, giaNhap: 30000, giaBan: 90000, hang: hang[0], now });
+  t('sửa PK: giảm 3 cái', sp.lech === -3 && sp.ops.some(o => o.op === 'inc' && o.by === -3));
+  t('sửa PK: không giảm quá tồn', L.suaPnPk({ pn: { ...pp, sl: 10 }, sl: 1, hang: hang[0], now }).loi.length === 1);
+  const gop = L.gopPn([{ ...pn }, { loai: 'sua', goc: pn.id, luc: 'z', thay: { sl: 1, nguoiNhap: 'Tâm admin' } }]);
+  t('gộp phiếu + lần sửa', gop.length === 1 && gop[0].sl === 1 && gop[0].nguoiNhap === 'Tâm admin' && gop[0].lanSua.length === 1);
+}
 console.log(`test-lk-logic: ${ok}/${ok + sai}`); process.exit(sai ? 1 : 0);

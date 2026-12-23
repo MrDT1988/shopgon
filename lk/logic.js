@@ -64,7 +64,7 @@
   };
 
   /* Nhập máy: mỗi IMEI 1 bản ghi may + 1 bản ghi von (giá vốn tách riêng) */
-  L.nhapMay = ({ ten, hang, imeis, giaNhap, giaBan, giaSi, anh, ncc, coSan, now }) => {
+  L.nhapMay = ({ ten, hang, imeis, giaNhap, giaBan, giaSi, anh, ncc, coSan, now, nguoiNhap }) => {
     now = now || new Date();
     const ds = L.tachImei(imeis);
     const loi = [];
@@ -79,11 +79,11 @@
       ops.push({ op: 'set', path: 'may/' + imei, data: { imei, ten, hang: hang || '', giaBan: L.so(giaBan), giaSi: L.so(giaSi), anh: anh || '', tt: 'ton', ngayNhap: ngay, pn: pnId } });
       ops.push({ op: 'set', path: 'von/' + imei, data: { imei, giaNhap: L.so(giaNhap), ngayNhap: ngay, ncc: ncc || '' } });
     });
-    ops.push({ op: 'set', path: 'pn/' + pnId, data: { id: pnId, ngay, loai: 'may', ten, sl: ds.length, giaNhap: L.so(giaNhap), imeis: ds } });
+    ops.push({ op: 'set', path: 'pn/' + pnId, data: { id: pnId, ngay, gio: L.gio(now), luc: now.toISOString(), nguoiNhap: nguoiNhap || '', loai: 'may', ten, sl: ds.length, giaNhap: L.so(giaNhap), giaBan: L.so(giaBan), imeis: ds } });
     return { loi: [], ops, sl: ds.length };
   };
   /* Nhập phụ kiện: trùng tên (chuẩn hoá) thì cộng số lượng vào món cũ */
-  L.nhapPk = ({ ten, sl, giaNhap, giaBan, giaSi, hangCo, now }) => {
+  L.nhapPk = ({ ten, sl, giaNhap, giaBan, giaSi, hangCo, now, nguoiNhap }) => {
     now = now || new Date();
     const n = L.so(sl); if (!ten || !(n > 0)) return { loi: ['Thiếu tên hoặc số lượng'], ops: [] };
     const cu = (hangCo || []).find(h => L.chuan(h.ten) === L.chuan(ten));
@@ -91,8 +91,45 @@
     if (cu) { ops.push({ op: 'inc', path: 'hang/' + id, field: 'sl', by: n }); if (L.so(giaBan) > 0) ops.push({ op: 'update', path: 'hang/' + id, data: { giaBan: L.so(giaBan) } }); if (L.so(giaSi) > 0) ops.push({ op: 'update', path: 'hang/' + id, data: { giaSi: L.so(giaSi) } }); }
     else ops.push({ op: 'set', path: 'hang/' + id, data: { id, ten: ten.trim(), sl: n, giaBan: L.so(giaBan), giaSi: L.so(giaSi), ma: '' } });
     ops.push({ op: 'set', path: 'vonpk/' + id, data: { id, giaNhap: L.so(giaNhap), ngay }, merge: true });
-    ops.push({ op: 'set', path: 'pn/p' + L.uid(), data: { ngay, loai: 'pk', ten: ten.trim(), sl: n, giaNhap: L.so(giaNhap) } });
+    const pnId = 'p' + L.uid(); ops.push({ op: 'set', path: 'pn/' + pnId, data: { id: pnId, ngay, gio: L.gio(now), luc: now.toISOString(), nguoiNhap: nguoiNhap || '', loai: 'pk', hid: id, ten: ten.trim(), sl: n, giaNhap: L.so(giaNhap), giaBan: L.so(giaBan) || L.so(cu && cu.giaBan) } });
     return { loi: [], ops, id, gop: !!cu };
+  };
+
+  /* Phiếu nhập: phiếu gốc + các lần sửa (doc loai 'sua', goc = id phiếu) — chỉ ghi thêm, không ghi đè phiếu gốc */
+  L.gopPn = (ds) => {
+    const goc = ds.filter(p => p.loai !== 'sua'), sua = ds.filter(p => p.loai === 'sua').sort((a, b) => String(a.luc).localeCompare(String(b.luc)));
+    return goc.map(p => { const ls = sua.filter(x => x.goc === p.id); const v = Object.assign({}, p, ...ls.map(x => x.thay || {})); v.goc0 = p; v.lanSua = ls; return v; });
+  };
+  L.suaPnMay = ({ pn, ten, giaNhap, giaBan, imeis, nguoiNhap, mayCo, now }) => {
+    now = now || new Date(); const loi = [], ops = [], cu = pn.imeis || [], moi = L.tachImei(imeis), gn = L.so(giaNhap), gb = L.so(giaBan);
+    if (!String(ten || '').trim()) loi.push('Thiếu tên máy');
+    if (!moi.length) loi.push('Phiếu phải còn ít nhất 1 IMEI');
+    if (!(gb > 0)) loi.push('Chưa có giá bán');
+    const bo = cu.filter(x => !moi.includes(x)), them = moi.filter(x => !cu.includes(x)), may = (i) => (mayCo || {})[i];
+    bo.forEach(i => { const m = may(i); if (m && m.tt === 'ban') loi.push('IMEI ' + i + ' đã bán, không bỏ khỏi phiếu được'); });
+    them.forEach(i => { if (!L.imeiHopLe(i)) loi.push('IMEI sai: ' + i); else if (may(i) && may(i).tt !== 'xoa') loi.push('IMEI đã có trong kho: ' + i); });
+    if (loi.length) return { loi, ops: [] };
+    ten = ten.trim();
+    bo.forEach(i => { if (may(i) && may(i).tt === 'ton') ops.push({ op: 'update', path: 'may/' + i, data: { tt: 'xoa', xoaLuc: now.toISOString() } }); });
+    moi.filter(i => cu.includes(i)).forEach(i => {
+      const m = may(i); if (m && m.tt === 'ton' && (m.ten !== ten || L.so(m.giaBan) !== gb)) ops.push({ op: 'update', path: 'may/' + i, data: { ten, giaBan: gb } });
+      if (gn !== L.so(pn.giaNhap)) ops.push({ op: 'set', path: 'von/' + i, data: { imei: i, giaNhap: gn }, merge: true });
+    });
+    them.forEach(i => { const m = may(i) || {}; ops.push({ op: 'set', path: 'may/' + i, data: { imei: i, ten, hang: m.hang || pn.hang || '', giaBan: gb, giaSi: L.so(m.giaSi), anh: m.anh || '', tt: 'ton', ngayNhap: pn.ngay, pn: pn.id } }); ops.push({ op: 'set', path: 'von/' + i, data: { imei: i, giaNhap: gn, ngayNhap: pn.ngay } }); });
+    const thay = { ten, giaNhap: gn, giaBan: gb, imeis: moi, sl: moi.length };
+    ops.push({ op: 'set', path: 'pn/s' + L.uid(), data: { loai: 'sua', goc: pn.id, ngay: L.ngay(now), gio: L.gio(now), luc: now.toISOString(), nguoiSua: nguoiNhap || '', thay, bo, them } });
+    return { loi: [], ops, bo, them };
+  };
+  L.suaPnPk = ({ pn, sl, giaNhap, giaBan, nguoiNhap, hang, now }) => {
+    now = now || new Date(); const n = L.so(sl), d = n - L.so(pn.sl), gn = L.so(giaNhap), gb = L.so(giaBan), ops = [];
+    if (!hang) return { loi: ['Không tìm thấy mã phụ kiện của phiếu này'], ops };
+    if (!(n > 0)) return { loi: ['Số lượng phải lớn hơn 0'], ops };
+    if (L.so(hang.sl) + d < 0) return { loi: ['Kho chỉ còn ' + L.so(hang.sl) + ' cái, không giảm ' + (-d) + ' được (đã bán bớt)'], ops };
+    if (d) ops.push({ op: 'inc', path: 'hang/' + hang.id, field: 'sl', by: d });
+    if (gb > 0 && gb !== L.so(hang.giaBan)) ops.push({ op: 'update', path: 'hang/' + hang.id, data: { giaBan: gb } });
+    if (gn !== L.so(pn.giaNhap)) ops.push({ op: 'set', path: 'vonpk/' + hang.id, data: { id: hang.id, giaNhap: gn }, merge: true });
+    ops.push({ op: 'set', path: 'pn/s' + L.uid(), data: { loai: 'sua', goc: pn.id, ngay: L.ngay(now), gio: L.gio(now), luc: now.toISOString(), nguoiSua: nguoiNhap || '', thay: { sl: n, giaNhap: gn, giaBan: gb, hid: hang.id }, lech: d } });
+    return { loi: [], ops, lech: d };
   };
 
   /* Báo cáo ngày: doanh thu, số máy, lãi (chỉ khi có giá vốn) + cảnh báo IMEI bán 2 lần */

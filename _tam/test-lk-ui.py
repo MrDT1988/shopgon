@@ -31,7 +31,9 @@ async def main():
         await pg.click('[data-a=chonCat] >> nth=0'); await pg.wait_for_timeout(100)
         await pg.fill('input[name=gn]', '4552000'); await pg.fill('input[name=gb]', '5690000')
         await pg.fill('textarea[name=imeis]', '860000000000011\n860000000000029')
-        await pg.click('#fMay button.p'); await pg.wait_for_timeout(400)
+        await pg.click('#fMay button.p'); await pg.wait_for_timeout(200)
+        t('chưa chọn người nhập thì chặn', 'người nhập' in await pg.inner_text('#fLoi'))
+        await pg.click('#fMay label.rd >> nth=0'); await pg.click('#fMay button.p'); await pg.wait_for_timeout(400)
         t('kho có 2 máy', 'Điện thoại tồn: 2 máy' in await pg.content())
         # nhập trùng IMEI bị chặn
         await pg.click('[data-a=fMay]'); await pg.fill('#fTim', 'Máy lạ'); await pg.fill('input[name=gb]', '1000000'); await pg.fill('textarea[name=imeis]', '860000000000011'); await pg.click('#fMay button.p'); await pg.wait_for_timeout(200)
@@ -40,6 +42,19 @@ async def main():
         # nhập phụ kiện
         await pg.click('[data-a=fPk]'); await pg.fill('input[name=ten]', 'Cường lực A6'); await pg.fill('input[name=sl]', '3'); await pg.fill('#fPk input[name=gn]', '20000'); await pg.fill('#fPk input[name=gb]', '90000'); await pg.click('#fPk button.p'); await pg.wait_for_timeout(300)
         t('có phụ kiện', 'Cường lực A6' in await pg.content())
+        # phiếu nhập: xem + sửa
+        await pg.click('[data-a=khoTab][data-k=pn]'); await pg.wait_for_timeout(600)
+        txt = await pg.inner_text('.wrap')
+        t('tab phiếu nhập có 2 phiếu + người nhập', '2 phiếu' in txt and 'Hân admin' in txt)
+        await pg.click('tr:has-text("Cường lực A6") [data-a=suaPn]'); await pg.wait_for_timeout(200)
+        await pg.fill('#fSuaPn input[name=sl]', '4')
+        await pg.click('#fSuaPn label.rd >> nth=1'); await pg.click('#fSuaPn button.p'); await pg.wait_for_timeout(500)
+        t('sửa phiếu ghi lần sửa', 'Đã sửa 1 lần' in await pg.inner_text('.wrap'))
+        t('kho PK trừ theo phần chênh', json.loads(await pg.evaluate("localStorage.getItem('mockdb')")).get('hang/' + [k for k in json.loads(await pg.evaluate("localStorage.getItem('mockdb')")) if k.startswith('hang/')][0][5:], {}).get('sl') == 4)
+        await pg.click('tr:has-text("Cường lực A6") [data-a=suaPn]'); await pg.wait_for_timeout(200)
+        await pg.fill('#fSuaPn input[name=sl]', '3'); await pg.click('#fSuaPn button.p'); await pg.wait_for_timeout(400)
+        t('sửa lần 2 trả về 3', 'Đã sửa 2 lần' in await pg.inner_text('.wrap'))
+        await pg.click('[data-a=khoTab][data-k=""]'); await pg.wait_for_timeout(300)
         # bán: quét IMEI + Enter
         await pg.click('[data-a=view][data-k=ban]'); await pg.wait_for_timeout(200)
         await pg.fill('#q', '860000000000011'); await pg.press('#q', 'Enter'); await pg.wait_for_timeout(200)
