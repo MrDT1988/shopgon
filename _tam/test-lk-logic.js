@@ -130,4 +130,8 @@ t('NV không có lãi', L.baoCao([d1], null, null).lai === null);
   t('chờ thu sàn: đơn cũ về trước, còn 400k', q.choSan.con === 400000 && q.choSan.ds[0].con === 0 && q.choSan.ds[1].con === 400000);
   t('ngân hàng: dòng vào ra đủ', q.mv.filter(m => m.nguon === 'nh').reduce((t, m) => t + m.tien, 0) === q.nh && q.nh === 3400000);
 }
+{ const mk = (o, h) => L.taoNo({ nguoi: 'A', now: new Date('2026-12-23T' + h + ':00'), ...o }).ops[0].data;
+  const ds = [mk({ nhom: 'sale', ten: 'Thuần', loai: 'tang', tien: 500000 }, '08:00'), mk({ nhom: 'sale', ten: 'Thuần', loai: 'huy', tien: 500000 }, '09:00')];
+  const n = L.tongNo(ds); t('huỷ đơn công nợ: hết nợ, không đụng tiền', n.sale.con === 0 && L.soQuy([], ds, 0).tm === 0);
+}
 console.log(`test-lk-logic: ${ok}/${ok + sai}`); process.exit(sai ? 1 : 0);

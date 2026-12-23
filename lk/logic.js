@@ -169,7 +169,7 @@
     now = now || new Date(); if (ngay && /^\d{4}-\d{2}-\d{2}$/.test(ngay) && ngay !== L.ngay(now)) now = new Date(ngay + 'T' + L.gio(now) + ':00'); const n = L.so(tien), loi = []; ten = String(ten || '').trim();
     if (!L.NHOM_NO[nhom]) loi.push('Chọn nhóm công nợ');
     if (!ten) loi.push('Nhập tên');
-    if (!['tang', 'tra'].includes(loai)) loi.push('Chọn ghi nợ hay trả tiền');
+    if (!['tang', 'tra', 'huy'].includes(loai)) loi.push('Chọn ghi nợ hay trả tiền');
     if (!(n > 0)) loi.push('Nhập số tiền');
     if (loai === 'tra' && !['tm', 'nh'].includes(nguon)) loi.push('Chọn tiền mặt hay ngân hàng');
     if (!nguoi) loi.push('Chọn người ghi');
@@ -181,11 +181,11 @@
     const r = {}; Object.keys(L.NHOM_NO).forEach(k => r[k] = { con: 0, ds: {} });
     (chis || []).filter(c => c.kieu === 'no' && r[c.nhom]).forEach(c => {
       const g = r[c.nhom], key = L.chuan(c.ten), o = g.ds[key] = g.ds[key] || { ten: c.ten, tang: 0, tra: 0, con: 0, ls: [], cuoi: '' };
-      const n = L.so(c.tien); if (c.loai === 'tra') o.tra += n; else o.tang += n;
+      const n = L.so(c.tien); if (c.loai === 'tra') o.tra += n; else if (c.loai === 'huy') o.tang -= n; else o.tang += n;
       o.con = o.tang - o.tra; o.ls.push(c); if (String(c.luc) > o.cuoi) o.cuoi = String(c.luc);
     });
     Object.values(r).forEach(g => { g.con = Object.values(g.ds).reduce((t, o) => t + Math.max(0, o.con), 0);
-      Object.values(g.ds).forEach(o => { let tra = o.tra; o.ls.filter(c => c.loai !== 'tra').sort((a, b) => String(a.luc).localeCompare(String(b.luc))).forEach(c => { const n = L.so(c.tien), tr = Math.min(n, tra); tra -= tr; c.daTra = tr; c.conLai = n - tr; }); });
+      Object.values(g.ds).forEach(o => { let tra = o.tra; o.ls.filter(c => c.loai === 'tang').sort((a, b) => String(a.luc).localeCompare(String(b.luc))).forEach(c => { const n = L.so(c.tien), tr = Math.min(n, tra); tra -= tr; c.daTra = tr; c.conLai = n - tr; }); });
     });
     return r;
   };

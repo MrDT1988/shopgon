@@ -408,7 +408,7 @@ a.btn{text-decoration:none;color:inherit}a.btn.p{color:#fff}a.btn[aria-disabled]
 <body>
 <div id="app"><div class="wrap"><div class="card">Đang tải…</div></div></div>
 <script src="fb-lk.js?v=1"></script>
-<script src="logic.js?v=20261223g"></script>
+<script src="logic.js?v=20261223h"></script>
 <script>
 /* LK Mobile — web bán hàng, giai đoạn 1 (19/12/2026). Dữ liệu: Firebase lk-mobile-ban-hang (Gmail LK). */
 const CFG = { apiKey: 'AIzaSyD_2m1pRUXMv1s2AgxArPTEW__2kE1Qo24', authDomain: 'lk-mobile-ban-hang.firebaseapp.com', projectId: 'lk-mobile-ban-hang', storageBucket: 'lk-mobile-ban-hang.firebasestorage.app', messagingSenderId: '832049237690', appId: '1:832049237690:web:9a5daea54095792ed17c83' };
@@ -565,7 +565,7 @@ function vBan() {
     <div class="nlen"><span>Người lên đơn</span>${NGUOI_LEN.map(n => `<button type="button" class="ch2 ${S.nguoiLen === n ? 'on' : ''}" data-a="nguoiLen" data-k="${esc(n)}">${esc(n)}</button>`).join('')}</div>
     <div class="kh"><input id="kSdt" class="in" placeholder="SĐT khách (F4)" inputmode="tel" value="${esc(S.khach.sdt)}"><input id="kTen" class="in" placeholder="Tên khách" value="${esc(S.khach.ten)}"></div>
     <div class="kh"><input id="giamIn" class="in" placeholder="Giảm: 10% hoặc 200.000 (F6)" value="${esc(S.giam)}" autocomplete="off"><button type="button" class="btn qbtn ${S.cart.some(l => l.qua) ? 'on' : ''}" data-a="moQua">${ic('gift')}Quà tặng${S.cart.some(l => l.qua) ? ` · ${S.cart.filter(l => l.qua).reduce((t, l) => t + l.sl, 0)}` : ''}</button></div>
-    ${S.kenh === 'san' ? `<div class="sanbox"><div class="sanpick">${['Shopee', 'TikTok Shop', 'Lazada'].map(t => `<button class="pm ${S.san === t ? 'on' : ''}" data-a="san" data-k="${t}">${ic('cart')}<span>${t}</span></button>`).join('')}</div><input id="maSan" class="in" placeholder="Mã đơn trên sàn" value="${esc(S.maSan)}" autocomplete="off"></div>` : `<div class="pay3">${[['Tiền mặt', 'money'], ['Chuyển khoản', 'bank'], S.kenh === 'si' ? ['Công nợ', 'rec'] : ['Trả góp', 'card']].map(([t, i]) => `<button class="pm ${S.pay === t ? 'on' : ''}" data-a="pay" data-k="${t}">${ic(i)}<span>${t}</span></button>`).join('')}</div>
+    ${S.kenh === 'san' ? `<div class="sanbox"><div class="sanpick">${['Shopee', 'TikTok Shop', 'Lazada'].map(t => `<button class="pm ${S.san === t ? 'on' : ''}" data-a="san" data-k="${t}">${ic('cart')}<span>${t}</span></button>`).join('')}</div><input id="maSan" class="in" placeholder="Mã đơn trên sàn" value="${esc(S.maSan)}" autocomplete="off"></div>` : `<div class="pay3">${[['Tiền mặt', 'money'], ['Chuyển khoản', 'bank']].concat(S.kenh === 'si' ? (isQL() ? [['Công nợ', 'rec']] : []) : [['Trả góp', 'card']]).map(([t, i]) => `<button class="pm ${S.pay === t ? 'on' : ''}" data-a="pay" data-k="${t}">${ic(i)}<span>${t}</span></button>`).join('')}</div>
     ${S.kenh === 'si' && S.pay === 'Công nợ' ? `<div class="nobox"><div class="seg">${[['sale', 'Sale nợ'], ['daily', 'Đại lý nợ']].map(([k, t]) => `<button class="pill ${(S.noNhomBan || 'sale') === k ? 'on' : ''}" data-a="noNhomBan" data-k="${k}">${t}</button>`).join('')}</div><input id="kTen2" class="in" list="dsNoBan" placeholder="${(S.noNhomBan || 'sale') === 'sale' ? 'Gõ tên Sale' : 'Gõ tên shop hoặc Store ID'}" value="${esc(S.khach.ten)}" autocomplete="off"><datalist id="dsNoBan">${dlOpts(S.noNhomBan || 'sale')}</datalist><div class="mut" style="font-size:12.5px">Thanh toán xong, đơn tự ghi vào tab Công nợ của người này.</div></div>` : ''}`}
     ${tienMat && S.cart.length ? `<div class="cash"><div class="kh"><input id="khachDua" class="in" inputmode="numeric" placeholder="Khách đưa" value="${esc(S.khachDua)}" autocomplete="off"><div class="thoi ${dua && dua < tong ? 'thieu' : ''}">${dua ? (dua >= tong ? 'Tiền thừa <b>' + L.tien(dua - tong) + '</b>' : 'Còn thiếu <b>' + L.tien(tong - dua) + '</b>') : '<span class="mut">Nhập tiền khách đưa</span>'}</div></div><div class="goiy">${goiY.map(x => `<button class="chipb sm" data-a="dua" data-k="${x}">${x === tong ? 'Đủ' : L.tien(x)}</button>`).join('')}</div></div>` : ''}
     ${S.cart.some(l => l.qua) ? `<div class="sub qsub"><span>${ic('gift')}Quà tặng kèm (không tính tiền)</span><s>${L.tien(L.giaTriQua(S.cart))}</s></div>` : ''}
@@ -844,12 +844,12 @@ function vNo() {
 /* chi tiết 1 người: từng phiếu theo ngày, cột lũy kế còn nợ; mỗi ngày 1 dòng chốt cuối ngày */
 function chiTietNo(o, nh, noNhan, traNhan) {
   const ls = o.ls.slice().sort((a, b) => String(a.luc).localeCompare(String(b.luc))); let lk = 0; const ngay = {};
-  const rows = ls.map(c => { const n = L.so(c.tien); lk += c.loai === 'tra' ? -n : n; (ngay[c.ngay] = ngay[c.ngay] || { tang: 0, tra: 0 })[c.loai === 'tra' ? 'tra' : 'tang'] += n; ngay[c.ngay].lk = lk; return { c, lk }; });
+  const rows = ls.map(c => { const n = L.so(c.tien); lk += c.loai === 'tang' ? n : -n; const nd = (ngay[c.ngay] = ngay[c.ngay] || { tang: 0, tra: 0 }); if (c.loai === 'tra') nd.tra += n; else nd.tang += c.loai === 'huy' ? -n : n; ngay[c.ngay].lk = lk; return { c, lk }; });
   const mauNo = nh === 'ncc' ? 'var(--red)' : '#C2410C'; let html = '', cur = '';
   rows.forEach(({ c, lk: v }, i) => {
     if (c.ngay !== cur) { cur = c.ngay; html += `<tr class="ctd"><td colspan="5"><b>${esc(ddmm(c.ngay))}/${esc(c.ngay.slice(0, 4))}</b></td></tr>`; }
-    html += `<tr><td data-l="Giờ">${esc(c.gio)}</td><td class="w" data-l="Nội dung"><b style="color:${c.loai === 'tra' ? 'var(--pen)' : mauNo}">${c.loai === 'tra' ? traNhan + (c.nguon === 'nh' ? ' · ngân hàng' : ' · tiền mặt') : noNhan}</b>${c.ghi && c.ghi !== c.lkTen ? ' · ' + esc(c.ghi) : ''}${c.lkTen ? `<div class="lkt">${ic('rec')}${esc(c.lkTen)}</div>` : ''}${c.loai !== 'tra' && c.conLai !== undefined ? ` <span class="fifo ${c.conLai ? '' : 'xong'}">${c.conLai ? (c.daTra ? 'Đã ' + traNhan.toLowerCase() + ' ' + L.tien(c.daTra) + ' · còn ' + L.tien(c.conLai) : 'Chưa ' + traNhan.toLowerCase()) : 'Đã ' + traNhan.toLowerCase() + ' đủ'}</span>` : ''}<div class="mut">${esc(c.nguoi)}</div></td>
-      <td data-l="${noNhan}" style="text-align:right">${c.loai === 'tra' ? '' : '+ ' + L.tien(c.tien)}</td><td data-l="${traNhan}" style="text-align:right">${c.loai === 'tra' ? '− ' + L.tien(c.tien) : ''}</td><td data-l="Lũy kế còn nợ" style="text-align:right"><b>${L.tien(v)}</b></td></tr>`;
+    html += `<tr><td data-l="Giờ">${esc(c.gio)}</td><td class="w" data-l="Nội dung"><b style="color:${c.loai === 'tra' ? 'var(--pen)' : mauNo}">${c.loai === 'tra' ? traNhan + (c.nguon === 'nh' ? ' · ngân hàng' : ' · tiền mặt') : c.loai === 'huy' ? 'Huỷ đơn, bớt nợ' : noNhan}</b>${c.ghi && c.ghi !== c.lkTen ? ' · ' + esc(c.ghi) : ''}${c.lkTen ? `<div class="lkt">${ic('rec')}${esc(c.lkTen)}</div>` : ''}${c.loai !== 'tra' && c.conLai !== undefined ? ` <span class="fifo ${c.conLai ? '' : 'xong'}">${c.conLai ? (c.daTra ? 'Đã ' + traNhan.toLowerCase() + ' ' + L.tien(c.daTra) + ' · còn ' + L.tien(c.conLai) : 'Chưa ' + traNhan.toLowerCase()) : 'Đã ' + traNhan.toLowerCase() + ' đủ'}</span>` : ''}<div class="mut">${esc(c.nguoi)}</div></td>
+      <td data-l="${noNhan}" style="text-align:right">${c.loai === 'tang' ? '+ ' + L.tien(c.tien) : c.loai === 'huy' ? '− ' + L.tien(c.tien) : ''}</td><td data-l="${traNhan}" style="text-align:right">${c.loai === 'tra' ? '− ' + L.tien(c.tien) : ''}</td><td data-l="Lũy kế còn nợ" style="text-align:right"><b>${L.tien(v)}</b></td></tr>`;
     const sau = rows[i + 1];
     if (!sau || sau.c.ngay !== c.ngay) { const d = ngay[c.ngay]; html += `<tr class="ctc"><td colspan="2">Cuối ngày ${esc(ddmm(c.ngay))}</td><td data-l="${noNhan} trong ngày" style="text-align:right">${d.tang ? '+ ' + L.tien(d.tang) : ''}</td><td data-l="${traNhan} trong ngày" style="text-align:right">${d.tra ? '− ' + L.tien(d.tra) : ''}</td><td data-l="Còn nợ cuối ngày" style="text-align:right"><b style="color:${d.lk > 0 ? mauNo : 'var(--pen)'}">${L.tien(d.lk)}</b></td></tr>`; }
   });
@@ -1127,7 +1127,7 @@ document.addEventListener('click', async (ev) => {
   else if (a === 'sl') { const l = S.cart[i]; them(L.themPk(S.cart, S.hang.find(h => h.id === l.id) || { id: l.id, sl: 0 }, +t.dataset.n)); }
   else if (a === 'bo') S.cart.splice(i, 1);
   else if (a === 'pay') S.pay = k;
-  else if (a === 'kenh') { S.kenh = k; apKenh(); if (k !== 'si' && S.pay === 'Công nợ') S.pay = 'Chuyển khoản'; if (k === 'si' && S.pay === 'Trả góp') S.pay = 'Chuyển khoản'; if (k === 'si') taiQuy(); }
+  else if (a === 'kenh') { S.kenh = k; apKenh(); if (k !== 'si' && S.pay === 'Công nợ') S.pay = 'Chuyển khoản'; if (k === 'si' && S.pay === 'Trả góp') S.pay = 'Chuyển khoản'; if (k === 'si' && isQL()) taiQuy(); }
   else if (a === 'noNhomBan') S.noNhomBan = k;
   else if (a === 'san') S.san = k;
   else if (a === 'taiNo') { taiNoHub(); return; }
@@ -1155,6 +1155,7 @@ document.addEventListener('click', async (ev) => {
     const d = S.don.find(x => x.id === k); if (!d || !confirmHuy(d)) return;
     const ops = [{ op: 'update', path: 'don/' + d.id, data: { huy: { ai: S.user.uid, luc: Date.now() } } }];
     d.lines.forEach(l => ops.push(l.loai === 'may' ? { op: 'update', path: 'may/' + l.imei, data: { tt: 'ton', don: '', ngayBan: '' } } : { op: 'inc', path: 'hang/' + l.id, field: 'sl', by: l.sl }));
+    if (d.tt === 'Công nợ' && (d.khach || {}).ten && isQL()) ops.push(...L.taoNo({ nhom: d.noNhom || 'sale', ten: d.khach.ten, loai: 'huy', tien: d.tong, nguoi: S.nguoiLen || S.me.ten, ghi: 'Huỷ đơn ' + ddmm(d.ngay) + ' ' + d.gio, lk: { loai: 'don', id: d.id + '-huy', ten: 'Huỷ đơn ' + ddmm(d.ngay) + ' ' + d.gio } }).ops);
     ghi(ops, 'Huỷ đơn ' + d.id + ' (' + L.tien(d.tong) + ')');
   }
   else if (a === 'fMay') { await taiDanhMuc(); S.form = { k: 'may' }; }
