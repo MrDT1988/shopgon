@@ -35,6 +35,18 @@
     if (n <= 0) return { cart };
     return { cart: cart.concat([{ loai: 'pk', id: h.id, ten: h.ten, gia: 0, giaLe: L.so(h.giaBan), qua: true, sl: n }]) };
   };
+  /* Khuyến mãi (23/12): ds = [{id, ten, loai 'giam'|'tang', ap (chữ trong tên máy, trống = mọi máy), giam ('500000' | '5%'), qua (id phụ kiện), sl, tu, den, tat}] — chỉ đơn lẻ, chỉ máy */
+  L.kmHieuLuc = (ds, ngay) => { ngay = ngay || L.ngay(); return (ds || []).filter(k => !k.tat && (!k.tu || k.tu <= ngay) && (!k.den || k.den >= ngay)); };
+  L.kmKhop = (k, ten) => !k.ap || String(k.ap).split(',').map(x => L.chuan(x)).filter(Boolean).some(x => L.chuan(ten).includes(x));
+  L.tienGiam = (g, gia) => { g = String(g || '').trim(); return /%$/.test(g) ? Math.round(L.so(gia) * parseFloat(g) / 100 / 1000) * 1000 : L.so(g); };
+  L.apKm = (cart, ds, kenh, hang, ngay) => {
+    const km = kenh === 'le' ? L.kmHieuLuc(ds, ngay) : [];
+    let c = cart.filter(l => !l.kmQua).map(l => { if (l.loai !== 'may') return l; const x = { ...l }; delete x.km; delete x.giaGoc; const g = km.filter(k => k.loai === 'giam' && L.kmKhop(k, l.ten)); if (!g.length || l.giaTay) return x; const goc = L.so(l.giaLe), giam = Math.max(...g.map(k => L.tienGiam(k.giam, goc))); return { ...x, gia: Math.max(0, goc - giam), giaGoc: goc, km: g.map(k => k.ten).join(' + ') }; });
+    const can = {};
+    c.filter(l => l.loai === 'may').forEach(l => km.filter(k => k.loai === 'tang' && k.qua && L.kmKhop(k, l.ten)).forEach(k => { can[k.qua] = can[k.qua] || { n: 0, ten: k.ten }; can[k.qua].n += L.so(k.sl) || 1; }));
+    Object.entries(can).forEach(([id, o]) => { const h = (hang || []).find(x => x.id === id); if (!h) return; const daDung = c.filter(l => l.loai === 'pk' && l.id === id).reduce((t, l) => t + l.sl, 0), n = Math.min(o.n, L.so(h.sl) - daDung); if (n > 0) c.push({ loai: 'pk', id, ten: h.ten, gia: 0, giaLe: L.so(h.giaBan), qua: true, kmQua: true, km: o.ten, sl: n }); });
+    return c;
+  };
   L.giaTriQua = (cart) => cart.filter(l => l.qua).reduce((t, l) => t + L.so(l.giaLe) * l.sl, 0);
   L.tong = (cart) => cart.reduce((t, l) => t + (l.loai === 'cu' ? -Math.abs(L.so(l.gia)) : L.so(l.gia)) * l.sl, 0);
 
@@ -61,7 +73,7 @@
     if (!cart.length) throw new Error('Đơn trống');
     now = now || new Date(); id = id || ('d' + L.uid());
     const ngay = L.ngay(now);
-    const lines = cart.map(l => Object.assign({ loai: l.loai, imei: l.imei || '', id: l.id || '', ten: l.ten, gia: l.qua ? 0 : l.loai === 'cu' ? -Math.abs(L.so(l.gia)) : L.so(l.gia), sl: l.sl }, l.qua ? { qua: true, giaLe: L.so(l.giaLe) } : {}, l.loai === 'cu' ? { tinhTrang: l.tinhTrang || '', giaBanLai: L.so(l.giaBanLai) } : {}));
+    const lines = cart.map(l => Object.assign({ loai: l.loai, imei: l.imei || '', id: l.id || '', ten: l.ten, gia: l.qua ? 0 : l.loai === 'cu' ? -Math.abs(L.so(l.gia)) : L.so(l.gia), sl: l.sl }, l.qua ? { qua: true, giaLe: L.so(l.giaLe) } : {}, l.km ? { km: l.km } : {}, l.giaGoc ? { giaGoc: L.so(l.giaGoc) } : {}, l.bh != null && l.loai !== 'pk' ? { bh: L.so(l.bh) } : {}, l.loai === 'cu' ? { tinhTrang: l.tinhTrang || '', giaBanLai: L.so(l.giaBanLai) } : {}));
     const k = khach && L.so(khach.sdt) ? { sdt: String(khach.sdt).replace(/\D/g, ''), ten: (khach.ten || '').trim() } : null, kTen = !k && khach && String(khach.ten || '').trim() ? { sdt: '', ten: String(khach.ten).trim() } : null;
     const don = { nguoiLen: String(nguoiLen || nvTen || ''), id, ngay, gio: L.gio(now), thang: ngay.slice(0, 7), lines, tamTinh: L.tong(cart), giam: Math.min(L.so(giam), L.tong(cart)), tong: L.tong(cart) - Math.min(L.so(giam), L.tong(cart)), ghiChu: String(ghiChu || '').trim(), khachDua: L.so(khachDua), tt: tt || 'Tiền mặt', nv, nvTen: nvTen || '', khach: k, huy: null, kenh: ['si', 'san'].includes(kenh) ? kenh : 'le' };
     if (!don.khach && kTen) don.khach = kTen;
@@ -202,7 +214,7 @@
       const t = L.so(d.tong), tt = String(d.tt || '');
       const nd = 'Đơn ' + ((d.khach || {}).ten ? d.khach.ten + ' · ' : '') + (d.lines || []).map(l => l.ten + (l.sl > 1 ? ' ×' + l.sl : '')).join(', ').slice(0, 60), k0 = d.ngay + ' ' + (d.gio || '00:00');
       if (tt === 'Tiền mặt') { r.tm += t; r.banTm += t; mv('tm', d.ngay, d.gio, k0, t, nd); } else if (tt === 'Chuyển khoản') { r.nh += t; r.banNh += t; mv('nh', d.ngay, d.gio, k0, t, nd); }
-      else if (tt === 'Trả góp') { const tr = L.so((d.gop || {}).traTruoc), con = t - tr; if (tr) { r.tm += tr; r.banTm += tr; mv('tm', d.ngay, d.gio, k0, tr, 'Trả trước góp · ' + nd); } r.phaiGop += con; r.banGop += con; r.choGop.ds.push({ ngay: d.ngay, gio: d.gio, ten: (d.gop || {}).cty || 'Trả góp', ma: (d.gop || {}).hd || '', tien: con, nd, k: k0 }); } else if (tt === 'Công nợ') { r.banNo = (r.banNo || 0) + t; } else { r.phaiSan += t; r.banSan += t; r.choSan.ds.push({ ngay: d.ngay, gio: d.gio, ten: d.san || tt.replace(/^Sàn /, ''), ma: d.maSan || '', tien: t, nd, k: k0 }); }
+      else if (tt === 'Trả góp') { const tr = L.so((d.gop || {}).traTruoc), con = Math.max(0, t - tr - (d.tra || []).filter(x => x.nguon === 'gop').reduce((s2, x) => s2 + L.so(x.tien), 0)); if (tr) { r.tm += tr; r.banTm += tr; mv('tm', d.ngay, d.gio, k0, tr, 'Trả trước góp · ' + nd); } r.phaiGop += con; r.banGop += con; r.choGop.ds.push({ ngay: d.ngay, gio: d.gio, ten: (d.gop || {}).cty || 'Trả góp', ma: (d.gop || {}).hd || '', tien: con, nd, k: k0 }); } else if (tt === 'Công nợ') { r.banNo = (r.banNo || 0) + t; } else { r.phaiSan += t; r.banSan += t; r.choSan.ds.push({ ngay: d.ngay, gio: d.gio, ten: d.san || tt.replace(/^Sàn /, ''), ma: d.maSan || '', tien: t, nd, k: k0 }); }
     });
     (chis || []).filter(c => c.kieu !== 'dauky' && String(c.luc) >= luc0).forEach(c => {
       const n = L.so(c.tien), k = c.nguon === 'nh' ? 'nh' : 'tm', kk = c.ngay + ' ' + c.gio, gc = c.ghi ? ' · ' + c.ghi : '';
@@ -226,15 +238,17 @@
     now = now || new Date(); const loi = [], da = L.daTra(don), lines = [];
     (chon || []).forEach(c => { const l = don.lines[c.i]; if (!l || l.loai === 'cu') return; const k = l.imei || l.id, con = l.sl - (da[k] || 0), n = Math.min(L.so(c.sl) || 0, con); if (n > 0) lines.push({ loai: l.loai, imei: l.imei || '', id: l.id || '', ten: l.ten, gia: L.so(l.gia), sl: n, qua: !!l.qua }); });
     if (!lines.length) loi.push('Chọn món khách trả');
-    if (!['tm', 'nh'].includes(nguon)) loi.push('Chọn hoàn tiền mặt hay chuyển khoản');
+    if (!['tm', 'nh', 'gop'].includes(nguon) || (nguon === 'gop' && don.tt !== 'Trả góp')) loi.push('Chọn hoàn tiền mặt hay chuyển khoản');
     if (!nguoi) loi.push('Chọn người làm');
-    const goc = lines.reduce((t, l) => t + l.gia * l.sl, 0), daHoan = (don.tra || []).reduce((t, x) => t + L.so(x.tien), 0), hoan = tien === undefined || tien === '' ? Math.max(0, Math.min(goc, L.so(don.tong) - daHoan)) : L.so(tien);
+    const goc = lines.reduce((t, l) => t + l.gia * l.sl, 0), daHoan = (don.tra || []).reduce((t, x) => t + L.so(x.tien), 0), conGop = L.so(don.tong) - L.so((don.gop || {}).traTruoc) - (don.tra || []).filter(x => x.nguon === 'gop').reduce((t, x) => t + L.so(x.tien), 0);
+    let hoan = tien === undefined || tien === '' ? Math.max(0, Math.min(goc, L.so(don.tong) - daHoan)) : L.so(tien);
+    if (nguon === 'gop') hoan = Math.min(hoan, Math.max(0, conGop));
     if (hoan < 0) loi.push('Số tiền hoàn sai');
     if (loi.length) return { loi, ops: [] };
     const e = { luc: now.toISOString(), ngay: L.ngay(now), gio: L.gio(now), lines, tien: hoan, nguon, lydo: String(lydo || '').trim(), nguoi, mayLoi: !!maylLoi };
     const ops = [{ op: 'update', path: 'don/' + don.id, data: { tra: (don.tra || []).concat(e) } }];
     lines.forEach(l => { if (l.loai === 'may') ops.push({ op: 'update', path: 'may/' + l.imei, data: maylLoi ? { tt: 'loi', loiLuc: e.luc } : { tt: 'ton', don: '', ngayBan: '' } }); else ops.push({ op: 'inc', path: 'hang/' + l.id, field: 'sl', by: l.sl }); });
-    if (hoan > 0) { const id = 'q' + L.uid(); ops.push({ op: 'set', path: 'chi/' + id, data: { id, kieu: 'chi', nguon, loai: 'Hoàn tiền khách', tien: hoan, ghi: 'Trả hàng đơn ' + don.ngay + ' ' + don.gio + (e.lydo ? ' · ' + e.lydo : ''), nguoi, ngay: e.ngay, gio: e.gio, luc: e.luc } }); }
+    if (hoan > 0 && nguon !== 'gop') { const id = 'q' + L.uid(); ops.push({ op: 'set', path: 'chi/' + id, data: { id, kieu: 'chi', nguon, loai: 'Hoàn tiền khách', tien: hoan, ghi: 'Trả hàng đơn ' + don.ngay + ' ' + don.gio + (e.lydo ? ' · ' + e.lydo : ''), nguoi, ngay: e.ngay, gio: e.gio, luc: e.luc } }); }
     return { loi: [], ops, e };
   };
 

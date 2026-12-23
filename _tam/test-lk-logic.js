@@ -150,4 +150,21 @@ t('NV không có lãi', L.baoCao([d1], null, null).lai === null);
   t('hoàn không vượt tiền khách trả (đơn có thu cũ)', L.traHang({ don: r.don, chon: [{ i: 0, sl: 1 }], nguon: 'tm', nguoi: 'A' }).e.tien === r.don.tong);
   const q = L.soQuy([g], [], 0); t('trả góp: trả trước vào két, còn lại chờ thu', q.tm === 1690000 && q.choGop.con === 4000000 && q.choGop.ds[0].ten === 'Home Credit');
 }
+// 23/12 khuyến mãi, bảo hành, trả góp khi trả hàng
+{ const km = [{ id: 'k1', ten: 'Giảm A6c', loai: 'giam', ap: 'A6c', giam: '500000' }, { id: 'k2', ten: 'Tặng ốp', loai: 'tang', ap: '', qua: 'h1', sl: 1 }, { id: 'k3', ten: 'Hết hạn', loai: 'giam', ap: '', giam: '10%', den: '2020-01-01' }];
+  const hang = [{ id: 'h1', ten: 'Ốp', sl: 1, giaBan: 100000 }];
+  let c = [{ loai: 'may', imei: '1', ten: 'OPPO A6c', gia: 5690000, giaLe: 5690000, sl: 1 }, { loai: 'may', imei: '2', ten: 'Reno', gia: 9000000, giaLe: 9000000, sl: 1 }];
+  c = L.apKm(c, km, 'le', hang, '2026-12-23');
+  t('KM giảm đúng máy', c[0].gia === 5190000 && c[0].km === 'Giảm A6c' && c[1].gia === 9000000 && !c[1].km);
+  t('KM tặng không vượt tồn', c.filter(l => l.kmQua).reduce((a, l) => a + l.sl, 0) === 1);
+  t('KM chạy lại không nhân đôi quà', L.apKm(c, km, 'le', hang, '2026-12-23').filter(l => l.kmQua).length === 1);
+  t('KM không áp cho đơn sỉ', L.apKm(c, km, 'si', hang).every(l => !l.km && !l.kmQua));
+  t('KM theo %', L.tienGiam('5%', 5690000) === 285000);
+  const r = L.taoDon({ cart: c.map(l => l.loai === 'may' ? { ...l, bh: 18 } : l), tt: 'Trả góp', nv: 'u', nguoiLen: 'A', gop: { cty: 'FE Credit', traTruoc: 1000000 } });
+  t('đơn lưu bảo hành + KM', r.don.lines[0].bh === 18 && r.don.lines[0].km === 'Giảm A6c' && r.don.lines[0].giaGoc === 5690000);
+  const tr = L.traHang({ don: r.don, chon: [{ i: 0, sl: 1 }], nguon: 'gop', nguoi: 'A' });
+  t('trả góp: trừ khoản chờ, không chi tiền', tr.e.tien === 5190000 && !tr.ops.some(o => o.path.startsWith('chi/')));
+  const q = L.soQuy([{ ...r.don, tra: [tr.e] }], [], 0); t('chờ thu góp giảm đúng', q.choGop.con === r.don.tong - 1000000 - 5190000);
+  t('đơn không góp không được chọn trừ góp', L.traHang({ don: { ...r.don, tt: 'Tiền mặt' }, chon: [{ i: 0, sl: 1 }], nguon: 'gop', nguoi: 'A' }).loi.length === 1);
+}
 console.log(`test-lk-logic: ${ok}/${ok + sai}`); process.exit(sai ? 1 : 0);

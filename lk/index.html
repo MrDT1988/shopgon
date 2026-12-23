@@ -361,6 +361,9 @@ tbody tr{transition:background .15s}tbody tr:hover td{background:rgba(0,224,122,
 .qbtn2{cursor:pointer;font:inherit;text-align:left;border:1px solid var(--line)}.qbtn2.on{box-shadow:0 0 0 3px rgba(0,160,90,.35)}.kpis.k2{grid-template-columns:repeat(2,1fr)}@media (max-width:760px){.kpis.k2{grid-template-columns:1fr}}
 .qsum{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.qsum span{flex:1 1 150px;display:flex;flex-direction:column;gap:2px;background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--mut)}.qsum b{font-size:17px;color:var(--ink)}.qsum b.grn{color:var(--pen)}.qsum b.red{color:var(--red)}
 .kmo{margin:8px 0}.kmo .imeis{margin-top:6px}
+.kmtag{display:block;font-size:12px;color:#B45309;font-weight:700;margin-top:2px}.kmtag s{color:var(--mut);font-weight:500}
+.bhl{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut);margin-top:4px}.bhl select{border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--card);color:var(--ink);font:inherit;min-height:32px}
+.kmr{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap}
 .trl{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}.trl.het{opacity:.5}.trl input[type=checkbox]{width:20px;height:20px;flex:none}.trl>span{flex:1}
 .bhcard{margin-top:12px;border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}.bhh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.bhh h3{margin:2px 0 0;font-size:18px}
 .bhtag{border-radius:999px;padding:4px 12px;font-weight:800;font-size:13px;background:var(--s2)}.bhtag.ok{background:#DCFCE7;color:#166534}.bhtag.het{background:#FEE2E2;color:#991B1B}
@@ -413,7 +416,7 @@ a.btn{text-decoration:none;color:inherit}a.btn.p{color:#fff}a.btn[aria-disabled]
 <body>
 <div id="app"><div class="wrap"><div class="card">Đang tải…</div></div></div>
 <script src="fb-lk.js?v=1"></script>
-<script src="logic.js?v=20261223i"></script>
+<script src="logic.js?v=20261223j"></script>
 <script>
 /* LK Mobile — web bán hàng, giai đoạn 1 (19/12/2026). Dữ liệu: Firebase lk-mobile-ban-hang (Gmail LK). */
 const CFG = { apiKey: 'AIzaSyD_2m1pRUXMv1s2AgxArPTEW__2kE1Qo24', authDomain: 'lk-mobile-ban-hang.firebaseapp.com', projectId: 'lk-mobile-ban-hang', storageBucket: 'lk-mobile-ban-hang.firebasestorage.app', messagingSenderId: '832049237690', appId: '1:832049237690:web:9a5daea54095792ed17c83' };
@@ -474,6 +477,7 @@ function nghe() {
     on('vonpk', FB.collection(db, 'vonpk'), sn => { S.vonpk = {}; sn.docs.forEach(d => S.vonpk[d.id] = d.data()); });
     on('nv', FB.collection(db, 'nv'), sn => S.nv = sn.docs.map(d => d.data()));
   }
+  unsub.push(FB.onSnapshot(FB.doc(db, 'cauhinh/km'), (s) => { S.km = s.exists() ? (s.data().ds || []) : []; if (S.cart.length) apKenh(); render(); }, () => {}));
   unsub.push(FB.onSnapshot(FB.doc(db, 'cauhinh/shop'), (s) => { if (s.exists()) S.shop = { ...S.shop, ...s.data() }; render(); }, () => {}));
 }
 /* danh mục máy dùng chung với Shop Gọn (quét 10, 20, cuối tháng) */
@@ -564,7 +568,9 @@ function vBan() {
     <div class="dtabs">${S.tabs.map((t, i) => { const n = (i === S.ti ? S.cart : t.cart || []).reduce((x, l) => x + (l.sl || 1), 0); return `<button class="dtab ${i === S.ti ? 'on' : ''}" data-a="tab" data-i="${i}">Đơn ${i + 1}${n ? `<span>${n}</span>` : ''}</button>`; }).join('')}${S.tabs.length > 1 ? `<button class="dtab x" data-a="tabDong" title="Bỏ đơn đang mở">${ic('x')}</button>` : ''}<button class="dtab add" data-a="tabMoi" title="Đơn mới (F1)">${ic('plus')}</button></div>
     <div class="pay kenh k3">${[['le', 'Bán lẻ'], ['si', 'Bán sỉ'], ['san', 'Bán sàn']].map(([k, t]) => `<button class="pill ${S.kenh === k ? 'on' : ''}" data-a="kenh" data-k="${k}">${t}</button>`).join('')}</div>
     <div class="ch"><b>Đơn hàng</b>${sl ? `<span class="cnt">${sl} món</span>` : '<span class="mut">Chưa có hàng</span>'}</div>
-    <div class="lines">${S.cart.length ? S.cart.map((l, i) => `<div class="ln">${anhOf(l)}<div class="t"><b>${esc(l.ten)}</b><span class="mut">${l.loai === 'cu' ? `<span class="qtag" style="background:#E0F2FE;color:#075985">Thu cũ</span> ${/^CU/.test(l.imei) ? '' : 'IMEI ' + esc(l.imei)}` : l.loai === 'may' ? 'IMEI ' + esc(l.imei) : l.qua ? `<span class="qtag">${ic('gift')}Quà tặng</span> <s>${L.tien(l.giaLe)}</s>` : L.tien(l.gia) + ' / cái'}</span>
+    <div class="lines">${S.cart.length ? S.cart.map((l, i) => `<div class="ln">${anhOf(l)}<div class="t"><b>${esc(l.ten)}</b><span class="mut">${l.loai === 'cu' ? `<span class="qtag" style="background:#E0F2FE;color:#075985">Thu cũ</span> ${/^CU/.test(l.imei) ? '' : 'IMEI ' + esc(l.imei)}` : l.loai === 'may' ? 'IMEI ' + esc(l.imei) : l.qua ? `<span class="qtag">${ic('gift')}${l.kmQua ? 'KM · ' + esc(l.km) : 'Quà tặng'}</span> <s>${L.tien(l.giaLe)}</s>` : L.tien(l.gia) + ' / cái'}</span>
+        ${l.km && !l.qua ? `<span class="kmtag">KM · ${esc(l.km)} <s>${L.tien(l.giaGoc)}</s></span>` : ''}
+        ${l.loai === 'may' || l.loai === 'cu' ? `<label class="bhl">Bảo hành <select data-a="bhl" data-i="${i}">${[0, 3, 6, 12, 18, 24].map(n => `<option value="${n}" ${L.so(l.bh) === n ? 'selected' : ''}>${n ? n + ' tháng' : 'Không'}</option>`).join('')}</select></label>` : ''}
         <div class="lr">${l.loai === 'pk' ? `<span class="qty"><button class="qb" data-a="sl" data-i="${i}" data-n="-1" aria-label="Bớt">−</button><b>${l.sl}</b><button class="qb" data-a="sl" data-i="${i}" data-n="1" aria-label="Thêm">+</button></span>` : '<span></span>'}${l.loai === 'cu' ? `<b style="color:#075985">− ${L.tien(Math.abs(l.gia))}</b>` : l.qua ? `<span class="gqua"><s>${L.tien(l.giaLe * l.sl)}</s><b>0đ</b></span>` : `<input class="in gia" data-a="gia" data-i="${i}" value="${L.so(l.gia).toLocaleString('vi-VN').replace(/,/g, '.')}" aria-label="Giá bán">`}</div></div>
         ${l.loai === 'may' || l.loai === 'cu' ? `<button class="qb x" data-a="bo" data-i="${i}" aria-label="Bỏ máy">${ic('x')}</button>` : ''}</div>`).join('') : `<div class="empty">${ic('scan')}<span>Quét IMEI hoặc bấm vào máy để thêm vào đơn</span></div>`}</div>
     <div class="nlen"><span>Người lên đơn</span>${NGUOI_LEN.map(n => `<button type="button" class="ch2 ${S.nguoiLen === n ? 'on' : ''}" data-a="nguoiLen" data-k="${esc(n)}">${esc(n)}</button>`).join('')}</div>
@@ -701,10 +707,10 @@ function vHoaDon() {
   const bh = (() => { const x = new Date(d.ngay + 'T00:00:00'); x.setMonth(x.getMonth() + 12); return x.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }); })();
   const nSp = d.lines.reduce((t, l) => t + (l.sl || 1), 0);
   const dong = (l) => { const t = tachTen(l.ten), may = l.loai === 'may';
-    if (l.loai === 'cu') return `<div class="bl"><div class="bn"><b>Thu máy cũ · ${esc(l.ten.replace(/^Máy cũ · /, ''))}</b><b>− ${L.tien(Math.abs(l.gia))}</b></div><div class="bg">${/^CU/.test(l.imei) ? '' : `<span>IMEI</span><b class="mono">${esc(l.imei)}</b>`}${l.tinhTrang ? `<span>Tình trạng</span><b>${esc(l.tinhTrang)}</b>` : ''}</div></div>`;
-    if (l.qua) return `<div class="bl"><div class="bn"><b>${esc(l.ten)}</b><span><s>${L.tien(L.so(l.giaLe) * l.sl)}</s> <b>0đ</b></span></div><div class="bg"><span>Quà tặng</span><b>${l.sl} × <s>${L.tien(l.giaLe)}</s></b></div></div>`;
+    if (l.loai === 'cu') return `<div class="bl"><div class="bn"><b>Thu máy cũ · ${esc(l.ten.replace(/^Máy cũ · /, ''))}</b><b>− ${L.tien(Math.abs(l.gia))}</b></div><div class="bg">${/^CU/.test(l.imei) ? '' : `<span>IMEI</span><b class="mono">${esc(l.imei)}</b>`}${L.so(l.bh) ? `<span>Bảo hành</span><b>${L.so(l.bh)} tháng</b>` : ''}${l.tinhTrang ? `<span>Tình trạng</span><b>${esc(l.tinhTrang)}</b>` : ''}</div></div>`;
+    if (l.qua) return `<div class="bl"><div class="bn"><b>${esc(l.ten)}</b><span><s>${L.tien(L.so(l.giaLe) * l.sl)}</s> <b>0đ</b></span></div><div class="bg"><span>${l.km ? 'KM · ' + esc(l.km) : 'Quà tặng'}</span><b>${l.sl} × <s>${L.tien(l.giaLe)}</s></b></div></div>`;
     return `<div class="bl"><div class="bn"><b>${esc(may ? hangMay({ ten: l.ten, ds: [{}] }) + ' ' + t.md : l.ten)}</b><b>${L.tien(l.gia * (l.sl || 1))}</b></div>
-      <div class="bg">${may ? `${t.cap ? `<span>Bản</span><b>${esc(t.cap)}</b>` : ''}${t.mau ? `<span>Màu</span><b>${esc(t.mau)}</b>` : ''}<span>IMEI</span><b class="mono">${esc(l.imei)}</b><span>Bảo hành</span><b>12 tháng · đến ${bh}</b>` : `<span>SL</span><b>${l.sl} × ${L.tien(l.gia)}</b>`}</div></div>`; };
+      <div class="bg">${may ? `${t.cap ? `<span>Bản</span><b>${esc(t.cap)}</b>` : ''}${t.mau ? `<span>Màu</span><b>${esc(t.mau)}</b>` : ''}<span>IMEI</span><b class="mono">${esc(l.imei)}</b>${L.so(l.bh != null ? l.bh : 12) ? `<span>Bảo hành</span><b>${L.so(l.bh != null ? l.bh : 12)} tháng · đến ${hetBh(d.ngay, l.bh != null ? l.bh : 12).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' })}</b>` : '<span>Bảo hành</span><b>Không</b>'}${l.km ? `<span>Khuyến mãi</span><b>${esc(l.km)} · <s>${L.tien(l.giaGoc)}</s></b>` : ''}` : `<span>SL</span><b>${l.sl} × ${L.tien(l.gia)}</b>`}</div></div>`; };
   return `<div class="modal bill-wrap"><div role="dialog" aria-label="Hoá đơn"><div class="bill">
     <div class="bt"><span>${esc(S.shop.ten)} · HĐ ${esc(ma)}</span><b>${nSp} SP</b></div>
     <div class="bh"><div class="logo">${esc(viTat(S.shop.ten))}</div><div><b>${esc(S.shop.ten)}</b><div class="mut">${esc(S.shop.dc || '')}${S.shop.sdt ? ' · ' + esc(S.shop.sdt) : ''}</div></div></div>
@@ -1038,10 +1044,10 @@ function vTraImei() {
   let kq = '';
   if (q && !m && !ds.length) kq = `<div class="empty">Không tìm thấy IMEI ${esc(q)} trong kho và trong đơn bán</div>`;
   else if (q) {
-    const het = d ? (() => { const x = new Date(d.ngay + 'T00:00:00'); x.setMonth(x.getMonth() + 12); return x; })() : null, con = het ? Math.ceil((het - new Date()) / 864e5) : null;
+    const thBh = l && l.bh != null ? L.so(l.bh) : 12, het = d ? hetBh(d.ngay, thBh) : null, con = het ? Math.ceil((het - new Date()) / 864e5) : null;
     const v = m && isQL() ? (S.von || {})[m.imei] : null;
-    kq = `<div class="bhcard"><div class="bhh"><div><div class="mut">IMEI ${esc(im)}</div><h3>${esc((l || m || {}).ten || '')}</h3></div>${d && !tra ? `<span class="bhtag ${con > 0 ? 'ok' : 'het'}">${con > 0 ? 'Còn bảo hành ' + con + ' ngày' : 'Hết bảo hành'}</span>` : `<span class="bhtag">${m ? ({ ton: 'Đang trong kho', ban: 'Đã bán', loi: 'Máy lỗi (khách trả)', xoa: 'Đã bỏ khỏi kho' })[m.tt] || m.tt : ''}</span>`}</div>
-      <div class="bhg">${d ? `<span>Ngày mua</span><b>${esc(d.ngay.split('-').reverse().join('/'))} ${esc(d.gio)}</b><span>Hết bảo hành</span><b>${het.toLocaleDateString('vi-VN')}</b><span>Khách</span><b>${esc((d.khach || {}).ten || '—')} ${esc((d.khach || {}).sdt || '')}</b><span>Giá bán</span><b>${L.tien(l.gia)}</b><span>Thanh toán</span><b>${esc(d.tt)}</b><span>Lên đơn</span><b>${esc(d.nguoiLen || d.nvTen || '')}</b>${tra ? '<span>Ghi chú</span><b class="red">Khách đã trả máy này</b>' : ''}` : ''}
+    kq = `<div class="bhcard"><div class="bhh"><div><div class="mut">IMEI ${esc(im)}</div><h3>${esc((l || m || {}).ten || '')}</h3></div>${d && !tra ? `<span class="bhtag ${con > 0 ? 'ok' : 'het'}">${!thBh ? 'Không bảo hành' : con > 0 ? 'Còn bảo hành ' + con + ' ngày' : 'Hết bảo hành'}</span>` : `<span class="bhtag">${m ? ({ ton: 'Đang trong kho', ban: 'Đã bán', loi: 'Máy lỗi (khách trả)', xoa: 'Đã bỏ khỏi kho' })[m.tt] || m.tt : ''}</span>`}</div>
+      <div class="bhg">${d ? `<span>Ngày mua</span><b>${esc(d.ngay.split('-').reverse().join('/'))} ${esc(d.gio)}</b><span>Bảo hành</span><b>${thBh ? thBh + ' tháng · đến ' + het.toLocaleDateString('vi-VN') : 'Không'}</b>${l.km ? `<span>Khuyến mãi</span><b>${esc(l.km)}</b>` : ''}<span>Khách</span><b>${esc((d.khach || {}).ten || '—')} ${esc((d.khach || {}).sdt || '')}</b><span>Giá bán</span><b>${L.tien(l.gia)}</b><span>Thanh toán</span><b>${esc(d.tt)}</b><span>Lên đơn</span><b>${esc(d.nguoiLen || d.nvTen || '')}</b>${tra ? '<span>Ghi chú</span><b class="red">Khách đã trả máy này</b>' : ''}` : ''}
         ${m ? `<span>Ngày nhập</span><b>${esc((m.ngayNhap || '').split('-').reverse().join('/'))}</b>${v ? `<span>Giá nhập</span><b>${L.tien(v.giaNhap)}</b>` : ''}${m.cu ? `<span>Nguồn</span><b>Thu máy cũ${m.tinhTrang ? ' · ' + esc(m.tinhTrang) : ''}</b>` : ''}` : ''}</div>
       ${ds.length > 1 ? `<div class="mut" style="font-size:12.5px">Máy này nằm trong ${ds.length} đơn (có đơn huỷ hoặc bán lại sau khi trả).</div>` : ''}</div>`;
   }
@@ -1064,7 +1070,8 @@ function vFTra() {
     ${d.lines.map((l, i) => { if (l.loai === 'cu') return ''; const k = l.imei || l.id, con = l.sl - (da[k] || 0); return `<label class="trl ${con ? '' : 'het'}"><input type="checkbox" name="c${i}" ${con ? '' : 'disabled'} data-gia="${L.so(l.gia)}"><span><b>${esc(l.ten)}</b>${l.qua ? ' <span class="qtag">Tặng</span>' : ''}<div class="mut">${l.imei ? 'IMEI ' + esc(l.imei) : L.tien(l.gia) + ' / cái'}${con ? '' : ' · đã trả hết'}</div></span>${l.loai === 'pk' && con ? `<input class="in" name="s${i}" inputmode="numeric" value="${con}" style="width:64px;min-height:38px" aria-label="Số lượng trả">` : ''}</label>`; }).join('')}
     <label class="trl"><input type="checkbox" name="mayLoi"><span>Máy trả về bị lỗi (không bán lại, để riêng gửi bảo hành)</span></label>
     <label class="mut">Số tiền hoàn cho khách (để trống = giá đã bán, không quá tiền khách đã trả)<input class="in" name="tien" inputmode="numeric" placeholder="Tự tính theo món đã chọn"></label>
-    <div class="nlen" style="grid-template-columns:1fr 1fr"><span>Hoàn bằng</span><label class="ch2 rd"><input type="radio" name="nguon" value="tm" checked>Tiền mặt</label><label class="ch2 rd"><input type="radio" name="nguon" value="nh">Chuyển khoản</label></div>
+    <div class="nlen" style="grid-template-columns:${d.tt === 'Trả góp' ? '1fr 1fr 1fr' : '1fr 1fr'}"><span>Hoàn bằng</span>${d.tt === 'Trả góp' ? `<label class="ch2 rd"><input type="radio" name="nguon" value="gop" checked>Trừ khoản góp</label>` : ''}<label class="ch2 rd"><input type="radio" name="nguon" value="tm" ${d.tt === 'Trả góp' ? '' : 'checked'}>Tiền mặt</label><label class="ch2 rd"><input type="radio" name="nguon" value="nh">Chuyển khoản</label></div>
+    ${d.tt === 'Trả góp' ? `<div class="mut" style="font-size:12.5px">Trừ khoản góp = báo ${esc((d.gop || {}).cty || 'công ty tài chính')} huỷ hợp đồng${(d.gop || {}).hd ? ' ' + esc(d.gop.hd) : ''}, số tiền chờ giải ngân giảm tương ứng, két không chi ra. Trả lại tiền trả trước thì làm thêm 1 lần chọn Tiền mặt.</div>` : ''}
     <label class="mut">Lý do<input class="in" name="lydo" placeholder="vd: máy lỗi loa, khách đổi màu"></label>
     ${chonNguoi(nhapCu(), 'Người làm')}<div class="red" id="fLoi" style="font-size:13px"></div>
     <div style="display:flex;gap:8px"><button type="button" class="btn" style="flex:1" data-a="dongForm">Huỷ</button><button class="btn p" style="flex:1">Xác nhận trả hàng</button></div></form></div>`;
@@ -1174,8 +1181,26 @@ function vCd() {
     <div style="display:flex;gap:10px;flex-wrap:wrap"><label class="mut" style="flex:1 1 200px">Mã ngân hàng (VCB, MB, TCB, ACB…)<input class="in" name="nh" value="${esc(v.nh || '')}"></label>
     <label class="mut" style="flex:1 1 200px">Số tài khoản nhận tiền<input class="in" name="stk" inputmode="numeric" value="${esc(v.stk || '')}" autocomplete="off"></label></div>
     <label class="mut">Tên chủ tài khoản<input class="in" name="ctk" value="${esc(v.ctk || '')}"></label>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><label class="mut" style="flex:1 1 200px">Bảo hành máy mới (tháng)<input class="in" name="bhMay" inputmode="numeric" value="${esc(v.bhMay != null ? v.bhMay : 12)}"></label><label class="mut" style="flex:1 1 200px">Bảo hành máy thu cũ (tháng)<input class="in" name="bhCu" inputmode="numeric" value="${esc(v.bhCu != null ? v.bhCu : 3)}"></label></div>
     <div class="mut" style="background:var(--pen-soft);color:var(--pen);padding:10px 12px;border-radius:12px">Có mã ngân hàng + số tài khoản thì hoá đơn chuyển khoản tự hiện mã QR đúng số tiền.</div>
-    <button class="btn p">Lưu cài đặt</button></form>`;
+    <button class="btn p">Lưu cài đặt</button></form>${isChu() ? vKm() : ''}`;
+}
+function vKm() {
+  const hom = L.ngay(), tt = (k) => k.tat ? ['Tắt', ''] : k.den && k.den < hom ? ['Hết hạn', ''] : k.tu && k.tu > hom ? ['Chưa tới ngày', 'o'] : ['Đang chạy', 'g'];
+  return `<section class="card" style="max-width:620px;margin-top:14px"><div class="h"><span class="ic">${ic('gift')}</span>Khuyến mãi · tự áp khi bán lẻ</div>
+    ${(S.km || []).length ? (S.km || []).map(k => { const [t, c] = tt(k), h = S.hang.find(x => x.id === k.qua); return `<div class="kmr"><div style="flex:1;min-width:0"><b>${esc(k.ten)}</b> <span class="chip ${c}">${t}</span><div class="mut" style="font-size:13px">${k.loai === 'giam' ? 'Giảm ' + (String(k.giam).includes('%') ? esc(k.giam) : L.tien(k.giam)) : 'Tặng ' + (L.so(k.sl) || 1) + ' ' + esc(h ? h.ten : '(phụ kiện đã hết)')} · ${k.ap ? 'máy có chữ: ' + esc(k.ap) : 'mọi máy'} · ${k.tu ? esc(ddmm(k.tu)) : '…'} → ${k.den ? esc(ddmm(k.den)) : '…'}</div></div><button class="btn sm" data-a="kmTat" data-k="${esc(k.id)}">${k.tat ? 'Bật' : 'Tắt'}</button><button class="btn sm" data-a="kmSua" data-k="${esc(k.id)}">Sửa</button></div>`; }).join('') : '<div class="empty">Chưa có chương trình. Khuyến mãi chỉ áp cho đơn lẻ, tự hiện trên đơn và hoá đơn.</div>'}
+    <button class="btn p" data-a="kmSua" data-k="">${ic('plus')}Thêm khuyến mãi</button></section>`;
+}
+function vFKm() {
+  const k = { ...((S.km || []).find(x => x.id === S.form.id) || { loai: 'giam' }), ...(S.form.nhap || {}) }, loai = S.form.loai || k.loai;
+  return `<div class="modal"><form id="fKm" style="width:500px"><div class="mh"><span class="ic">${ic('gift')}</span>${k.id ? 'Sửa' : 'Thêm'} khuyến mãi</div>
+    <label class="mut">Tên chương trình (in trên hoá đơn)<input class="in" name="ten" required value="${esc(k.ten || '')}" placeholder="vd: Giảm Tết A6c"></label>
+    <div class="nlen" style="grid-template-columns:1fr 1fr"><span>Loại</span><label class="ch2 rd"><input type="radio" name="loai" value="giam" data-a="kmLoai" ${loai === 'giam' ? 'checked' : ''}>Giảm tiền</label><label class="ch2 rd"><input type="radio" name="loai" value="tang" data-a="kmLoai" ${loai === 'tang' ? 'checked' : ''}>Tặng phụ kiện</label></div>
+    <label class="mut">Áp cho máy có chữ (cách nhau dấu phẩy, để trống = mọi máy)<input class="in" name="ap" value="${esc(k.ap || '')}" placeholder="vd: A6c, Reno16" list="dlMay"></label><datalist id="dlMay">${[...new Set(S.may.filter(m => m.tt === 'ton').map(m => m.ten))].map(t => `<option value="${esc(t)}">`).join('')}</datalist>
+    ${loai === 'giam' ? `<label class="mut">Giảm (số tiền hoặc %)<input class="in" name="giam" required value="${esc(k.giam || '')}" placeholder="500000 hoặc 5%"></label>` : `<div style="display:flex;gap:8px"><label class="mut" style="flex:3">Phụ kiện tặng (lấy từ kho)<select class="in" name="qua" required>${S.hang.map(h => `<option value="${esc(h.id)}" ${k.qua === h.id ? 'selected' : ''}>${esc(h.ten)} · tồn ${L.so(h.sl)}</option>`).join('') || '<option value="">Kho phụ kiện đang trống</option>'}</select></label><label class="mut" style="flex:1">Số lượng<input class="in" name="sl" inputmode="numeric" value="${esc(k.sl || 1)}"></label></div>`}
+    <div style="display:flex;gap:8px"><label class="mut" style="flex:1">Từ ngày<input class="in" type="date" name="tu" value="${esc(k.tu || L.ngay())}"></label><label class="mut" style="flex:1">Đến ngày<input class="in" type="date" name="den" value="${esc(k.den || '')}"></label></div>
+    <div class="red" id="fLoi" style="font-size:13px"></div>
+    <div style="display:flex;gap:8px">${k.id ? `<button type="button" class="btn" data-a="kmXoa" data-k="${esc(k.id)}">Xoá</button>` : ''}<button type="button" class="btn" style="flex:1" data-a="dongForm">Huỷ</button><button class="btn p" style="flex:1">Lưu</button></div></form></div>`;
 }
 function vNv() {
   return `<div><button class="btn p" data-a="fNv">${ic('plus')}Thêm nhân viên</button></div><section class="card"><div class="h"><span class="ic">${ic('users')}</span>Nhân viên (${S.nv.length})</div><table class="st"><thead><tr><th style="width:30%">Tên</th><th style="width:40%">Email</th><th style="width:15%">Quyền</th><th style="width:15%"></th></tr></thead><tbody>
@@ -1185,6 +1210,7 @@ function vNv() {
 function vForm() {
   if (S.form.k === 'quy') return vFQuy();
   if (S.form.k === 'tra') return vFTra();
+  if (S.form.k === 'km') return vFKm();
   if (S.form.k === 'cu') return vFCu();
   if (S.form.k === 'no') return vFNo();
   if (S.form.k === 'dauky') return vDauKy();
@@ -1223,7 +1249,9 @@ function vForm() {
 /* ---------- thao tác ---------- */
 const KEY = { si: 'giaSi', san: 'giaSan' };
 const giaKenh = (o, gl) => { const k = KEY[S.kenh]; return k && L.so(o[k]) > 0 ? L.so(o[k]) : L.so(gl); };
-function apKenh() { S.cart = S.cart.map(l => l.qua || l.loai === 'cu' ? l : ({ ...l, gia: giaKenh(l, l.giaLe || l.gia) })); }
+function apKenh() { S.cart = S.cart.map(l => l.qua || l.loai === 'cu' || l.giaTay ? l : ({ ...l, gia: giaKenh(l, l.giaLe || l.gia) })); S.cart = L.apKm(S.cart, S.km, S.kenh, S.hang).map(l => (l.loai === 'may' || l.loai === 'cu') && l.bh == null ? { ...l, bh: l.loai === 'cu' ? bhMacDinh('cu') : bhMacDinh('may') } : l); }
+const bhMacDinh = (k) => { const v = S.shop[k === 'cu' ? 'bhCu' : 'bhMay']; return v === undefined || v === '' ? (k === 'cu' ? 3 : 12) : L.so(v); };
+const hetBh = (ngay, th) => { const x = new Date(ngay + 'T00:00:00'); x.setMonth(x.getMonth() + L.so(th)); return x; };
 const TF = ['cart', 'khach', 'kenh', 'pay', 'san', 'maSan', 'giam', 'khachDua', 'ghiChu', 'nguoiLen', 'noNhomBan', 'gop'];
 const NGUOI_LEN = ['Hân admin', 'Tâm admin', 'Nhân viên LK'];
 const nguoiCu = () => { try { return localStorage.getItem('lk-nguoi-len') || ''; } catch (_) { return ''; } };
@@ -1232,6 +1260,7 @@ const khoaCho = () => 'lk-don-cho-' + (S.user ? S.user.uid : '');
 function luuTab() { if (!S.user) return; S.tabs[S.ti] = JSON.parse(JSON.stringify(Object.fromEntries(TF.map(k => [k, S[k]])))); try { localStorage.setItem(khoaCho(), JSON.stringify({ tabs: S.tabs, ti: S.ti })); } catch (_) {} }
 function moTab(i) { luuTab(); S.ti = Math.max(0, Math.min(i, S.tabs.length - 1)); Object.assign(S, JSON.parse(JSON.stringify(S.tabs[S.ti] || donTrong()))); }
 function napTab() { try { const o = JSON.parse(localStorage.getItem(khoaCho()) || 'null'); if (o && o.tabs && o.tabs.length) { S.tabs = o.tabs; S.ti = Math.min(o.ti || 0, o.tabs.length - 1); Object.assign(S, JSON.parse(JSON.stringify(S.tabs[S.ti]))); if (!S.nguoiLen) S.nguoiLen = nguoiCu(); return; } } catch (_) {} S.tabs = [donTrong()]; S.ti = 0; }
+function luuKm(ds, msg) { S.km = ds; ghi([{ op: 'set', path: 'cauhinh/km', data: { ds, luc: new Date().toISOString() } }], msg); toast('Đã lưu khuyến mãi'); }
 function them(r) { if (r.loi) toast(r.loi); else { S.cart = r.cart; apKenh(); } }
 document.addEventListener('click', async (ev) => {
   if (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA') return;
@@ -1259,7 +1288,7 @@ document.addEventListener('click', async (ev) => {
   else if (a === 'themQua') { const h = S.hang.find(x => x.id === k); if (h) { const r = L.themQua(S.cart, h, 1); if (r.loi) toast(r.loi); else { S.cart = r.cart; } } }
   else if (a === 'sl' && S.cart[i] && S.cart[i].qua) { const l = S.cart[i]; const r = L.themQua(S.cart, S.hang.find(h => h.id === l.id) || { id: l.id, sl: 0 }, +t.dataset.n); if (r.loi) toast(r.loi); else S.cart = r.cart; }
   else if (a === 'sl') { const l = S.cart[i]; them(L.themPk(S.cart, S.hang.find(h => h.id === l.id) || { id: l.id, sl: 0 }, +t.dataset.n)); }
-  else if (a === 'bo') S.cart.splice(i, 1);
+  else if (a === 'bo') { S.cart.splice(i, 1); apKenh(); }
   else if (a === 'pay') S.pay = k;
   else if (a === 'kenh') { S.kenh = k; apKenh(); if (k !== 'si' && S.pay === 'Công nợ') S.pay = 'Chuyển khoản'; if (k === 'si' && S.pay === 'Trả góp') S.pay = 'Chuyển khoản'; if (k === 'si' && isQL()) taiQuy(); }
   else if (a === 'noNhomBan') S.noNhomBan = k;
@@ -1297,6 +1326,9 @@ document.addEventListener('click', async (ev) => {
   else if (a === 'donTab') { S.donTab = k; if (k) S.allDon = null; }
   else if (a === 'traCam') { moQuet('Tra IMEI · bảo hành', (i) => { S.traQ = i; dongQuet(); return { ok: true, msg: i }; }); return; }
   else if (a === 'fTra') S.form = { k: 'tra', id: k };
+  else if (a === 'kmSua') S.form = { k: 'km', id: k };
+  else if (a === 'kmTat') { const ds = (S.km || []).map(x => x.id === k ? { ...x, tat: !x.tat } : x); luuKm(ds, 'Bật/tắt khuyến mãi'); }
+  else if (a === 'kmXoa') { const x = (S.km || []).find(y => y.id === k); luuKm((S.km || []).filter(y => y.id !== k), 'Xoá khuyến mãi ' + (x ? x.ten : '')); S.form = null; }
   else if (a === 'fCu') S.form = { k: 'cu' };
   else if (a === 'cuCam') { moQuet('Quét IMEI máy cũ', (i) => { const e2 = $('#cuImei'); if (e2) e2.value = i; dongQuet(); return { ok: true, msg: i }; }); return; }
   else if (a === 'camBan') { camBan(); return; }
@@ -1341,7 +1373,8 @@ document.addEventListener('input', (ev) => {
   else if (e.id === 'kSdt') S.khach.sdt = e.value; else if (e.id === 'kTen') S.khach.ten = e.value;
   else if (e.id === 'fTim') { S.form = { ...S.form, tim: e.value, chon: null }; render(); }
   else if (e.id === 'quaTim') { S.qua = { tim: e.value }; render(); }
-  else if (e.dataset.a === 'gia') { S.cart[+e.dataset.i].gia = L.so(e.value); }
+  else if (e.dataset.a === 'gia') { S.cart[+e.dataset.i].gia = L.so(e.value); S.cart[+e.dataset.i].giaTay = true; delete S.cart[+e.dataset.i].km; delete S.cart[+e.dataset.i].giaGoc; }
+  else if (e.dataset.a === 'bhl') { S.cart[+e.dataset.i].bh = L.so(e.value); }
   else if (S.form && e.name && e.form && e.form.id === 'fMay') S.form[e.name] = e.value;
 });
 document.addEventListener('change', (ev) => {
@@ -1354,6 +1387,7 @@ document.addEventListener('change', (ev) => {
   if (e.id === 'quyDen' && e.value) { S.quyDen = e.value; return render(); }
   if (e.id === 'choTatCa') { S.choTatCa = e.checked; return render(); }
   if (e.id === 'laiTh' && e.value) { taiLai(e.value); return; }
+  if (e.dataset && e.dataset.a === 'kmLoai') { const nhap = Object.fromEntries(new FormData(e.form)); S.form = { ...S.form, loai: e.value, nhap }; render(); return; }
   if (e.id === 'gopCty') { S.gop = { ...(S.gop || {}), cty: e.value }; return; }
   if (e.classList && e.classList.contains('kdem')) { kiemS().pk[e.dataset.id] = e.value.trim(); luuKiem(); return render(); }
   if (e.id === 'pnThang' && e.value) { taiPn('thang', e.value); return render(); }
@@ -1396,17 +1430,28 @@ document.addEventListener('submit', async (ev) => {
     return;
   }
   if (f.id === 'fCd') {
-    const d = { ten: v.ten.trim() || 'LK Mobile', dc: v.dc.trim(), sdt: v.sdt.trim(), nh: v.nh.trim().toUpperCase(), stk: v.stk.replace(/\s/g, ''), ctk: v.ctk.trim() };
+    const d = { ten: v.ten.trim() || 'LK Mobile', dc: v.dc.trim(), sdt: v.sdt.trim(), nh: v.nh.trim().toUpperCase(), stk: v.stk.replace(/\s/g, ''), ctk: v.ctk.trim(), bhMay: L.so(v.bhMay), bhCu: L.so(v.bhCu) };
     const ops = [{ op: 'set', path: 'cauhinh/shop', data: d, merge: true }];
     if (v.tenToi.trim() && v.tenToi.trim() !== S.me.ten) { ops.push({ op: 'update', path: 'nv/' + S.user.uid, data: { ten: v.tenToi.trim() } }); S.me.ten = v.tenToi.trim(); }
     ghi(ops, 'Sửa cài đặt cửa hàng'); S.shop = { ...S.shop, ...d }; toast('Đã lưu cài đặt'); return render();
   }
   if (f.id === 'fPage') { const pg = v.page.trim().replace(/^https?:\/\//, ''); ghi([{ op: 'set', path: 'cauhinh/shop', data: { page: pg }, merge: true }], 'Lưu link Page'); S.shop = { ...S.shop, page: pg }; toast('Đã lưu link Page'); return render(); }
+  if (f.id === 'fKm') {
+    const loai = v.loai || 'giam';
+    if (!v.ten.trim()) return loi('Nhập tên chương trình');
+    if (loai === 'giam' && !(L.tienGiam(v.giam, 10000000) > 0)) return loi('Nhập số tiền giảm hoặc %');
+    if (loai === 'tang' && !v.qua) return loi('Chọn phụ kiện tặng');
+    if (v.den && v.tu && v.den < v.tu) return loi('Đến ngày phải sau Từ ngày');
+    const id = S.form.id || 'km' + L.uid(), x = { id, ten: v.ten.trim(), loai, ap: (v.ap || '').trim(), tu: v.tu || '', den: v.den || '' };
+    if (loai === 'giam') x.giam = String(v.giam).trim().replace(/\./g, ''); else { x.qua = v.qua; x.sl = Math.max(1, L.so(v.sl)); }
+    const cu = (S.km || []).find(y => y.id === id); if (cu && cu.tat) x.tat = true;
+    luuKm(cu ? S.km.map(y => y.id === id ? x : y) : (S.km || []).concat(x), (cu ? 'Sửa' : 'Thêm') + ' khuyến mãi ' + x.ten); S.form = null; if (S.cart.length) apKenh(); return render();
+  }
   if (f.id === 'fCu') {
     const im = (v.imei || '').replace(/\s/g, '') || ('CU' + L.uid().toUpperCase().slice(0, 10)), gia = L.so(v.gia);
     if (!v.ten.trim() || !(gia > 0)) return loi('Nhập tên máy và giá thu');
     if (S.may.some(m => m.imei === im && m.tt !== 'xoa') || S.cart.some(l => l.imei === im)) return loi('IMEI này đã có trong kho hoặc trong đơn');
-    S.cart = S.cart.concat([{ loai: 'cu', imei: im, ten: 'Máy cũ · ' + v.ten.trim(), gia: -gia, giaLe: -gia, sl: 1, tinhTrang: v.tt.trim(), giaBanLai: L.so(v.ban) }]); S.form = null; toast('Đã thêm máy cũ, trừ ' + L.tien(gia)); return render();
+    S.cart = S.cart.concat([{ loai: 'cu', imei: im, ten: 'Máy cũ · ' + v.ten.trim(), gia: -gia, giaLe: -gia, sl: 1, tinhTrang: v.tt.trim(), giaBanLai: L.so(v.ban), bh: bhMacDinh('cu') }]); S.form = null; toast('Đã thêm máy cũ, trừ ' + L.tien(gia)); return render();
   }
   if (f.id === 'fTra') {
     if (!v.nguoi) return loi('Chọn người làm');
