@@ -78,4 +78,12 @@ t('NV không có lãi', L.baoCao([d1], null, null).lai === null);
   const gop = L.gopPn([{ ...pn }, { loai: 'sua', goc: pn.id, luc: 'z', thay: { sl: 1, nguoiNhap: 'Tâm admin' } }]);
   t('gộp phiếu + lần sửa', gop.length === 1 && gop[0].sl === 1 && gop[0].nguoiNhap === 'Tâm admin' && gop[0].lanSua.length === 1);
 }
+// 23/12 quà tặng
+{ const h = { id: 'h9', ten: 'Ốp A6', giaBan: 100000, sl: 3 };
+  let c = L.themPk([], h, 2).cart; const q = L.themQua(c, h, 1);
+  t('quà: 0đ, giữ giá lẻ', q.cart.length === 2 && q.cart[1].gia === 0 && q.cart[1].giaLe === 100000 && L.tong(q.cart) === 200000);
+  t('quà: tính chung tồn với hàng bán', L.themQua(q.cart, h, 1).loi && L.themPk(q.cart, h, 1).loi);
+  const r = L.taoDon({ cart: q.cart, tt: 'Tiền mặt', nv: 'u', nvTen: 'A', nguoiLen: 'Hân admin' });
+  t('quà: đơn ghi giá trị quà + trừ kho', r.don.quaTang === 100000 && r.don.tong === 200000 && r.ops.filter(o => o.path === 'hang/h9').reduce((t, o) => t + o.by, 0) === -3);
+}
 console.log(`test-lk-logic: ${ok}/${ok + sai}`); process.exit(sai ? 1 : 0);

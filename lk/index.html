@@ -355,6 +355,13 @@ tbody tr{transition:background .15s}tbody tr:hover td{background:rgba(0,224,122,
 .qty button{width:46px;height:50px;border:0;background:none;font-size:22px;cursor:pointer;color:inherit}.qty b{min-width:34px;text-align:center;font-size:18px}
 .shf .btn.p{flex:1;height:52px;font-size:16px}
 .sp .add{cursor:pointer}
+.qtag{display:inline-flex;align-items:center;gap:4px;background:#FCE7F3;color:#9D174D;border-radius:6px;padding:0 6px;font-weight:700;font-size:11.5px}.qtag svg{width:12px;height:12px}
+.gqua{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2}.gqua s{color:var(--mut);font-size:12.5px}.gqua b{color:#BE185D}
+.qbtn{justify-content:center;gap:6px;min-height:44px}.qbtn svg{width:18px;height:18px}.qbtn.on{background:#FCE7F3;border-color:#F9A8D4;color:#9D174D}
+.qsub span{display:inline-flex;align-items:center;gap:6px;color:#9D174D}.qsub svg{width:15px;height:15px}.qsub s{color:var(--mut)}
+.qlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;max-height:52vh;overflow:auto}
+.qit{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--s2);cursor:pointer;font:inherit;color:inherit;min-height:60px}
+.qit:hover{border-color:#F9A8D4}.qit .ic{flex:none}.qit b{display:block;font-size:13.5px;line-height:1.25}.qit small{color:var(--mut)}.qit em{margin-left:auto;font-style:normal;font-weight:800;color:#BE185D;background:#FCE7F3;border-radius:999px;min-width:26px;text-align:center;padding:2px 6px}
 .ch2.rd input{position:absolute;opacity:0;pointer-events:none}.ch2.rd{position:relative}.ch2.rd:has(input:checked){background:var(--pen);border-color:var(--pen);color:#fff}.ch2.rd:has(input:focus-visible){outline:2px solid var(--pen);outline-offset:2px}
 .lnk{background:none;border:0;padding:4px 0;color:var(--pen);font:inherit;font-weight:600;cursor:pointer;min-height:32px}
 .nlen{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.nlen>span{grid-column:1/-1;font-size:11.5px;font-weight:700;color:var(--mut);letter-spacing:.04em;text-transform:uppercase}.nlen .ch2{min-height:40px;padding:4px 6px;font-size:13px;justify-content:center;white-space:nowrap}
@@ -452,7 +459,7 @@ async function taiDanhMuc() {
 }
 
 /* ---------- giao diện ---------- */
-const P = { cart: '<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>', box: '<path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/>', rec: '<path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2z"/><path d="M8 8h8M8 12h8M8 16h5"/>', users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>', set: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>', scan: '<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M11 8v8M15 8v8M18 8v8"/>', phone: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>', plug: '<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/>', money: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>', up: '<path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/>', plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>', print: '<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>', lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>', down: '<path d="M6 9l6 6 6-6"/>', head: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/>', bat: '<rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2M6 10v4M10 10v4"/>', cable: '<path d="M5 21v-6a4 4 0 0 1 8 0v2a4 4 0 0 0 8 0V5"/><rect x="18" y="2" width="6" height="4" rx="1"/>', shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>', sim: '<path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><rect x="8" y="11" width="8" height="7" rx="1"/>', bank: '<path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M2 21h20M12 3l9 5H3z"/>', moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>' };
+const P = { gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>', cart: '<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>', box: '<path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/>', rec: '<path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2z"/><path d="M8 8h8M8 12h8M8 16h5"/>', users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>', set: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>', scan: '<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M11 8v8M15 8v8M18 8v8"/>', phone: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>', plug: '<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/>', money: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>', up: '<path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/>', plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>', print: '<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>', lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>', down: '<path d="M6 9l6 6 6-6"/>', head: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/>', bat: '<rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2M6 10v4M10 10v4"/>', cable: '<path d="M5 21v-6a4 4 0 0 1 8 0v2a4 4 0 0 0 8 0V5"/><rect x="18" y="2" width="6" height="4" rx="1"/>', shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>', sim: '<path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><rect x="8" y="11" width="8" height="7" rx="1"/>', bank: '<path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M2 21h20M12 3l9 5H3z"/>', moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>' };
 const ic = (k) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
 const viTat = (t) => { const w = String(t || 'LK').split(/\s+/).filter(Boolean); return (w[0] && w[0].length <= 3 ? w[0] : w.slice(0, 2).map(x => x[0]).join('')).toUpperCase(); };
 const quyen = (q) => q === 'chu' ? 'Chủ' : q === 'ql' ? 'Quản lý' : 'Nhân viên';
@@ -481,7 +488,7 @@ function render() {
     ${S.cho ? `<div class="bar y">${S.cho} thay đổi chưa lên máy chủ — đừng xoá app, đừng đăng xuất cho tới khi hết dòng này</div>` : ''}
     ${S.loiGhi ? `<div class="bar r">${esc(S.loiGhi)}</div>` : ''}
     <main class="wrap">${S.view === 'ban' ? vBan() : S.view === 'kho' ? (S.khoTab === 'pn' && isQL() ? vPn() : vKho()) : S.view === 'don' ? vDon() : S.view === 'cd' ? vCd() : S.view === 'no' ? vNo() : vNv()}</main>
-    ${S.hoaDon ? vHoaDon() : ''}${S.form ? vForm() : ''}${S.sp ? vSp() : ''}`;
+    ${S.hoaDon ? vHoaDon() : ''}${S.form ? vForm() : ''}${S.sp ? vSp() : ''}${S.qua ? vQua() : ''}`;
   if (giu && $('#' + giu)) { const e = $('#' + giu); e.focus(); try { e.setSelectionRange(pos, pos); } catch (_) {} }
 }
 function vDangNhap() {
@@ -529,14 +536,15 @@ function vBan() {
     <div class="dtabs">${S.tabs.map((t, i) => { const n = (i === S.ti ? S.cart : t.cart || []).reduce((x, l) => x + (l.sl || 1), 0); return `<button class="dtab ${i === S.ti ? 'on' : ''}" data-a="tab" data-i="${i}">Đơn ${i + 1}${n ? `<span>${n}</span>` : ''}</button>`; }).join('')}${S.tabs.length > 1 ? `<button class="dtab x" data-a="tabDong" title="Bỏ đơn đang mở">${ic('x')}</button>` : ''}<button class="dtab add" data-a="tabMoi" title="Đơn mới (F1)">${ic('plus')}</button></div>
     <div class="pay kenh k3">${[['le', 'Bán lẻ'], ['si', 'Bán sỉ'], ['san', 'Bán sàn']].map(([k, t]) => `<button class="pill ${S.kenh === k ? 'on' : ''}" data-a="kenh" data-k="${k}">${t}</button>`).join('')}</div>
     <div class="ch"><b>Đơn hàng</b>${sl ? `<span class="cnt">${sl} món</span>` : '<span class="mut">Chưa có hàng</span>'}</div>
-    <div class="lines">${S.cart.length ? S.cart.map((l, i) => `<div class="ln">${anhOf(l)}<div class="t"><b>${esc(l.ten)}</b><span class="mut">${l.loai === 'may' ? 'IMEI ' + esc(l.imei) : L.tien(l.gia) + ' / cái'}</span>
-        <div class="lr">${l.loai === 'pk' ? `<span class="qty"><button class="qb" data-a="sl" data-i="${i}" data-n="-1" aria-label="Bớt">−</button><b>${l.sl}</b><button class="qb" data-a="sl" data-i="${i}" data-n="1" aria-label="Thêm">+</button></span>` : '<span></span>'}<input class="in gia" data-a="gia" data-i="${i}" value="${L.so(l.gia).toLocaleString('vi-VN').replace(/,/g, '.')}" aria-label="Giá bán"></div></div>
+    <div class="lines">${S.cart.length ? S.cart.map((l, i) => `<div class="ln">${anhOf(l)}<div class="t"><b>${esc(l.ten)}</b><span class="mut">${l.loai === 'may' ? 'IMEI ' + esc(l.imei) : l.qua ? `<span class="qtag">${ic('gift')}Quà tặng</span> <s>${L.tien(l.giaLe)}</s>` : L.tien(l.gia) + ' / cái'}</span>
+        <div class="lr">${l.loai === 'pk' ? `<span class="qty"><button class="qb" data-a="sl" data-i="${i}" data-n="-1" aria-label="Bớt">−</button><b>${l.sl}</b><button class="qb" data-a="sl" data-i="${i}" data-n="1" aria-label="Thêm">+</button></span>` : '<span></span>'}${l.qua ? `<span class="gqua"><s>${L.tien(l.giaLe * l.sl)}</s><b>0đ</b></span>` : `<input class="in gia" data-a="gia" data-i="${i}" value="${L.so(l.gia).toLocaleString('vi-VN').replace(/,/g, '.')}" aria-label="Giá bán">`}</div></div>
         ${l.loai === 'may' ? `<button class="qb x" data-a="bo" data-i="${i}" aria-label="Bỏ máy">${ic('x')}</button>` : ''}</div>`).join('') : `<div class="empty">${ic('scan')}<span>Quét IMEI hoặc bấm vào máy để thêm vào đơn</span></div>`}</div>
     <div class="nlen"><span>Người lên đơn</span>${NGUOI_LEN.map(n => `<button type="button" class="ch2 ${S.nguoiLen === n ? 'on' : ''}" data-a="nguoiLen" data-k="${esc(n)}">${esc(n)}</button>`).join('')}</div>
     <div class="kh"><input id="kSdt" class="in" placeholder="SĐT khách (F4)" inputmode="tel" value="${esc(S.khach.sdt)}"><input id="kTen" class="in" placeholder="Tên khách" value="${esc(S.khach.ten)}"></div>
-    <div class="kh"><input id="giamIn" class="in" placeholder="Giảm: 10% hoặc 200.000 (F6)" value="${esc(S.giam)}" autocomplete="off"><input id="ghiChu" class="in" placeholder="Ghi chú đơn" value="${esc(S.ghiChu)}" autocomplete="off"></div>
+    <div class="kh"><input id="giamIn" class="in" placeholder="Giảm: 10% hoặc 200.000 (F6)" value="${esc(S.giam)}" autocomplete="off"><button type="button" class="btn qbtn ${S.cart.some(l => l.qua) ? 'on' : ''}" data-a="moQua">${ic('gift')}Quà tặng${S.cart.some(l => l.qua) ? ` · ${S.cart.filter(l => l.qua).reduce((t, l) => t + l.sl, 0)}` : ''}</button></div>
     ${S.kenh === 'san' ? `<div class="sanbox"><div class="sanpick">${['Shopee', 'TikTok Shop', 'Lazada'].map(t => `<button class="pm ${S.san === t ? 'on' : ''}" data-a="san" data-k="${t}">${ic('cart')}<span>${t}</span></button>`).join('')}</div><input id="maSan" class="in" placeholder="Mã đơn trên sàn" value="${esc(S.maSan)}" autocomplete="off"></div>` : `<div class="pay3">${[['Tiền mặt', 'money'], ['Chuyển khoản', 'bank'], ['Trả góp', 'card']].map(([t, i]) => `<button class="pm ${S.pay === t ? 'on' : ''}" data-a="pay" data-k="${t}">${ic(i)}<span>${t}</span></button>`).join('')}</div>`}
     ${tienMat && S.cart.length ? `<div class="cash"><div class="kh"><input id="khachDua" class="in" inputmode="numeric" placeholder="Khách đưa" value="${esc(S.khachDua)}" autocomplete="off"><div class="thoi ${dua && dua < tong ? 'thieu' : ''}">${dua ? (dua >= tong ? 'Tiền thừa <b>' + L.tien(dua - tong) + '</b>' : 'Còn thiếu <b>' + L.tien(tong - dua) + '</b>') : '<span class="mut">Nhập tiền khách đưa</span>'}</div></div><div class="goiy">${goiY.map(x => `<button class="chipb sm" data-a="dua" data-k="${x}">${x === tong ? 'Đủ' : L.tien(x)}</button>`).join('')}</div></div>` : ''}
+    ${S.cart.some(l => l.qua) ? `<div class="sub qsub"><span>${ic('gift')}Quà tặng kèm (không tính tiền)</span><s>${L.tien(L.giaTriQua(S.cart))}</s></div>` : ''}
     ${giam ? `<div class="sub"><span>Tạm tính</span><span>${L.tien(tamTinh)}</span></div><div class="sub red"><span>Giảm giá</span><span>− ${L.tien(giam)}</span></div>` : ''}
     <div class="total"><span>${S.kenh === 'si' ? 'Khách sỉ trả' : S.kenh === 'san' ? 'Đơn sàn ' + esc(S.san) : 'Khách trả'}<small>${sl} món</small></span><b>${L.tien(tong)}</b></div>
     <button class="btn p pay-btn" data-a="checkout" ${S.cart.length ? '' : 'disabled'}>Thanh toán <kbd>F9</kbd></button>
@@ -549,6 +557,17 @@ const tonMay = (ten) => S.may.filter(x => x.tt === 'ton' && x.ten === ten && !S.
 function moSp(loai, k) {
   if (loai === 'may') { const ds = tonMay(k); if (!ds.length) return toast('Hết máy này'); S.sp = { loai, ten: k, chon: [ds[0].imei] }; }
   else { const h = S.hang.find(x => x.id === k); if (!h) return; if (L.so(h.sl) - ((S.cart.find(l => l.id === k) || {}).sl || 0) <= 0) return toast('Hết hàng'); S.sp = { loai, id: k, sl: 1 }; }
+}
+
+/* ===== Quà tặng (23/12): chọn phụ kiện trong kho, 0đ, in giá lẻ gạch ngang ===== */
+function vQua() {
+  const k = L.chuan(S.qua.tim || ''), daCo = (id) => S.cart.filter(l => l.id === id).reduce((t, l) => t + l.sl, 0), q = (id) => (S.cart.find(l => l.id === id && l.qua) || {}).sl || 0;
+  const ds = S.hang.filter(h => L.so(h.sl) - daCo(h.id) > 0 || q(h.id)).filter(h => !k || L.chuan(h.ten + ' ' + nhomPk(h) + ' ' + hieuPk(h)).includes(k)).sort((a, b) => nhomPk(a).localeCompare(nhomPk(b)) || a.ten.localeCompare(b.ten));
+  return `<div class="sheet" data-a="dongQua"><div role="dialog" aria-label="Chọn quà tặng" data-a="giu">
+    <div class="shd"><span class="pic" style="width:64px;height:64px">${ic('gift')}</span><div><h3>Quà tặng kèm</h3><div class="mut">Chạm để tặng 1 cái, chạm nữa để thêm. Trừ kho, khách trả 0đ, hoá đơn in giá lẻ gạch ngang.</div></div></div>
+    <input id="quaTim" class="in" placeholder="Tìm phụ kiện: ốp, cường lực, cáp…" value="${esc(S.qua.tim || '')}" autocomplete="off">
+    <div class="qlist">${ds.map(h => `<button type="button" class="qit" data-a="themQua" data-k="${esc(h.id)}"><span class="ic">${ic(icPk(h))}</span><span><b>${esc(h.ten)}</b><small>${esc(nhomPk(h))} · còn ${L.so(h.sl) - daCo(h.id)} · <s>${L.tien(h.giaBan)}</s></small></span>${q(h.id) ? `<em>${q(h.id)}</em>` : ''}</button>`).join('') || '<div class="empty" style="grid-column:1/-1">Không còn phụ kiện trong kho</div>'}</div>
+    <div class="shf"><div class="mut" style="flex:1">${S.cart.some(l => l.qua) ? 'Đang tặng ' + S.cart.filter(l => l.qua).reduce((t, l) => t + l.sl, 0) + ' món · trị giá <s>' + L.tien(L.giaTriQua(S.cart)) + '</s>' : 'Chưa chọn quà'}</div><button class="btn p" data-a="dongQua" style="flex:0 0 auto;padding:0 28px">Xong</button></div></div></div>`;
 }
 function vSp() {
   const P2 = S.sp;
@@ -583,6 +602,7 @@ function vHoaDon() {
   const bh = (() => { const x = new Date(d.ngay + 'T00:00:00'); x.setMonth(x.getMonth() + 12); return x.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }); })();
   const nSp = d.lines.reduce((t, l) => t + (l.sl || 1), 0);
   const dong = (l) => { const t = tachTen(l.ten), may = l.loai === 'may';
+    if (l.qua) return `<div class="bl"><div class="bn"><b>${esc(l.ten)}</b><span><s>${L.tien(L.so(l.giaLe) * l.sl)}</s> <b>0đ</b></span></div><div class="bg"><span>Quà tặng</span><b>${l.sl} × <s>${L.tien(l.giaLe)}</s></b></div></div>`;
     return `<div class="bl"><div class="bn"><b>${esc(may ? hangMay({ ten: l.ten, ds: [{}] }) + ' ' + t.md : l.ten)}</b><b>${L.tien(l.gia * (l.sl || 1))}</b></div>
       <div class="bg">${may ? `${t.cap ? `<span>Bản</span><b>${esc(t.cap)}</b>` : ''}${t.mau ? `<span>Màu</span><b>${esc(t.mau)}</b>` : ''}<span>IMEI</span><b class="mono">${esc(l.imei)}</b><span>Bảo hành</span><b>12 tháng · đến ${bh}</b>` : `<span>SL</span><b>${l.sl} × ${L.tien(l.gia)}</b>`}</div></div>`; };
   return `<div class="modal bill-wrap"><div role="dialog" aria-label="Hoá đơn"><div class="bill">
@@ -591,6 +611,7 @@ function vHoaDon() {
     <div class="bmeta"><span>${nd} · ${esc(d.gio)}</span><span>Lên đơn: ${esc(d.nguoiLen || d.nvTen || '')}</span>${d.khach && (d.khach.ten || d.khach.sdt) ? `<span>Khách ${esc(d.khach.ten || '')}${d.khach.sdt ? ' · ' + esc(d.khach.sdt) : ''}</span>` : ''}${d.kenh === 'san' ? `<span>${esc(d.san || 'Sàn')}${d.maSan ? ' · ' + esc(d.maSan) : ''}</span>` : d.kenh === 'si' ? '<span>Bán sỉ</span>' : ''}</div>
     ${d.lines.map(dong).join('')}
     ${d.giam ? `<div class="bs"><span>Tạm tính</span><span>${L.tien(d.tamTinh)}</span></div><div class="bs"><span>Giảm giá</span><span>− ${L.tien(d.giam)}</span></div>` : ''}
+    ${d.quaTang ? `<div class="bs"><span>Quà tặng kèm</span><span><s>${L.tien(d.quaTang)}</s> → 0đ</span></div>` : ''}
     <div class="btot"><span>Tổng · ${esc(d.tt)}</span><b>${L.tien(d.tong)}</b></div>
     ${d.khachDua ? `<div class="bs"><span>Khách đưa</span><span>${L.tien(d.khachDua)}</span></div><div class="bs"><span>Tiền thừa</span><b>${L.tien(Math.max(0, d.khachDua - d.tong))}</b></div>` : ''}${d.ghiChu ? `<div class="bs"><span>Ghi chú</span><span>${esc(d.ghiChu)}</span></div>` : ''}
     ${ck ? `<img alt="Mã QR chuyển khoản" class="bqr" src="https://img.vietqr.io/image/${encodeURIComponent(S.shop.nh)}-${encodeURIComponent(S.shop.stk)}-compact.png?amount=${d.tong}&addInfo=${encodeURIComponent('LK ' + ma)}">` : ''}
@@ -666,7 +687,7 @@ function vDon() {
     ${bc.lai !== null ? `<div class="card kpi"><span class="ic">${ic('up')}</span><div><div class="mut">Lãi gộp (chỉ chủ/QL thấy)</div><div class="v grn">${L.tien(bc.lai)}</div></div></div>` : ''}</div>
   ${bc.trung.length ? `<div class="bar r" style="border-radius:12px">IMEI bán 2 lần (2 máy bán lúc mất mạng): ${bc.trung.map(x => esc(x.imei)).join(', ')} — kiểm lại và huỷ 1 đơn</div>` : ''}
   <section class="card"><div class="h"><span class="ic">${ic('rec')}</span>Đơn ${nhan} (${DS.filter(d => !d.huy).length})</div><table class="st"><thead><tr><th style="width:10%">Giờ</th><th style="width:40%">Hàng</th><th style="width:14%">Lên đơn</th><th style="width:16%">Thanh toán</th><th style="width:14%;text-align:right">Tiền</th><th style="width:6%"></th></tr></thead><tbody>
-  ${DS.map(d => `<tr style="${d.huy ? 'opacity:.45;text-decoration:line-through' : ''}"><td><span class="chip">${S.xem && S.xem.kieu === 'thang' ? d.ngay.slice(8, 10) + '/' + d.ngay.slice(5, 7) + ' ' : ''}${d.gio}</span>${d.nguon === 'shopgon' ? '<div class="mut" style="font-size:11px;margin-top:4px">Shop Gọn</div>' : ''}</td><td class="w"><b>${d.lines.map(l => esc(l.ten) + (l.loai === 'pk' ? ' ×' + l.sl : '')).join('<br>')}</b>${d.khach && (d.khach.ten || d.khach.sdt) ? `<div class="mut">${esc(d.khach.ten)} ${esc(d.khach.sdt)}</div>` : ''}</td><td data-l="Lên đơn">${esc(d.nguoiLen || d.nvTen)}</td><td>${d.kenh === 'san' ? '' : ttChip(d.tt)}${d.kenh === 'si' ? ' <span class="chip o">Sỉ</span>' : d.kenh === 'san' ? ` <span class="chip b">${esc(d.san || 'Sàn')}${d.maSan ? ' · ' + esc(d.maSan) : ''}</span>` : ''}</td><td data-l="Tiền" style="text-align:right"><b>${L.tien(d.tong)}</b></td><td>${isChu() && !d.huy ? `<button class="qb x" data-a="huy" data-k="${esc(d.id)}" aria-label="Huỷ đơn">${ic('x')}</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="6"><div class="empty">' + ic('rec') + 'Chưa có đơn hôm nay</div></td></tr>'}</tbody></table></section>`;
+  ${DS.map(d => `<tr style="${d.huy ? 'opacity:.45;text-decoration:line-through' : ''}"><td><span class="chip">${S.xem && S.xem.kieu === 'thang' ? d.ngay.slice(8, 10) + '/' + d.ngay.slice(5, 7) + ' ' : ''}${d.gio}</span>${d.nguon === 'shopgon' ? '<div class="mut" style="font-size:11px;margin-top:4px">Shop Gọn</div>' : ''}</td><td class="w"><b>${d.lines.map(l => esc(l.ten) + (l.loai === 'pk' ? ' ×' + l.sl : '') + (l.qua ? ' <span class="qtag">Tặng</span>' : '')).join('<br>')}</b>${d.khach && (d.khach.ten || d.khach.sdt) ? `<div class="mut">${esc(d.khach.ten)} ${esc(d.khach.sdt)}</div>` : ''}</td><td data-l="Lên đơn">${esc(d.nguoiLen || d.nvTen)}</td><td>${d.kenh === 'san' ? '' : ttChip(d.tt)}${d.kenh === 'si' ? ' <span class="chip o">Sỉ</span>' : d.kenh === 'san' ? ` <span class="chip b">${esc(d.san || 'Sàn')}${d.maSan ? ' · ' + esc(d.maSan) : ''}</span>` : ''}</td><td data-l="Tiền" style="text-align:right"><b>${L.tien(d.tong)}</b></td><td>${isChu() && !d.huy ? `<button class="qb x" data-a="huy" data-k="${esc(d.id)}" aria-label="Huỷ đơn">${ic('x')}</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="6"><div class="empty">' + ic('rec') + 'Chưa có đơn hôm nay</div></td></tr>'}</tbody></table></section>`;
 }
 
 /* ===== CÔNG NỢ PK SALE — đọc sổ Kho HUB (sheet App Dealer, tab "Công nợ PK Sale ") + dò đơn sỉ LK chưa ghi nợ ===== */
@@ -783,7 +804,7 @@ function vForm() {
 /* ---------- thao tác ---------- */
 const KEY = { si: 'giaSi', san: 'giaSan' };
 const giaKenh = (o, gl) => { const k = KEY[S.kenh]; return k && L.so(o[k]) > 0 ? L.so(o[k]) : L.so(gl); };
-function apKenh() { S.cart = S.cart.map(l => ({ ...l, gia: giaKenh(l, l.giaLe || l.gia) })); }
+function apKenh() { S.cart = S.cart.map(l => l.qua ? l : ({ ...l, gia: giaKenh(l, l.giaLe || l.gia) })); }
 const TF = ['cart', 'khach', 'kenh', 'pay', 'san', 'maSan', 'giam', 'khachDua', 'ghiChu', 'nguoiLen'];
 const NGUOI_LEN = ['Hân admin', 'Tâm admin', 'Nhân viên LK'];
 const nguoiCu = () => { try { return localStorage.getItem('lk-nguoi-len') || ''; } catch (_) { return ''; } };
@@ -814,6 +835,10 @@ document.addEventListener('click', async (ev) => {
   else if (a === 'spImei') { const c = S.sp.chon; S.sp.chon = c.includes(k) ? c.filter(x => x !== k) : c.concat(k); }
   else if (a === 'spThem') spThem();
   else if (a === 'addPk') them(L.themPk(S.cart, S.hang.find(h => h.id === k), 1));
+  else if (a === 'moQua') S.qua = { tim: '' };
+  else if (a === 'dongQua') { if (ev.target !== t && !t.matches('button')) return; S.qua = null; }
+  else if (a === 'themQua') { const h = S.hang.find(x => x.id === k); if (h) { const r = L.themQua(S.cart, h, 1); if (r.loi) toast(r.loi); else { S.cart = r.cart; } } }
+  else if (a === 'sl' && S.cart[i] && S.cart[i].qua) { const l = S.cart[i]; const r = L.themQua(S.cart, S.hang.find(h => h.id === l.id) || { id: l.id, sl: 0 }, +t.dataset.n); if (r.loi) toast(r.loi); else S.cart = r.cart; }
   else if (a === 'sl') { const l = S.cart[i]; them(L.themPk(S.cart, S.hang.find(h => h.id === l.id) || { id: l.id, sl: 0 }, +t.dataset.n)); }
   else if (a === 'bo') S.cart.splice(i, 1);
   else if (a === 'pay') S.pay = k;
@@ -866,6 +891,7 @@ document.addEventListener('input', (ev) => {
   else if (e.id === 'ghiChu') S.ghiChu = e.value;
   else if (e.id === 'kSdt') S.khach.sdt = e.value; else if (e.id === 'kTen') S.khach.ten = e.value;
   else if (e.id === 'fTim') { S.form = { ...S.form, tim: e.value, chon: null }; render(); }
+  else if (e.id === 'quaTim') { S.qua = { tim: e.value }; render(); }
   else if (e.dataset.a === 'gia') { S.cart[+e.dataset.i].gia = L.so(e.value); }
   else if (S.form && e.name && e.form && e.form.id === 'fMay') S.form[e.name] = e.value;
 });
@@ -890,9 +916,9 @@ document.addEventListener('keydown', (ev) => {
   render();
 });
 document.addEventListener('keydown', (ev) => {
-  if (S.sp && ev.key === 'Escape') { S.sp = null; return render(); }
+  if ((S.sp || S.qua) && ev.key === 'Escape') { S.sp = null; S.qua = null; return render(); }
   if (S.sp && ev.key === 'Enter' && ev.target.tagName !== 'BUTTON') { spThem(); return render(); }
-  if (!S.me || S.me.moi || S.view !== 'ban' || S.hoaDon || S.form || S.sp) return;
+  if (!S.me || S.me.moi || S.view !== 'ban' || S.hoaDon || S.form || S.sp || S.qua) return;
   const k = ev.key, f = (id) => { const e = $('#' + id); if (e) { e.focus(); e.select && e.select(); } };
   if (k === 'F1') { ev.preventDefault(); luuTab(); S.tabs.push(donTrong()); moTab(S.tabs.length - 1); render(); f('q'); }
   else if (k === 'F2' || k === 'F3') { ev.preventDefault(); f('q'); }

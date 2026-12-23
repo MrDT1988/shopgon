@@ -18,13 +18,24 @@
   };
   L.themPk = (cart, h, n) => {
     n = n || 1; const ton = L.so(h.sl);
-    const i = cart.findIndex(l => l.loai === 'pk' && l.id === h.id);
-    const co = i >= 0 ? cart[i].sl : 0;
-    if (co + n > ton) return { cart, loi: 'Chỉ còn ' + ton + ' ' + h.ten };
+    const i = cart.findIndex(l => l.loai === 'pk' && l.id === h.id && !l.qua);
+    const co = i >= 0 ? cart[i].sl : 0, khac = cart.filter(l => l.loai === 'pk' && l.id === h.id && l.qua).reduce((t, l) => t + l.sl, 0);
+    if (co + khac + n > ton) return { cart, loi: 'Chỉ còn ' + ton + ' ' + h.ten };
     if (i >= 0) { const c = cart.slice(); c[i] = { ...c[i], sl: co + n }; if (c[i].sl <= 0) c.splice(i, 1); return { cart: c }; }
     if (n <= 0) return { cart };
     return { cart: cart.concat([{ loai: 'pk', id: h.id, ten: h.ten, gia: L.so(h.giaBan), giaLe: L.so(h.giaBan), giaSi: L.so(h.giaSi), giaSan: L.so(h.giaSan), sl: n }]) };
   };
+  /* Quà tặng: phụ kiện trong kho, trừ kho nhưng 0đ; giữ giá lẻ để in gạch ngang cho khách thấy giá trị */
+  L.themQua = (cart, h, n) => {
+    n = n || 1; const ton = L.so(h.sl);
+    const i = cart.findIndex(l => l.loai === 'pk' && l.id === h.id && l.qua);
+    const co = i >= 0 ? cart[i].sl : 0, khac = cart.filter(l => l.loai === 'pk' && l.id === h.id && !l.qua).reduce((t, l) => t + l.sl, 0);
+    if (co + khac + n > ton) return { cart, loi: 'Chỉ còn ' + ton + ' ' + h.ten };
+    if (i >= 0) { const c = cart.slice(); c[i] = { ...c[i], sl: co + n }; if (c[i].sl <= 0) c.splice(i, 1); return { cart: c }; }
+    if (n <= 0) return { cart };
+    return { cart: cart.concat([{ loai: 'pk', id: h.id, ten: h.ten, gia: 0, giaLe: L.so(h.giaBan), qua: true, sl: n }]) };
+  };
+  L.giaTriQua = (cart) => cart.filter(l => l.qua).reduce((t, l) => t + L.so(l.giaLe) * l.sl, 0);
   L.tong = (cart) => cart.reduce((t, l) => t + L.so(l.gia) * l.sl, 0);
 
   /* Quét / gõ: khớp đúng IMEI tồn → máy; không thì lọc theo tên (máy gom theo model) */
@@ -50,10 +61,11 @@
     if (!cart.length) throw new Error('Đơn trống');
     now = now || new Date(); id = id || ('d' + L.uid());
     const ngay = L.ngay(now);
-    const lines = cart.map(l => ({ loai: l.loai, imei: l.imei || '', id: l.id || '', ten: l.ten, gia: L.so(l.gia), sl: l.sl }));
+    const lines = cart.map(l => Object.assign({ loai: l.loai, imei: l.imei || '', id: l.id || '', ten: l.ten, gia: l.qua ? 0 : L.so(l.gia), sl: l.sl }, l.qua ? { qua: true, giaLe: L.so(l.giaLe) } : {}));
     const k = khach && L.so(khach.sdt) ? { sdt: String(khach.sdt).replace(/\D/g, ''), ten: (khach.ten || '').trim() } : null;
     const don = { nguoiLen: String(nguoiLen || nvTen || ''), id, ngay, gio: L.gio(now), thang: ngay.slice(0, 7), lines, tamTinh: L.tong(cart), giam: Math.min(L.so(giam), L.tong(cart)), tong: L.tong(cart) - Math.min(L.so(giam), L.tong(cart)), ghiChu: String(ghiChu || '').trim(), khachDua: L.so(khachDua), tt: tt || 'Tiền mặt', nv, nvTen: nvTen || '', khach: k, huy: null, kenh: ['si', 'san'].includes(kenh) ? kenh : 'le' };
     if (don.kenh === 'san') { don.san = san || ''; don.maSan = String(maSan || '').trim(); }
+    if (lines.some(l => l.qua)) don.quaTang = L.giaTriQua(lines);
     const ops = [{ op: 'set', path: 'don/' + id, data: don }];
     lines.forEach(l => {
       if (l.loai === 'may') ops.push({ op: 'update', path: 'may/' + l.imei, data: { tt: 'ban', don: id, ngayBan: ngay } });
