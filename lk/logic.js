@@ -164,8 +164,8 @@
   };
   /* Công nợ (23/12): ncc = mình nợ người ta · daily, sale = người ta nợ mình. Lưu chung bộ chi/ (kieu 'no'), chỉ ghi thêm */
   L.NHOM_NO = { ncc: 'Nhà cung cấp', daily: 'Đại lý', sale: 'Sale' };
-  L.taoNo = ({ nhom, ten, loai, tien, nguon, ghi, nguoi, now }) => {
-    now = now || new Date(); const n = L.so(tien), loi = []; ten = String(ten || '').trim();
+  L.taoNo = ({ nhom, ten, loai, tien, nguon, ghi, nguoi, now, ngay, lk }) => {
+    now = now || new Date(); if (ngay && /^\d{4}-\d{2}-\d{2}$/.test(ngay) && ngay !== L.ngay(now)) now = new Date(ngay + 'T' + L.gio(now) + ':00'); const n = L.so(tien), loi = []; ten = String(ten || '').trim();
     if (!L.NHOM_NO[nhom]) loi.push('Chọn nhóm công nợ');
     if (!ten) loi.push('Nhập tên');
     if (!['tang', 'tra'].includes(loai)) loi.push('Chọn ghi nợ hay trả tiền');
@@ -174,7 +174,7 @@
     if (!nguoi) loi.push('Chọn người ghi');
     if (loi.length) return { loi, ops: [] };
     const id = 'n' + L.uid();
-    return { loi: [], id, ops: [{ op: 'set', path: 'chi/' + id, data: { id, kieu: 'no', nhom, ten, loai, tien: n, nguon: loai === 'tra' ? nguon : '', ghi: String(ghi || '').trim(), nguoi, ngay: L.ngay(now), gio: L.gio(now), luc: now.toISOString() } }] };
+    return { loi: [], id, ops: [{ op: 'set', path: 'chi/' + id, data: Object.assign({ id, kieu: 'no', nhom, ten, loai, tien: n, nguon: loai === 'tra' ? nguon : '', ghi: String(ghi || '').trim(), nguoi, ngay: L.ngay(now), gio: L.gio(now), luc: now.toISOString() }, lk && lk.id ? { lk: lk.loai, lkId: lk.id, lkTen: String(lk.ten || '') } : {}) }] };
   };
   L.tongNo = (chis) => {
     const r = {}; Object.keys(L.NHOM_NO).forEach(k => r[k] = { con: 0, ds: {} });

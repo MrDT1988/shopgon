@@ -34,6 +34,7 @@
       };
       subs.push(run); setTimeout(run, 0); return () => { const i = subs.indexOf(run); if (i >= 0) subs.splice(i, 1); };
     },
+    getDocs: (ref) => new Promise((ok, no) => { let un = null; un = window.FB.onSnapshot(ref, (sn) => { ok(sn); setTimeout(() => un && un(), 0); }, (e) => no(e)); }),
     writeBatch: () => {
       const ops = [];
       return {

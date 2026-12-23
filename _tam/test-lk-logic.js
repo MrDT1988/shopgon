@@ -113,4 +113,7 @@ t('NV không có lãi', L.baoCao([d1], null, null).lai === null);
   t('tài sản: + phải thu − phải trả', q.taiSan === q.tm + q.nh + 2700000 - 3000000);
   t('nợ thiếu nguồn khi trả bị chặn', L.taoNo({ nhom: 'sale', ten: 'X', loai: 'tra', tien: 5, nguoi: 'A' }).loi.length === 1);
 }
+{ const r = L.taoNo({ nhom: 'ncc', ten: 'Viettel', loai: 'tang', tien: 9000000, nguoi: 'A', ngay: '2026-12-20', lk: { loai: 'pn', id: 'p123', ten: 'Phiếu nhập 20/12 · A6c ×2' }, now: new Date('2026-12-23T15:30:00') }).ops[0].data;
+  t('nợ: lùi ngày + gắn phiếu nhập', r.ngay === '2026-12-20' && r.gio === '15:30' && r.lkId === 'p123' && r.luc < '2026-12-21');
+}
 console.log(`test-lk-logic: ${ok}/${ok + sai}`); process.exit(sai ? 1 : 0);

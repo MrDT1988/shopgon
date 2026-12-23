@@ -62,7 +62,7 @@ async def main():
         tq = await pg.inner_text('.wrap')
         t('quỹ: tiền mặt trừ phiếu chi', '4.800.000đ' in tq and '20.000.000đ' in tq)
         await pg.click('[data-a=view][data-k=no] >> nth=0'); await pg.wait_for_timeout(400)
-        await pg.click('[data-a=noNhom][data-k=ncc]'); await pg.click('[data-a=fNo][data-k="ncc|tang|"]'); await pg.fill('#fNo input[name=ten]', 'Kho Viettel'); await pg.fill('#fNo input[name=tien]', '5000000'); await pg.click('#fNo label.rd >> nth=0'); await pg.click('#fNo button.p'); await pg.wait_for_timeout(400)
+        await pg.click('[data-a=noNhom][data-k=ncc]'); await pg.click('[data-a=fNo][data-k="ncc|tang|"]'); await pg.wait_for_timeout(500); await pg.fill('#fNo input[name=ten]', 'Kho Viettel'); t('nợ NCC: có danh sách phiếu nhập để gắn', await pg.locator('#noLk option').count() >= 2); await pg.select_option('#noLk', index=1); t('chọn phiếu tự điền tiền', await pg.input_value('#noTien') != ''); await pg.fill('#fNo input[name=tien]', '5000000'); await pg.click('#fNo label.rd >> nth=0'); await pg.click('#fNo button.p'); await pg.wait_for_timeout(400)
         await pg.click('[data-a=fNo][data-k="ncc|tra|Kho Viettel"]'); await pg.fill('#fNo input[name=tien]', '2000000'); await pg.click('#fNo label.rd >> nth=-1'); await pg.click('#fNo button.p'); await pg.wait_for_timeout(400)
         tn = await pg.inner_text('.wrap')
         t('nợ NCC còn 3tr', '3.000.000đ' in tn and 'Kho Viettel' in tn)
