@@ -564,7 +564,7 @@ function vBan() {
     <div class="kh"><input id="kSdt" class="in" placeholder="SĐT khách (F4)" inputmode="tel" value="${esc(S.khach.sdt)}"><input id="kTen" class="in" placeholder="Tên khách" value="${esc(S.khach.ten)}"></div>
     <div class="kh"><input id="giamIn" class="in" placeholder="Giảm: 10% hoặc 200.000 (F6)" value="${esc(S.giam)}" autocomplete="off"><button type="button" class="btn qbtn ${S.cart.some(l => l.qua) ? 'on' : ''}" data-a="moQua">${ic('gift')}Quà tặng${S.cart.some(l => l.qua) ? ` · ${S.cart.filter(l => l.qua).reduce((t, l) => t + l.sl, 0)}` : ''}</button></div>
     ${S.kenh === 'san' ? `<div class="sanbox"><div class="sanpick">${['Shopee', 'TikTok Shop', 'Lazada'].map(t => `<button class="pm ${S.san === t ? 'on' : ''}" data-a="san" data-k="${t}">${ic('cart')}<span>${t}</span></button>`).join('')}</div><input id="maSan" class="in" placeholder="Mã đơn trên sàn" value="${esc(S.maSan)}" autocomplete="off"></div>` : `<div class="pay3">${[['Tiền mặt', 'money'], ['Chuyển khoản', 'bank'], S.kenh === 'si' ? ['Công nợ', 'rec'] : ['Trả góp', 'card']].map(([t, i]) => `<button class="pm ${S.pay === t ? 'on' : ''}" data-a="pay" data-k="${t}">${ic(i)}<span>${t}</span></button>`).join('')}</div>
-    ${S.kenh === 'si' && S.pay === 'Công nợ' ? `<div class="nobox"><div class="seg">${[['sale', 'Sale nợ'], ['daily', 'Đại lý nợ']].map(([k, t]) => `<button class="pill ${(S.noNhomBan || 'sale') === k ? 'on' : ''}" data-a="noNhomBan" data-k="${k}">${t}</button>`).join('')}</div><input id="kTen2" class="in" list="dsNoBan" placeholder="${(S.noNhomBan || 'sale') === 'sale' ? 'Gõ tên Sale hoặc Xe 1, Xe 2…' : 'Gõ tên shop hoặc Store ID'}" value="${esc(S.khach.ten)}" autocomplete="off"><datalist id="dsNoBan">${dlOpts(S.noNhomBan || 'sale')}</datalist><div class="mut" style="font-size:12.5px">Thanh toán xong, đơn tự ghi vào tab Công nợ của người này.</div></div>` : ''}`}
+    ${S.kenh === 'si' && S.pay === 'Công nợ' ? `<div class="nobox"><div class="seg">${[['sale', 'Sale nợ'], ['daily', 'Đại lý nợ']].map(([k, t]) => `<button class="pill ${(S.noNhomBan || 'sale') === k ? 'on' : ''}" data-a="noNhomBan" data-k="${k}">${t}</button>`).join('')}</div><input id="kTen2" class="in" list="dsNoBan" placeholder="${(S.noNhomBan || 'sale') === 'sale' ? 'Gõ tên Sale' : 'Gõ tên shop hoặc Store ID'}" value="${esc(S.khach.ten)}" autocomplete="off"><datalist id="dsNoBan">${dlOpts(S.noNhomBan || 'sale')}</datalist><div class="mut" style="font-size:12.5px">Thanh toán xong, đơn tự ghi vào tab Công nợ của người này.</div></div>` : ''}`}
     ${tienMat && S.cart.length ? `<div class="cash"><div class="kh"><input id="khachDua" class="in" inputmode="numeric" placeholder="Khách đưa" value="${esc(S.khachDua)}" autocomplete="off"><div class="thoi ${dua && dua < tong ? 'thieu' : ''}">${dua ? (dua >= tong ? 'Tiền thừa <b>' + L.tien(dua - tong) + '</b>' : 'Còn thiếu <b>' + L.tien(tong - dua) + '</b>') : '<span class="mut">Nhập tiền khách đưa</span>'}</div></div><div class="goiy">${goiY.map(x => `<button class="chipb sm" data-a="dua" data-k="${x}">${x === tong ? 'Đủ' : L.tien(x)}</button>`).join('')}</div></div>` : ''}
     ${S.cart.some(l => l.qua) ? `<div class="sub qsub"><span>${ic('gift')}Quà tặng kèm (không tính tiền)</span><s>${L.tien(L.giaTriQua(S.cart))}</s></div>` : ''}
     ${giam ? `<div class="sub"><span>Tạm tính</span><span>${L.tien(tamTinh)}</span></div><div class="sub red"><span>Giảm giá</span><span>− ${L.tien(giam)}</span></div>` : ''}
@@ -866,6 +866,8 @@ async function taiNoLk(nhom) {
 
 /* ===== Danh sách đại lý IND + Sale (23/12): đọc tab "Shop theo sale" của sheet App Dealer lúc dùng, không chép vào code ===== */
 const DL_GID = '406340451';
+/* 23/12 anh Thái: bỏ Tài, An và 3 xe (không còn dùng) khỏi gợi ý Sale */
+const SALE_BO = new Set(['nguyen huu tai', 'nguyen tuan an', 'xe 1', 'xe 2', 'xe 3']);
 const hoaTen = (t) => String(t || '').toLowerCase().split(/\s+/).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
 const ngan = (t) => String(t || '').split(' - ')[0].trim();
 let dlNap = null;
@@ -886,7 +888,7 @@ function taiDaiLy() {
 function goiYNo(nhom) {
   if (!S.dsDL) taiDaiLy();
   const co = Object.values(L.tongNo(S.chi || [])[nhom].ds).map(o => o.ten);
-  if (nhom === 'sale') return [...new Set(['Xe 1', 'Xe 2', 'Xe 3'].concat(S.dsSale || [], co))].map(v => ({ v, l: '' }));
+  if (nhom === 'sale') return [...new Set((S.dsSale || []).concat(co))].filter(v => !SALE_BO.has(L.chuan(v))).map(v => ({ v, l: '' }));
   if (nhom === 'daily') return (S.dsDL || []).map(x => ({ v: x.ten + ' · ' + x.id, l: x.sale + (x.cap ? ' · ' + x.cap : '') })).concat(co.filter(t => !(S.dsDL || []).some(x => x.ten + ' · ' + x.id === t)).map(v => ({ v, l: '' })));
   return co.map(v => ({ v, l: '' }));
 }
@@ -897,7 +899,7 @@ function vFNo() {
   const daGan = new Set((S.chi || []).filter(c => c.kieu === 'no' && c.lkId).map(c => c.lkId));
   const tra = F.loai === 'tra', ncc = F.nhom === 'ncc', ten0 = G.ten != null ? G.ten : (F.ten || ''), o = tn.ds[L.chuan(ten0)];
   return `<div class="modal"><form id="fNo" style="width:520px"><div class="mh"><span class="ic">${ic('money')}</span>${tra ? (ncc ? 'Trả tiền nhà cung cấp' : 'Thu tiền ' + L.NHOM_NO[F.nhom].toLowerCase()) : (ncc ? 'Ghi nợ nhà cung cấp' : 'Ghi nợ ' + L.NHOM_NO[F.nhom].toLowerCase())}</div>
-    <label class="mut">${esc(L.NHOM_NO[F.nhom])}<input class="in" name="ten" list="dsTenNo" value="${esc(ten0)}" required autocomplete="off" placeholder="${ncc ? 'vd: Kho Viettel, Digiworld' : F.nhom === 'sale' ? 'Gõ tên Sale hoặc Xe 1, Xe 2…' : 'Gõ tên shop hoặc Store ID'}"><datalist id="dsTenNo">${dlOpts(F.nhom)}</datalist></label>
+    <label class="mut">${esc(L.NHOM_NO[F.nhom])}<input class="in" name="ten" list="dsTenNo" value="${esc(ten0)}" required autocomplete="off" placeholder="${ncc ? 'vd: Kho Viettel, Digiworld' : F.nhom === 'sale' ? 'Gõ tên Sale' : 'Gõ tên shop hoặc Store ID'}"><datalist id="dsTenNo">${dlOpts(F.nhom)}</datalist></label>
     ${o ? `<div class="mut" style="font-size:13px">Đang ${ncc ? 'nợ' : 'nợ mình'}: <b style="color:${ncc ? 'var(--red)' : '#C2410C'}">${L.tien(o.con)}</b> (đã ${ncc ? 'nợ' : 'lấy nợ'} ${L.tien(o.tang)} · đã ${ncc ? 'trả' : 'thu'} ${L.tien(o.tra)})</div>` : ''}
     ${tra ? '' : `<label class="mut">${ncc ? 'Nợ cho phiếu nhập nào' : 'Nợ cho đơn bán nào'} (chọn để tự điền số tiền, cộng dồn theo đơn)<select class="in" name="lk" id="noLk"><option value="">— Không gắn đơn, nhập tay —</option>${S.noLk === null ? '<option disabled>Đang tải…</option>' : (S.noLk || []).map((x, i) => `<option value="${i}" ${G.lk === String(i) ? 'selected' : ''} ${daGan.has(x.id) ? 'disabled' : ''}>${esc(x.ten)} · ${L.tien(x.tien)}${daGan.has(x.id) ? ' (đã ghi nợ)' : ''}</option>`).join('')}</select></label>`}
     <div style="display:flex;gap:8px"><label class="mut" style="flex:1.3">Số tiền<input class="in" name="tien" id="noTien" inputmode="numeric" required value="${esc(G.tien || '')}"></label><label class="mut" style="flex:1">Ngày<input class="in" type="date" name="ngay" value="${esc(G.ngay || L.ngay())}" max="${L.ngay()}" required></label></div>
