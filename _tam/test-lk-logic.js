@@ -134,4 +134,20 @@ t('NV không có lãi', L.baoCao([d1], null, null).lai === null);
   const ds = [mk({ nhom: 'sale', ten: 'Thuần', loai: 'tang', tien: 500000 }, '08:00'), mk({ nhom: 'sale', ten: 'Thuần', loai: 'huy', tien: 500000 }, '09:00')];
   const n = L.tongNo(ds); t('huỷ đơn công nợ: hết nợ, không đụng tiền', n.sale.con === 0 && L.soQuy([], ds, 0).tm === 0);
 }
+// 23/12 trả hàng, thu máy cũ, trả góp
+{ const r = L.taoDon({ cart: [{ loai: 'may', imei: '860000000000011', ten: 'A6c', gia: 5690000, sl: 1 }, { loai: 'pk', id: 'h1', ten: 'Ốp', gia: 100000, sl: 2 }, { loai: 'cu', imei: 'CU123456', ten: 'Máy cũ · iPhone 11', gia: 3000000, sl: 1, giaBanLai: 3800000 }], tt: 'Tiền mặt', nv: 'u', nguoiLen: 'A' });
+  t('thu cũ: trừ tiền đơn + vào kho', r.don.tong === 5690000 + 200000 - 3000000 && r.ops.some(o => o.path === 'may/CU123456' && o.data.tt === 'ton' && o.data.giaBan === 3800000) && r.ops.some(o => o.path === 'von/CU123456' && o.data.giaNhap === 3000000));
+  const bc = L.baoCao([r.don], { '860000000000011': { giaNhap: 4500000 } }, { h1: { giaNhap: 30000 } });
+  t('thu cũ: không làm sai lãi', bc.lai === 1190000 + 140000);
+  const tr = L.traHang({ don: r.don, chon: [{ i: 1, sl: 1 }], nguon: 'tm', nguoi: 'A' });
+  t('trả 1 ốp: hoàn 100k, cộng kho 1', tr.e.tien === 100000 && tr.ops.some(o => o.op === 'inc' && o.by === 1) && tr.ops.some(o => o.path.startsWith('chi/') && o.data.loai === 'Hoàn tiền khách'));
+  const d2 = { ...r.don, tra: [tr.e] };
+  t('trả tiếp không vượt số đã mua', L.traHang({ don: d2, chon: [{ i: 1, sl: 5 }], nguon: 'tm', nguoi: 'A' }).e.lines[0].sl === 1);
+  t('máy lỗi: không về tồn', L.traHang({ don: r.don, chon: [{ i: 0, sl: 1 }], nguon: 'nh', nguoi: 'A', maylLoi: true }).ops.some(o => o.path === 'may/860000000000011' && o.data.tt === 'loi'));
+  const bc2 = L.baoCao([d2], { '860000000000011': { giaNhap: 4500000 } }, { h1: { giaNhap: 30000 } });
+  t('trả hàng trừ lãi + doanh thu', bc2.lai === bc.lai - 70000 && bc2.dt === bc.dt - 100000);
+  const g = L.taoDon({ cart: [{ loai: 'may', imei: '860000000000029', ten: 'A6c', gia: 5690000, sl: 1 }], tt: 'Trả góp', nv: 'u', nguoiLen: 'A', gop: { cty: 'Home Credit', hd: 'HD1', traTruoc: 1690000 } }).don;
+  t('hoàn không vượt tiền khách trả (đơn có thu cũ)', L.traHang({ don: r.don, chon: [{ i: 0, sl: 1 }], nguon: 'tm', nguoi: 'A' }).e.tien === r.don.tong);
+  const q = L.soQuy([g], [], 0); t('trả góp: trả trước vào két, còn lại chờ thu', q.tm === 1690000 && q.choGop.con === 4000000 && q.choGop.ds[0].ten === 'Home Credit');
+}
 console.log(`test-lk-logic: ${ok}/${ok + sai}`); process.exit(sai ? 1 : 0);

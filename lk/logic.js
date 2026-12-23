@@ -36,7 +36,7 @@
     return { cart: cart.concat([{ loai: 'pk', id: h.id, ten: h.ten, gia: 0, giaLe: L.so(h.giaBan), qua: true, sl: n }]) };
   };
   L.giaTriQua = (cart) => cart.filter(l => l.qua).reduce((t, l) => t + L.so(l.giaLe) * l.sl, 0);
-  L.tong = (cart) => cart.reduce((t, l) => t + L.so(l.gia) * l.sl, 0);
+  L.tong = (cart) => cart.reduce((t, l) => t + (l.loai === 'cu' ? -Math.abs(L.so(l.gia)) : L.so(l.gia)) * l.sl, 0);
 
   /* Quét / gõ: khớp đúng IMEI tồn → máy; không thì lọc theo tên (máy gom theo model) */
   L.timNhanh = (q, may, hang) => {
@@ -57,19 +57,21 @@
   };
 
   /* Đơn: trả về danh sách thao tác ghi (để app chuyển sang writeBatch, test kiểm được) */
-  L.taoDon = ({ cart, tt, khach, nv, nvTen, nguoiLen, now, id, kenh, san, maSan, giam, ghiChu, khachDua }) => {
+  L.taoDon = ({ cart, tt, khach, nv, nvTen, nguoiLen, now, id, kenh, san, maSan, giam, ghiChu, khachDua, gop }) => {
     if (!cart.length) throw new Error('Đơn trống');
     now = now || new Date(); id = id || ('d' + L.uid());
     const ngay = L.ngay(now);
-    const lines = cart.map(l => Object.assign({ loai: l.loai, imei: l.imei || '', id: l.id || '', ten: l.ten, gia: l.qua ? 0 : L.so(l.gia), sl: l.sl }, l.qua ? { qua: true, giaLe: L.so(l.giaLe) } : {}));
+    const lines = cart.map(l => Object.assign({ loai: l.loai, imei: l.imei || '', id: l.id || '', ten: l.ten, gia: l.qua ? 0 : l.loai === 'cu' ? -Math.abs(L.so(l.gia)) : L.so(l.gia), sl: l.sl }, l.qua ? { qua: true, giaLe: L.so(l.giaLe) } : {}, l.loai === 'cu' ? { tinhTrang: l.tinhTrang || '', giaBanLai: L.so(l.giaBanLai) } : {}));
     const k = khach && L.so(khach.sdt) ? { sdt: String(khach.sdt).replace(/\D/g, ''), ten: (khach.ten || '').trim() } : null, kTen = !k && khach && String(khach.ten || '').trim() ? { sdt: '', ten: String(khach.ten).trim() } : null;
     const don = { nguoiLen: String(nguoiLen || nvTen || ''), id, ngay, gio: L.gio(now), thang: ngay.slice(0, 7), lines, tamTinh: L.tong(cart), giam: Math.min(L.so(giam), L.tong(cart)), tong: L.tong(cart) - Math.min(L.so(giam), L.tong(cart)), ghiChu: String(ghiChu || '').trim(), khachDua: L.so(khachDua), tt: tt || 'Tiền mặt', nv, nvTen: nvTen || '', khach: k, huy: null, kenh: ['si', 'san'].includes(kenh) ? kenh : 'le' };
     if (!don.khach && kTen) don.khach = kTen;
+    if (tt === 'Trả góp' && gop) don.gop = { cty: String(gop.cty || ''), hd: String(gop.hd || '').trim(), traTruoc: Math.min(L.so(gop.traTruoc), don.tong) };
     if (don.kenh === 'san') { don.san = san || ''; don.maSan = String(maSan || '').trim(); }
     if (lines.some(l => l.qua)) don.quaTang = L.giaTriQua(lines);
     const ops = [{ op: 'set', path: 'don/' + id, data: don }];
     lines.forEach(l => {
       if (l.loai === 'may') ops.push({ op: 'update', path: 'may/' + l.imei, data: { tt: 'ban', don: id, ngayBan: ngay } });
+      else if (l.loai === 'cu') { ops.push({ op: 'set', path: 'may/' + l.imei, data: { imei: l.imei, ten: l.ten, hang: '', giaBan: l.giaBanLai || -l.gia, giaSi: 0, anh: '', tt: 'ton', ngayNhap: ngay, cu: true, tinhTrang: l.tinhTrang, pn: 'thu-' + id } }); ops.push({ op: 'set', path: 'von/' + l.imei, data: { imei: l.imei, giaNhap: -l.gia, ngayNhap: ngay, ncc: 'Thu máy cũ' } }); }
       else ops.push({ op: 'inc', path: 'hang/' + l.id, field: 'sl', by: -l.sl });
     });
     if (k) ops.push({ op: 'merge', path: 'khach/' + k.sdt, data: { sdt: k.sdt, ten: k.ten, lanCuoi: ngay }, inc: { lan: 1, tien: don.tong } });
@@ -200,7 +202,7 @@
       const t = L.so(d.tong), tt = String(d.tt || '');
       const nd = 'Đơn ' + ((d.khach || {}).ten ? d.khach.ten + ' · ' : '') + (d.lines || []).map(l => l.ten + (l.sl > 1 ? ' ×' + l.sl : '')).join(', ').slice(0, 60), k0 = d.ngay + ' ' + (d.gio || '00:00');
       if (tt === 'Tiền mặt') { r.tm += t; r.banTm += t; mv('tm', d.ngay, d.gio, k0, t, nd); } else if (tt === 'Chuyển khoản') { r.nh += t; r.banNh += t; mv('nh', d.ngay, d.gio, k0, t, nd); }
-      else if (tt === 'Trả góp') { r.phaiGop += t; r.banGop += t; r.choGop.ds.push({ ngay: d.ngay, gio: d.gio, ten: 'Trả góp', ma: '', tien: t, nd, k: k0 }); } else if (tt === 'Công nợ') { r.banNo = (r.banNo || 0) + t; } else { r.phaiSan += t; r.banSan += t; r.choSan.ds.push({ ngay: d.ngay, gio: d.gio, ten: d.san || tt.replace(/^Sàn /, ''), ma: d.maSan || '', tien: t, nd, k: k0 }); }
+      else if (tt === 'Trả góp') { const tr = L.so((d.gop || {}).traTruoc), con = t - tr; if (tr) { r.tm += tr; r.banTm += tr; mv('tm', d.ngay, d.gio, k0, tr, 'Trả trước góp · ' + nd); } r.phaiGop += con; r.banGop += con; r.choGop.ds.push({ ngay: d.ngay, gio: d.gio, ten: (d.gop || {}).cty || 'Trả góp', ma: (d.gop || {}).hd || '', tien: con, nd, k: k0 }); } else if (tt === 'Công nợ') { r.banNo = (r.banNo || 0) + t; } else { r.phaiSan += t; r.banSan += t; r.choSan.ds.push({ ngay: d.ngay, gio: d.gio, ten: d.san || tt.replace(/^Sàn /, ''), ma: d.maSan || '', tien: t, nd, k: k0 }); }
     });
     (chis || []).filter(c => c.kieu !== 'dauky' && String(c.luc) >= luc0).forEach(c => {
       const n = L.so(c.tien), k = c.nguon === 'nh' ? 'nh' : 'tm', kk = c.ngay + ' ' + c.gio, gc = c.ghi ? ' · ' + c.ghi : '';
@@ -218,6 +220,24 @@
     return r;
   };
 
+  /* Trả hàng (23/12): chọn dòng (máy theo IMEI, phụ kiện theo số lượng), hoàn tiền tiền mặt/ngân hàng; máy lỗi → tt 'loi' (không bán lại) */
+  L.daTra = (d) => { const m = {}; (d.tra || []).forEach(t => (t.lines || []).forEach(l => { const k = l.imei || l.id; m[k] = (m[k] || 0) + l.sl; })); return m; };
+  L.traHang = ({ don, chon, nguon, lydo, nguoi, maylLoi, tien, now }) => {
+    now = now || new Date(); const loi = [], da = L.daTra(don), lines = [];
+    (chon || []).forEach(c => { const l = don.lines[c.i]; if (!l || l.loai === 'cu') return; const k = l.imei || l.id, con = l.sl - (da[k] || 0), n = Math.min(L.so(c.sl) || 0, con); if (n > 0) lines.push({ loai: l.loai, imei: l.imei || '', id: l.id || '', ten: l.ten, gia: L.so(l.gia), sl: n, qua: !!l.qua }); });
+    if (!lines.length) loi.push('Chọn món khách trả');
+    if (!['tm', 'nh'].includes(nguon)) loi.push('Chọn hoàn tiền mặt hay chuyển khoản');
+    if (!nguoi) loi.push('Chọn người làm');
+    const goc = lines.reduce((t, l) => t + l.gia * l.sl, 0), daHoan = (don.tra || []).reduce((t, x) => t + L.so(x.tien), 0), hoan = tien === undefined || tien === '' ? Math.max(0, Math.min(goc, L.so(don.tong) - daHoan)) : L.so(tien);
+    if (hoan < 0) loi.push('Số tiền hoàn sai');
+    if (loi.length) return { loi, ops: [] };
+    const e = { luc: now.toISOString(), ngay: L.ngay(now), gio: L.gio(now), lines, tien: hoan, nguon, lydo: String(lydo || '').trim(), nguoi, mayLoi: !!maylLoi };
+    const ops = [{ op: 'update', path: 'don/' + don.id, data: { tra: (don.tra || []).concat(e) } }];
+    lines.forEach(l => { if (l.loai === 'may') ops.push({ op: 'update', path: 'may/' + l.imei, data: maylLoi ? { tt: 'loi', loiLuc: e.luc } : { tt: 'ton', don: '', ngayBan: '' } }); else ops.push({ op: 'inc', path: 'hang/' + l.id, field: 'sl', by: l.sl }); });
+    if (hoan > 0) { const id = 'q' + L.uid(); ops.push({ op: 'set', path: 'chi/' + id, data: { id, kieu: 'chi', nguon, loai: 'Hoàn tiền khách', tien: hoan, ghi: 'Trả hàng đơn ' + don.ngay + ' ' + don.gio + (e.lydo ? ' · ' + e.lydo : ''), nguoi, ngay: e.ngay, gio: e.gio, luc: e.luc } }); }
+    return { loi: [], ops, e };
+  };
+
   /* Báo cáo ngày: doanh thu, số máy, lãi (chỉ khi có giá vốn) + cảnh báo IMEI bán 2 lần */
   L.giamTien = (txt, tamTinh) => { const t = String(txt || '').trim(); if (!t) return 0; const n = parseFloat(t.replace(/[^0-9.,]/g, '').replace(/\./g, '').replace(',', '.')) || 0; return Math.min(Math.round(t.includes('%') ? tamTinh * Math.min(n, 100) / 100 : n), tamTinh); };
   L.baoCao = (dons, von, vonpk) => {
@@ -227,10 +247,12 @@
     ok.forEach(d => {
       dt += d.tong; if (coVon) lai -= L.so(d.giam);
       d.lines.forEach(l => {
+        if (l.loai === 'cu') return;
         if (l.loai === 'may') { may++; (imeiDon[l.imei] = imeiDon[l.imei] || []).push(d.id); if (coVon) lai += l.gia - (l.von != null ? L.so(l.von) : L.so((von[l.imei] || {}).giaNhap)); }
         else { pk += l.sl; if (coVon) lai += (l.gia - (l.von != null ? L.so(l.von) : L.so((vonpk[l.id] || {}).giaNhap))) * l.sl; }
       });
     });
+    ok.forEach(d => (d.tra || []).forEach(t => { dt -= L.so(t.tien); (t.lines || []).forEach(l => { if (coVon) lai -= (L.so(l.gia) - (l.loai === 'may' ? L.so((von[l.imei] || {}).giaNhap) : L.so((vonpk[l.id] || {}).giaNhap))) * l.sl; }); }));
     const trung = Object.entries(imeiDon).filter(([, ds]) => ds.length > 1).map(([imei, ds]) => ({ imei, don: ds }));
     return { dt, may, pk, don: ok.length, lai: coVon ? lai : null, trung };
   };
