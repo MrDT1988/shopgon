@@ -192,21 +192,27 @@
   L.soQuy = (dons, chis, tonVon) => {
     const dk = (chis || []).filter(c => c.kieu === 'dauky').sort((a, b) => String(b.luc).localeCompare(String(a.luc)))[0] || null;
     const tu = dk ? dk.ngay : '0000-00-00', moc = dk ? dk.ngay + ' ' + dk.gio : '', luc0 = dk ? String(dk.luc) : '';
-    const r = { dk, tu, tm: dk ? L.so(dk.tm) : 0, nh: dk ? L.so(dk.nh) : 0, phaiSan: 0, phaiGop: 0, vonGop: dk ? L.so(dk.von) : 0, banTm: 0, banNh: 0, banSan: 0, banGop: 0, thu: 0, chi: 0, ds: [] };
+    const r = { dk, tu, tm: dk ? L.so(dk.tm) : 0, nh: dk ? L.so(dk.nh) : 0, phaiSan: 0, phaiGop: 0, vonGop: dk ? L.so(dk.von) : 0, banTm: 0, banNh: 0, banSan: 0, banGop: 0, thu: 0, chi: 0, ds: [], mv: [], choSan: { ds: [], ve: 0 }, choGop: { ds: [], ve: 0 } };
+    /* mv: từng lần tiền vào/ra của tiền mặt (tm) và ngân hàng (nh), để xem chi tiết theo ngày */
+    const mv = (nguon, ngay, gio, k, tien, nd) => { if (tien) r.mv.push({ nguon, ngay, gio: gio || '', k, tien, nd }); };
+    if (dk) { mv('tm', dk.ngay, dk.gio, dk.ngay + ' ' + dk.gio, L.so(dk.tm), 'Số dư đầu kỳ'); mv('nh', dk.ngay, dk.gio, dk.ngay + ' ' + dk.gio, L.so(dk.nh), 'Số dư đầu kỳ'); }
     (dons || []).filter(d => !d.huy && (d.ngay + ' ' + (d.gio || '00:00')) >= moc).forEach(d => {
       const t = L.so(d.tong), tt = String(d.tt || '');
-      if (tt === 'Tiền mặt') { r.tm += t; r.banTm += t; } else if (tt === 'Chuyển khoản') { r.nh += t; r.banNh += t; }
-      else if (tt === 'Trả góp') { r.phaiGop += t; r.banGop += t; } else if (tt === 'Công nợ') { r.banNo = (r.banNo || 0) + t; } else { r.phaiSan += t; r.banSan += t; }
+      const nd = 'Đơn ' + ((d.khach || {}).ten ? d.khach.ten + ' · ' : '') + (d.lines || []).map(l => l.ten + (l.sl > 1 ? ' ×' + l.sl : '')).join(', ').slice(0, 60), k0 = d.ngay + ' ' + (d.gio || '00:00');
+      if (tt === 'Tiền mặt') { r.tm += t; r.banTm += t; mv('tm', d.ngay, d.gio, k0, t, nd); } else if (tt === 'Chuyển khoản') { r.nh += t; r.banNh += t; mv('nh', d.ngay, d.gio, k0, t, nd); }
+      else if (tt === 'Trả góp') { r.phaiGop += t; r.banGop += t; r.choGop.ds.push({ ngay: d.ngay, gio: d.gio, ten: 'Trả góp', ma: '', tien: t, nd, k: k0 }); } else if (tt === 'Công nợ') { r.banNo = (r.banNo || 0) + t; } else { r.phaiSan += t; r.banSan += t; r.choSan.ds.push({ ngay: d.ngay, gio: d.gio, ten: d.san || tt.replace(/^Sàn /, ''), ma: d.maSan || '', tien: t, nd, k: k0 }); }
     });
     (chis || []).filter(c => c.kieu !== 'dauky' && String(c.luc) >= luc0).forEach(c => {
-      const n = L.so(c.tien), k = c.nguon === 'nh' ? 'nh' : 'tm';
-      if (c.kieu === 'no') { if (c.loai === 'tra') { if (c.nhom === 'ncc') { r[k] -= n; r.chi += n; } else { r[k] += n; r.thu += n; } r.ds.push(c); } return; }
-      if (c.kieu === 'thu') { r[k] += n; r.thu += n; if (c.loai === 'Sàn chuyển tiền') r.phaiSan -= n; if (c.loai === 'Trả góp giải ngân') r.phaiGop -= n; if (c.loai === 'Góp thêm vốn') r.vonGop += n; }
-      else if (c.kieu === 'chi') { r[k] -= n; r.chi += n; if (c.loai === 'Rút vốn') r.vonGop -= n; }
-      else if (c.kieu === 'chuyen') { if (c.nguon === 'nh') { r.nh -= n; r.tm += n; } else { r.tm -= n; r.nh += n; } }
+      const n = L.so(c.tien), k = c.nguon === 'nh' ? 'nh' : 'tm', kk = c.ngay + ' ' + c.gio, gc = c.ghi ? ' · ' + c.ghi : '';
+      if (c.kieu === 'no') { if (c.loai === 'tra') { const nd = (c.nhom === 'ncc' ? 'Trả nợ ' : 'Thu nợ ') + c.ten + gc; if (c.nhom === 'ncc') { r[k] -= n; r.chi += n; mv(k, c.ngay, c.gio, kk, -n, nd); } else { r[k] += n; r.thu += n; mv(k, c.ngay, c.gio, kk, n, nd); } r.ds.push(c); } return; }
+      if (c.kieu === 'thu') { r[k] += n; r.thu += n; mv(k, c.ngay, c.gio, kk, n, c.loai + gc); if (c.loai === 'Sàn chuyển tiền') { r.phaiSan -= n; r.choSan.ve += n; } if (c.loai === 'Trả góp giải ngân') { r.phaiGop -= n; r.choGop.ve += n; } if (c.loai === 'Góp thêm vốn') r.vonGop += n; }
+      else if (c.kieu === 'chi') { r[k] -= n; r.chi += n; mv(k, c.ngay, c.gio, kk, -n, c.loai + gc); if (c.loai === 'Rút vốn') r.vonGop -= n; }
+      else if (c.kieu === 'chuyen') { if (c.nguon === 'nh') { r.nh -= n; r.tm += n; mv('nh', c.ngay, c.gio, kk, -n, 'Rút ra tiền mặt' + gc); mv('tm', c.ngay, c.gio, kk, n, 'Rút từ ngân hàng' + gc); } else { r.tm -= n; r.nh += n; mv('tm', c.ngay, c.gio, kk, -n, 'Nộp vào ngân hàng' + gc); mv('nh', c.ngay, c.gio, kk, n, 'Nộp tiền mặt' + gc); } }
       r.ds.push(c);
     });
     r.phaiSan = Math.max(0, r.phaiSan); r.phaiGop = Math.max(0, r.phaiGop);
+    [r.choSan, r.choGop].forEach(g => { let ve = g.ve; g.ds.sort((a, b) => a.k.localeCompare(b.k)).forEach(x => { const v = Math.min(x.tien, ve); ve -= v; x.daVe = v; x.con = x.tien - v; }); g.con = g.ds.reduce((t, x) => t + x.con, 0); });
+    r.mv.sort((a, b) => a.k.localeCompare(b.k));
     const no = L.tongNo(chis); r.phaiThuNo = no.daily.con + no.sale.con; r.phaiTraNcc = no.ncc.con;
     r.hang = L.so(tonVon); r.taiSan = r.tm + r.nh + r.phaiSan + r.phaiGop + r.hang + r.phaiThuNo - r.phaiTraNcc; r.laiLo = r.taiSan - r.vonGop;
     return r;

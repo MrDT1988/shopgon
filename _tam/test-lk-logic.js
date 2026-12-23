@@ -123,4 +123,11 @@ t('NV không có lãi', L.baoCao([d1], null, null).lai === null);
   const d = L.taoDon({ cart: [{ loai: 'pk', id: 'h1', ten: 'Ốp', gia: 50000, sl: 3 }], tt: 'Công nợ', khach: { sdt: '', ten: 'Xe 2' }, nv: 'u', nguoiLen: 'A', kenh: 'si' }).don;
   t('đơn công nợ giữ tên, không vào tiền mặt/sàn', d.khach.ten === 'Xe 2' && L.soQuy([d], [], 0).tm === 0 && L.soQuy([d], [], 0).phaiSan === 0);
 }
+{ const dk = Object.assign(L.taoPhieuQuy({ kieu: 'dauky', nguoi: 'A', now: new Date('2026-12-23T08:00:00') }).ops[0].data, { tm: 0, nh: 1000000, von: 0 });
+  const dons = [{ ngay: '2026-12-23', gio: '09:00', tt: 'Sàn Shopee', san: 'Shopee', maSan: 'SP1', tong: 300000, lines: [] }, { ngay: '2026-12-23', gio: '10:00', tt: 'Sàn TikTok Shop', san: 'TikTok Shop', tong: 500000, lines: [] }, { ngay: '2026-12-23', gio: '11:00', tt: 'Chuyển khoản', tong: 2000000, lines: [] }];
+  const thu = L.taoPhieuQuy({ kieu: 'thu', nguon: 'nh', loai: 'Sàn chuyển tiền', tien: 400000, nguoi: 'A', now: new Date('2026-12-23T12:00:00') }).ops[0].data;
+  const q = L.soQuy(dons, [dk, thu], 0);
+  t('chờ thu sàn: đơn cũ về trước, còn 400k', q.choSan.con === 400000 && q.choSan.ds[0].con === 0 && q.choSan.ds[1].con === 400000);
+  t('ngân hàng: dòng vào ra đủ', q.mv.filter(m => m.nguon === 'nh').reduce((t, m) => t + m.tien, 0) === q.nh && q.nh === 3400000);
+}
 console.log(`test-lk-logic: ${ok}/${ok + sai}`); process.exit(sai ? 1 : 0);

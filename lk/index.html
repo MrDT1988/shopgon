@@ -358,6 +358,8 @@ tbody tr{transition:background .15s}tbody tr:hover td{background:rgba(0,224,122,
 .shf .btn.p{flex:1;height:52px;font-size:16px}
 .sp .add{cursor:pointer}
 .ct{margin:4px 0 8px;font-size:13.5px}.fifo{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;background:#FEF3C7;color:#92400E;margin-top:3px}.fifo.xong{background:#DCFCE7;color:#166534}.nobox{display:flex;flex-direction:column;gap:8px;border:1px dashed var(--line);border-radius:12px;padding:10px}.lkt{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:1px 8px;margin-top:3px}.lkt svg{width:13px;height:13px}@media (max-width:760px){.ct td:empty{display:none!important}.ct .ctc td:first-child{font-weight:700;color:var(--ink)}section.card>.h:has(.btn){flex-wrap:wrap}section.card>.h:has(.btn) .btn{flex:1 1 40%;margin-left:0!important}}.ct .ctd td{background:var(--s2);padding-top:8px;padding-bottom:6px}.ct .ctc td{border-bottom:2px solid var(--line);color:var(--mut);font-size:12.5px}
+.qbtn2{cursor:pointer;font:inherit;text-align:left;border:1px solid var(--line)}.qbtn2.on{box-shadow:0 0 0 3px rgba(0,160,90,.35)}.kpis.k2{grid-template-columns:repeat(2,1fr)}@media (max-width:760px){.kpis.k2{grid-template-columns:1fr}}
+.qsum{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.qsum span{flex:1 1 150px;display:flex;flex-direction:column;gap:2px;background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--mut)}.qsum b{font-size:17px;color:var(--ink)}.qsum b.grn{color:var(--pen)}.qsum b.red{color:var(--red)}
 .nobtn{cursor:pointer;font:inherit;color:inherit;border:1px solid var(--line)}.nobtn.on{border-color:var(--pen);box-shadow:0 0 0 2px rgba(0,160,90,.25)}
 .ttsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}.ttsi{display:flex;flex-direction:column;gap:6px}.ttsh{display:flex;justify-content:space-between;align-items:center;gap:8px}.ttsi textarea{font-family:inherit;font-size:14px;line-height:1.45;resize:vertical}.btn.sm{min-height:36px;padding:0 14px}
 .search .cam{position:absolute;right:56px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--pen);background:var(--pen);color:#fff;font:inherit;font-weight:700;cursor:pointer}
@@ -406,7 +408,7 @@ a.btn{text-decoration:none;color:inherit}a.btn.p{color:#fff}a.btn[aria-disabled]
 <body>
 <div id="app"><div class="wrap"><div class="card">Đang tải…</div></div></div>
 <script src="fb-lk.js?v=1"></script>
-<script src="logic.js?v=20261223f"></script>
+<script src="logic.js?v=20261223g"></script>
 <script>
 /* LK Mobile — web bán hàng, giai đoạn 1 (19/12/2026). Dữ liệu: Firebase lk-mobile-ban-hang (Gmail LK). */
 const CFG = { apiKey: 'AIzaSyD_2m1pRUXMv1s2AgxArPTEW__2kE1Qo24', authDomain: 'lk-mobile-ban-hang.firebaseapp.com', projectId: 'lk-mobile-ban-hang', storageBucket: 'lk-mobile-ban-hang.firebasestorage.app', messagingSenderId: '832049237690', appId: '1:832049237690:web:9a5daea54095792ed17c83' };
@@ -914,6 +916,37 @@ function taiQuy() {
   if (!unChi) unChi = FB.onSnapshot(FB.collection(db, 'chi'), sn => { S.chi = sn.docs.map(d => d.data()); const q = L.soQuy([], S.chi, 0); if (q.tu !== dqTu) { dqTu = q.tu; if (unDq) unDq(); S.donQuy = null; unDq = FB.onSnapshot(FB.query(FB.collection(db, 'don'), FB.where('ngay', '>=', q.dk ? q.tu : L.ngay())), s2 => { S.donQuy = s2.docs.map(d => d.data()); render(); }, () => { S.donQuy = []; render(); }); } render(); }, e => { S.chi = []; S.loiGhi = 'Không đọc được sổ quỹ: ' + e.code; render(); });
 }
 const tonTheoVon = () => S.may.filter(m => m.tt === 'ton').reduce((t, m) => t + L.so(((S.von || {})[m.imei] || {}).giaNhap), 0) + S.hang.reduce((t, h) => t + L.so(((S.vonpk || {})[h.id] || {}).giaNhap) * Math.max(0, L.so(h.sl)), 0);
+
+/* chi tiết ngân hàng theo ngày: lọc từ–đến, tiền vào/ra từng lần, số dư sau mỗi lần, chốt cuối ngày */
+function quyNH(q, nh) {
+  const den = S.quyDen || L.ngay(), tu = S.quyTu || L.ngay().slice(0, 8) + '01', ds = q.mv.filter(m => m.nguon === 'nh');
+  let du = 0; ds.forEach(m => { m.du = (du += m.tien); });
+  const truoc = ds.filter(m => m.ngay < tu), dauKy = truoc.length ? truoc[truoc.length - 1].du : 0, trong = ds.filter(m => m.ngay >= tu && m.ngay <= den);
+  const vao = trong.filter(m => m.tien > 0).reduce((t, m) => t + m.tien, 0), ra = -trong.filter(m => m.tien < 0).reduce((t, m) => t + m.tien, 0);
+  let html = '', cur = '';
+  trong.forEach((m, i) => {
+    if (m.ngay !== cur) { cur = m.ngay; html += `<tr class="ctd"><td colspan="5"><b>${esc(ddmm(m.ngay))}/${esc(m.ngay.slice(0, 4))}</b></td></tr>`; }
+    html += `<tr><td data-l="Giờ">${esc(m.gio)}</td><td class="w" data-l="Nội dung">${esc(m.nd)}</td><td data-l="Tiền vào" style="text-align:right;color:var(--pen)">${m.tien > 0 ? '+ ' + L.tien(m.tien) : ''}</td><td data-l="Tiền ra" style="text-align:right;color:var(--red)">${m.tien < 0 ? '− ' + L.tien(-m.tien) : ''}</td><td data-l="Số dư" style="text-align:right"><b>${L.tien(m.du)}</b></td></tr>`;
+    const sau = trong[i + 1];
+    if (!sau || sau.ngay !== m.ngay) { const d = trong.filter(x => x.ngay === m.ngay); html += `<tr class="ctc"><td colspan="2">Cuối ngày ${esc(ddmm(m.ngay))}</td><td data-l="Vào trong ngày" style="text-align:right">+ ${L.tien(d.filter(x => x.tien > 0).reduce((t, x) => t + x.tien, 0))}</td><td data-l="Ra trong ngày" style="text-align:right">− ${L.tien(-d.filter(x => x.tien < 0).reduce((t, x) => t + x.tien, 0))}</td><td data-l="Số dư cuối ngày" style="text-align:right"><b>${L.tien(m.du)}</b></td></tr>`; }
+  });
+  return `<section class="card"><div class="h"><span class="ic">${ic('bank')}</span>${nh} · tiền vào, tiền ra</div>
+    <div class="dloc"><div class="seg">${[['hn', 'Hôm nay'], ['7', '7 ngày'], ['th', 'Tháng này']].map(([k, t]) => `<button class="pill" data-a="quyKy" data-k="${k}">${t}</button>`).join('')}</div><label class="mut">Từ <input type="date" id="quyTu" class="in" value="${tu}"></label><label class="mut">Đến <input type="date" id="quyDen" class="in" value="${den}"></label></div>
+    <div class="qsum"><span>Số dư đầu ${esc(ddmm(tu))}<b>${L.tien(dauKy)}</b></span><span>Tiền vào<b class="grn">+ ${L.tien(vao)}</b></span><span>Tiền ra<b class="red">− ${L.tien(ra)}</b></span><span>Số dư cuối ${esc(ddmm(den))}<b>${L.tien(dauKy + vao - ra)}</b></span></div>
+    ${trong.length ? `<table class="st ct"><thead><tr><th style="width:10%">Giờ</th><th style="width:42%">Nội dung</th><th style="width:16%;text-align:right">Tiền vào</th><th style="width:16%;text-align:right">Tiền ra</th><th style="width:16%;text-align:right">Số dư</th></tr></thead><tbody>${html}</tbody></table>` : '<div class="empty">Không có tiền vào ra trong khoảng ngày này</div>'}</section>`;
+}
+/* chờ thu: đơn sàn / trả góp chưa về tiền (tiền về trừ đơn cũ trước) */
+function quyCho(q) {
+  const loai = S.choLoai || 'san', g = loai === 'san' ? q.choSan : q.choGop, tatCa = !!S.choTatCa, ds = g.ds.filter(x => tatCa || x.con > 0).slice().reverse();
+  const theoSan = {}; q.choSan.ds.forEach(x => { theoSan[x.ten] = (theoSan[x.ten] || 0) + x.con; });
+  return `<section class="card"><div class="h" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="ic" style="color:#C2410C">${ic('rec')}</span>Tiền chưa về<div class="seg" style="margin-left:8px">${[['san', 'Sàn · ' + L.tien(q.choSan.con)], ['gop', 'Trả góp · ' + L.tien(q.choGop.con)]].map(([k, t]) => `<button class="pill ${loai === k ? 'on' : ''}" data-a="choLoai" data-k="${k}">${t}</button>`).join('')}</div>
+    <button class="btn p" style="margin-left:auto" data-a="fQuy" data-k="thu|${loai === 'san' ? 'Sàn chuyển tiền' : 'Trả góp giải ngân'}">${ic('plus')}${loai === 'san' ? 'Ghi tiền sàn về' : 'Ghi tiền trả góp về'}</button></div>
+    ${loai === 'san' && Object.keys(theoSan).length ? `<div class="qsum">${Object.entries(theoSan).map(([k, v]) => `<span>${esc(k)}<b style="color:#C2410C">${L.tien(v)}</b></span>`).join('')}<span>Đã về (tổng)<b class="grn">${L.tien(g.ve)}</b></span></div>` : ''}
+    <label class="mut" style="display:flex;flex-direction:row;gap:8px;align-items:center;margin:4px 0;width:max-content"><input type="checkbox" id="choTatCa" style="width:18px;height:18px" ${tatCa ? 'checked' : ''}> Hiện cả đơn đã về đủ</label>
+    ${ds.length ? `<table class="st"><thead><tr><th style="width:14%">Ngày giờ</th><th style="width:16%">${loai === 'san' ? 'Sàn · mã đơn' : 'Loại'}</th><th style="width:34%">Hàng</th><th style="width:12%;text-align:right">Tiền đơn</th><th style="width:12%;text-align:right">Đã về</th><th style="width:12%;text-align:right">Còn chờ</th></tr></thead><tbody>
+      ${ds.map(x => `<tr><td><span class="chip">${esc(ddmm(x.ngay))}</span> ${esc(x.gio || '')}</td><td data-l="${loai === 'san' ? 'Sàn' : 'Loại'}"><b>${esc(x.ten)}</b>${x.ma ? `<div class="mut">${esc(x.ma)}</div>` : ''}</td><td class="w" data-l="Hàng">${esc(x.nd.replace(/^Đơn /, ''))}</td><td data-l="Tiền đơn" style="text-align:right">${L.tien(x.tien)}</td><td data-l="Đã về" style="text-align:right;color:var(--pen)">${x.daVe ? L.tien(x.daVe) : ''}</td><td data-l="Còn chờ" style="text-align:right"><b style="color:${x.con ? '#C2410C' : 'var(--pen)'}">${x.con ? L.tien(x.con) : 'Đã về đủ'}</b></td></tr>`).join('')}</tbody></table>` : `<div class="empty">${loai === 'san' ? 'Không còn đơn sàn chờ tiền về' : 'Không còn đơn trả góp chờ giải ngân'}</div>`}
+    <div class="mut" style="font-size:12.5px;margin-top:6px">Mỗi lần sàn chuyển tiền về, bấm <b>Ghi tiền sàn về</b> nhập số tiền. Web tự trừ vào các đơn cũ nhất trước và cộng vào ngân hàng.</div></section>`;
+}
 function vQuy() {
   if (!unChi) setTimeout(taiQuy, 0);
   if (!S.chi || !S.donQuy) return '<div class="empty">Đang tải sổ quỹ…</div>';
@@ -922,9 +955,10 @@ function vQuy() {
   const KIEU = { thu: ['Thu', 'var(--pen)', '+'], chi: ['Chi', 'var(--red)', '−'], chuyen: ['Chuyển', '#2563EB', '⇄'] };
   return `<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn p" data-a="fQuy" data-k="thu">${ic('plus')}Phiếu thu</button><button class="btn" data-a="fQuy" data-k="chi">${ic('plus')}Phiếu chi</button><button class="btn" data-a="fQuy" data-k="chuyen">${ic('bank')}Chuyển tiền mặt ⇄ ngân hàng</button><button class="btn" data-a="fDauKy" style="margin-left:auto">${q.dk ? 'Sửa số dư đầu kỳ' : 'Khai báo số dư đầu kỳ'}</button></div>
   ${q.dk ? '' : `<div class="bar y" style="border-radius:12px">Chưa có số dư đầu kỳ. Anh đếm tiền mặt trong két + xem số dư tài khoản + nhập vốn đã bỏ ra, bấm <b>Khai báo số dư đầu kỳ</b>. Từ ngày đó web tự cộng tiền theo từng đơn.</div>`}
-  <div class="kpis">${the('hero', 'money', 'Tiền mặt (két)', q.tm, 'Đơn tiền mặt +' + L.tien(q.banTm))}${the('', 'bank', nh, q.nh, 'Đơn chuyển khoản +' + L.tien(q.banNh))}${the('', 'rec', 'Chờ thu (sàn, trả góp, đại lý, Sale)', q.phaiSan + q.phaiGop + q.phaiThuNo, 'Sàn ' + L.tien(q.phaiSan) + ' · góp ' + L.tien(q.phaiGop) + ' · nợ ' + L.tien(q.phaiThuNo) + (q.phaiTraNcc ? ' · nợ NCC −' + L.tien(q.phaiTraNcc) : ''))}</div>
-  <div class="kpis">${the('', 'box', 'Hàng tồn theo giá vốn', q.hang, S.may.filter(m => m.tt === 'ton').length + ' máy · ' + S.hang.reduce((t, h) => t + Math.max(0, L.so(h.sl)), 0) + ' phụ kiện')}${the('', 'users', 'Vốn đã bỏ ra', q.vonGop, q.dk ? 'Khai báo ' + esc(ddmm(q.dk.ngay)) + ' ' + esc(q.dk.gio) : 'Chưa khai báo')}
-    <div class="card kpi"><span class="ic" style="color:${q.laiLo >= 0 ? 'var(--pen)' : 'var(--red)'}">${ic('money')}</span><div><div class="mut">Tổng tài sản − vốn = ${q.laiLo >= 0 ? 'lãi' : 'lỗ'}</div><div class="v ${q.laiLo >= 0 ? 'grn' : 'red'}">${q.laiLo >= 0 ? '▲ ' : '▼ '}${L.tien(Math.abs(q.laiLo))}</div><div class="mut">Tài sản ${L.tien(q.taiSan)}</div></div></div></div>
+  <div class="kpis k2"><button class="card kpi hero qbtn2 ${S.quyXem === 'nh' ? 'on' : ''}" data-a="quyXem" data-k="nh"><span class="ic">${ic('bank')}</span><div><div class="mut">${nh}</div><div class="v">${L.tien(q.nh)}</div><div class="mut">Bấm xem tiền vào, tiền ra theo ngày</div></div></button>
+    <button class="card kpi qbtn2 ${S.quyXem === 'cho' ? 'on' : ''}" data-a="quyXem" data-k="cho"><span class="ic" style="color:#C2410C">${ic('rec')}</span><div><div class="mut">Chờ thu (sàn + trả góp)</div><div class="v" style="color:#C2410C">${L.tien(q.choSan.con + q.choGop.con)}</div><div class="mut">Sàn ${L.tien(q.choSan.con)} · trả góp ${L.tien(q.choGop.con)} · bấm xem đơn chưa về</div></div></button></div>
+  <div class="kpis">${the('', 'money', 'Tiền mặt (két)', q.tm, 'Đơn tiền mặt +' + L.tien(q.banTm))}${the('', 'box', 'Hàng tồn theo giá vốn', q.hang, S.may.filter(m => m.tt === 'ton').length + ' máy · ' + S.hang.reduce((t, h) => t + Math.max(0, L.so(h.sl)), 0) + ' phụ kiện')}${the('', 'users', 'Tổng tài sản', q.taiSan, 'Tiền + hàng + chờ thu + nợ phải thu ' + L.tien(q.phaiThuNo) + (q.phaiTraNcc ? ' − nợ NCC ' + L.tien(q.phaiTraNcc) : ''))}</div>
+  ${S.quyXem === 'nh' ? quyNH(q, nh) : S.quyXem === 'cho' ? quyCho(q) : ''}
   <section class="card"><div class="h"><span class="ic">${ic('rec')}</span>Sổ thu chi${q.dk ? ' từ ' + esc(ddmm(q.tu)) + ' ' + esc(q.dk.gio) : ''} (${q.ds.length} phiếu)</div>${!q.ds.length ? '<div class="empty">Chưa có phiếu thu chi. Tiền bán hàng web tự cộng, không cần ghi phiếu.</div>' : `<table class="st"><thead><tr><th style="width:14%">Ngày giờ</th><th style="width:10%">Loại</th><th style="width:34%">Nội dung</th><th style="width:14%">Nguồn</th><th style="width:16%;text-align:right">Số tiền</th><th style="width:12%">Người ghi</th></tr></thead><tbody>
     ${q.ds.slice().sort((a, b) => String(b.luc).localeCompare(String(a.luc))).slice(0, 100).map(c => { const K = c.kieu === 'no' ? (c.nhom === 'ncc' ? ['Trả nợ', 'var(--red)', '−'] : ['Thu nợ', 'var(--pen)', '+']) : (KIEU[c.kieu] || ['', '', '']); return `<tr><td><span class="chip">${esc(ddmm(c.ngay))}</span> <b>${esc(c.gio)}</b></td><td data-l="Loại"><b style="color:${K[1]}">${K[0]}</b></td><td class="w"><b>${c.kieu === 'no' ? esc(L.NHOM_NO[c.nhom] + ' · ' + c.ten) : esc(c.loai)}</b>${c.ghi ? `<div class="mut">${esc(c.ghi)}</div>` : ''}</td><td data-l="Nguồn">${c.kieu === 'chuyen' ? (c.nguon === 'nh' ? 'Ngân hàng → tiền mặt' : 'Tiền mặt → ngân hàng') : c.nguon === 'nh' ? 'Ngân hàng' : 'Tiền mặt'}</td><td data-l="Số tiền" style="text-align:right"><b style="color:${K[1]}">${K[2]} ${L.tien(c.tien)}</b></td><td data-l="Người">${esc(c.nguoi)}</td></tr>`; }).join('')}</tbody></table>`}
     <div class="mut" style="margin-top:8px;font-size:12.5px">Phiếu đã ghi không xoá được (giữ dấu vết). Ghi nhầm thì ghi 1 phiếu ngược lại để bù.</div></section>`;
@@ -991,8 +1025,8 @@ function vDauKy() {
 function vFQuy() {
   const k = S.form.kieu, T = { thu: 'Phiếu thu', chi: 'Phiếu chi', chuyen: 'Chuyển tiền' }[k];
   return `<div class="modal"><form id="fQuy" style="width:480px"><div class="mh"><span class="ic">${ic(k === 'chuyen' ? 'bank' : 'money')}</span>${T}</div>
-    ${k === 'chuyen' ? '' : `<div class="nlen" style="grid-template-columns:1fr 1fr"><span>${k === 'thu' ? 'Tiền vào' : 'Tiền ra từ'}</span><label class="ch2 rd"><input type="radio" name="nguon" value="tm" checked>Tiền mặt</label><label class="ch2 rd"><input type="radio" name="nguon" value="nh">Ngân hàng</label></div>`}
-    <label class="mut">${k === 'chuyen' ? 'Chiều chuyển' : 'Loại'}<select class="in" name="loai">${L.LOAI_QUY[k].map(x => `<option>${x}</option>`).join('')}</select></label>
+    ${k === 'chuyen' ? '' : `<div class="nlen" style="grid-template-columns:1fr 1fr"><span>${k === 'thu' ? 'Tiền vào' : 'Tiền ra từ'}</span><label class="ch2 rd"><input type="radio" name="nguon" value="tm" ${S.form.nguon !== 'nh' ? 'checked' : ''}>Tiền mặt</label><label class="ch2 rd"><input type="radio" name="nguon" value="nh" ${S.form.nguon === 'nh' ? 'checked' : ''}>Ngân hàng</label></div>`}
+    <label class="mut">${k === 'chuyen' ? 'Chiều chuyển' : 'Loại'}<select class="in" name="loai">${L.LOAI_QUY[k].map(x => `<option ${S.form.loai === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
     <label class="mut">Số tiền<input class="in" name="tien" inputmode="numeric" required autofocus></label>
     <label class="mut">Ghi chú (vd: tiền điện T12, Xe 2 trả nợ…)<input class="in" name="ghi"></label>
     ${chonNguoi(nhapCu(), 'Người ghi')}<div class="red" id="fLoi" style="font-size:13px"></div>
@@ -1127,7 +1161,10 @@ document.addEventListener('click', async (ev) => {
   else if (a === 'fPk') S.form = { k: 'pk' };
   else if (a === 'camBan') { camBan(); return; }
   else if (a === 'camNhap') { camNhap(); return; }
-  else if (a === 'fQuy') S.form = { k: 'quy', kieu: k };
+  else if (a === 'fQuy') { const [kieu, loai] = k.split('|'); S.form = { k: 'quy', kieu, loai: loai || '', nguon: loai ? 'nh' : '' }; }
+  else if (a === 'quyXem') S.quyXem = S.quyXem === k ? null : k;
+  else if (a === 'choLoai') S.choLoai = k;
+  else if (a === 'quyKy') { const n = L.ngay(); S.quyDen = n; S.quyTu = k === 'hn' ? n : k === '7' ? L.ngay(new Date(Date.now() - 6 * 864e5)) : n.slice(0, 8) + '01'; }
   else if (a === 'noNhom') S.noNhom = k;
   else if (a === 'fNo') { const [nhom, loai, ...ten] = k.split('|'); S.form = { k: 'no', nhom, loai, ten: ten.join('|') }; if (loai === 'tang') taiNoLk(nhom); }
   else if (a === 'fDauKy') S.form = { k: 'dauky' };
@@ -1166,6 +1203,9 @@ document.addEventListener('change', (ev) => {
   if (e.id === 'dNgay' && e.value) { taiDon(e.value === L.ngay() ? '' : 'ngay', e.value); return render(); }
   if (e.id === 'dThang' && e.value) { taiDon('thang', e.value); return render(); }
   if (e.id === 'pnNgay' && e.value) { taiPn('ngay', e.value); return render(); }
+  if (e.id === 'quyTu' && e.value) { S.quyTu = e.value; return render(); }
+  if (e.id === 'quyDen' && e.value) { S.quyDen = e.value; return render(); }
+  if (e.id === 'choTatCa') { S.choTatCa = e.checked; return render(); }
   if (e.id === 'pnThang' && e.value) { taiPn('thang', e.value); return render(); }
   if (e.id === 'hieuSel') { S.hieu = e.value; S.moPk = ''; return render(); }
   if (a === 'gia') { const l = S.cart[+e.dataset.i], key = KEY[S.kenh], ten = S.kenh === 'si' ? 'sỉ' : 'sàn'; if (key && isQL() && l && v > 0 && v !== L.so(l[key])) { if (l.loai === 'may') { const m0 = S.may.find(x => x.imei === l.imei), ds = S.may.filter(x => x.tt === 'ton' && m0 && x.ten === m0.ten); ghi(ds.map(x => ({ op: 'update', path: 'may/' + x.imei, data: { [key]: v } })), 'Giá ' + ten + ' ' + l.ten + ': ' + L.tien(v)); S.cart.forEach(c => { if (c.loai === 'may' && m0 && c.ten === m0.ten) c[key] = v; }); } else { ghi([{ op: 'update', path: 'hang/' + l.id, data: { [key]: v } }], 'Giá ' + ten + ' ' + l.ten + ': ' + L.tien(v)); l[key] = v; } toast('Đã lưu giá ' + ten + ' ' + L.tien(v) + ' cho ' + l.ten); apKenh(); } return render(); }
