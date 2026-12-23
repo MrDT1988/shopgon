@@ -357,6 +357,7 @@ tbody tr{transition:background .15s}tbody tr:hover td{background:rgba(0,224,122,
 .qty button{width:46px;height:50px;border:0;background:none;font-size:22px;cursor:pointer;color:inherit}.qty b{min-width:34px;text-align:center;font-size:18px}
 .shf .btn.p{flex:1;height:52px;font-size:16px}
 .sp .add{cursor:pointer}
+.ttsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}.ttsi{display:flex;flex-direction:column;gap:6px}.ttsh{display:flex;justify-content:space-between;align-items:center;gap:8px}.ttsi textarea{font-family:inherit;font-size:14px;line-height:1.45;resize:vertical}.btn.sm{min-height:36px;padding:0 14px}
 .search .cam{position:absolute;right:56px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--pen);background:var(--pen);color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .search .cam svg{position:static;transform:none;width:20px;height:20px;color:#fff;filter:none}
 @media (max-width:760px){.search .cam{right:8px;height:44px}.search .in{padding-right:110px}}
@@ -869,6 +870,30 @@ function baiTuKho(kieu) {
   if (!ds.length) return '';
   return (kieu === 'moi' ? 'HÀNG MỚI VỀ TUẦN NÀY' : 'BẢNG GIÁ MÁY ĐANG CÓ SẴN') + '\n' + ds.map(([k, v]) => `\n- ${k}: ${L.tien(v.gia)}${[...v.mau].filter(Boolean).length ? ' (' + [...v.mau].filter(Boolean).join(', ') + ')' : ''}`).join('') + cuoi;
 }
+
+/* ===== TikTok Shop bước 1 (23/12): bộ trả lời tự động soạn từ kho, dán vào Seller Center ===== */
+function ttsBo() {
+  const sh = S.shop, ten = sh.ten || 'LK Mobile', dc = sh.dc ? sh.dc : '', sdt = sh.sdt ? sh.sdt : '';
+  const g = {}; S.may.filter(m => m.tt === 'ton').forEach(m => { const t = tachTen(m.ten), k = hangMay({ ten: m.ten, ds: [{}] }) + ' ' + t.md + (t.cap ? ' ' + t.cap : ''); (g[k] = g[k] || { n: 0, mau: new Set(), san: 0 }); g[k].n++; if (t.mau) g[k].mau.add(t.mau); if (L.so(m.giaSan) > 0) g[k].san = L.so(m.giaSan); });
+  const ds = Object.entries(g).sort((a, b) => b[1].n - a[1].n), conHang = ds.slice(0, 12).map(([k, v]) => `- ${k}${[...v.mau].length ? ' (' + [...v.mau].join(', ') + ')' : ''}`).join('\n');
+  return [
+    ['chao', 'Tin nhắn chào mừng', `Chào anh/chị, ${ten} cảm ơn mình đã ghé shop. Máy chính hãng, mới 100%, bảo hành chính hãng 12 tháng. Anh/chị cần tư vấn máy nào cứ nhắn, shop trả lời ngay trong giờ làm việc ạ.`],
+    ['con', 'Hỏi: còn hàng không?', `Dạ máy đang có sẵn tại shop:\n${conHang || '- (shop đang cập nhật kho)'}\nAnh/chị bấm vào sản phẩm trong gian hàng để đặt, nếu nút đặt hàng còn bấm được là shop còn máy ạ.`],
+    ['gia', 'Hỏi: giá bao nhiêu?', 'Dạ giá đang hiện trên sản phẩm là giá bán trên TikTok Shop, đã gồm khuyến mãi của sàn tại thời điểm đặt. Voucher và quà tặng (nếu có) sẽ hiện ở bước thanh toán ạ.'],
+    ['bh', 'Hỏi: bảo hành thế nào?', `Dạ máy bảo hành chính hãng 12 tháng tại trung tâm bảo hành của hãng trên toàn quốc. Anh/chị giữ hoá đơn và hộp máy để bảo hành nhanh hơn ạ.${sdt ? ' Cần hỗ trợ gọi/Zalo ' + sdt + '.' : ''}`],
+    ['giao', 'Hỏi: giao hàng, kiểm hàng', 'Dạ shop giao qua đơn vị vận chuyển của TikTok Shop, thời gian theo hiển thị lúc đặt hàng. Anh/chị quay video lúc mở hộp để được hỗ trợ đổi trả nếu có lỗi ạ.'],
+    ['dc', 'Hỏi: shop ở đâu, xem máy trực tiếp?', `Dạ ${ten}${dc ? ' ở ' + dc : ''}.${sdt ? ' Gọi/Zalo ' + sdt + ' trước khi qua để shop giữ máy.' : ''} Anh/chị ghé xem máy trực tiếp được ạ.`],
+    ['tu', 'Từ khoá gợi ý cho trả lời tự động', 'còn hàng, còn máy, có sẵn → dùng câu "còn hàng"\ngiá, bao nhiêu, giá bao nhiêu → dùng câu "giá"\nbảo hành, bh → dùng câu "bảo hành"\ngiao, ship, bao lâu, kiểm hàng → dùng câu "giao hàng"\nđịa chỉ, ở đâu, cửa hàng → dùng câu "shop ở đâu"'],
+  ];
+}
+function vTts() {
+  const bo = ttsBo();
+  return `<section class="card" style="flex:1 1 100%;display:flex;flex-direction:column;gap:12px"><div class="h" style="margin:0"><span class="ic">${ic('cart')}</span>TikTok Shop · bộ trả lời tự động (bước 1)</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn p" href="https://seller-vn.tiktok.com/homepage" target="_blank" rel="noopener">${ic('cart')}Mở Seller Center</a><button class="btn" data-a="chepTts" data-k="*">Chép tất cả</button></div>
+    <div class="mut" style="font-size:13px">Câu trả lời lấy tên, địa chỉ, SĐT từ Cài đặt và máy đang có trong kho. Kho đổi thì vào lại đây chép bản mới. Câu hỏi giá không ghi số tiền, vì giá TikTok Shop có thể khác giá tại cửa hàng.</div>
+    <div class="ttsg">${bo.map(([k, t, v]) => `<div class="ttsi"><div class="ttsh"><b>${esc(t)}</b><button class="btn sm" data-a="chepTts" data-k="${k}">Chép</button></div><textarea class="in" id="tts-${k}" rows="${Math.min(9, v.split('\n').length + 2)}">${esc(v)}</textarea></div>`).join('')}</div>
+    <div class="bar y" style="border-radius:12px;font-size:13.5px"><b>Bước 2 (bot đọc và trả tin nhắn TikTok Shop):</b> chờ đăng ký app đối tác TikTok Shop và TikTok duyệt.</div></section>`;
+}
 function vPage() {
   const pg = S.shop.page || '', bai = S.bai || { kieu: 'moi' }, txt = baiTuKho(bai.kieu);
   return `<div class="row"><section class="card" style="flex:1 1 360px;display:flex;flex-direction:column;gap:12px"><div class="h" style="margin:0"><span class="ic">${ic('chat')}</span>Page Facebook của shop</div>
@@ -883,7 +908,7 @@ function vPage() {
     <div class="seg">${[['moi', 'Máy mới về 7 ngày'], ['ton', 'Bảng giá máy'], ['pk', 'Phụ kiện']].map(([k, t]) => `<button class="pill ${bai.kieu === k ? 'on' : ''}" data-a="baiKieu" data-k="${k}">${t}</button>`).join('')}</div>
     <textarea id="baiTxt" class="in" style="min-height:300px;font-size:14px;line-height:1.5">${esc(txt || 'Chưa có hàng phù hợp trong kho.')}</textarea>
     <div style="display:flex;gap:8px"><button class="btn p" style="flex:1" data-a="chepBai">Chép bài</button><a class="btn" style="flex:1" href="https://business.facebook.com/latest/composer" target="_blank" rel="noopener">Chép xong · mở Page đăng</a></div>
-    <div class="mut" style="font-size:12.5px">Bài lấy giá, màu đang có trong kho lúc này. Sửa thêm chữ trong khung trước khi chép.</div></section></div>`;
+    <div class="mut" style="font-size:12.5px">Bài lấy giá, màu đang có trong kho lúc này. Sửa thêm chữ trong khung trước khi chép.</div></section>${vTts()}</div>`;
 }
 function vDauKy() {
   const q = L.soQuy([], S.chi || [], 0).dk || {};
@@ -1031,6 +1056,7 @@ document.addEventListener('click', async (ev) => {
   else if (a === 'fQuy') S.form = { k: 'quy', kieu: k };
   else if (a === 'fDauKy') S.form = { k: 'dauky' };
   else if (a === 'baiKieu') S.bai = { kieu: k };
+  else if (a === 'chepTts') { const v2 = k === '*' ? ttsBo().map(([kk, t]) => t.toUpperCase() + '\n' + ($('#tts-' + kk) || {}).value).join('\n\n') : ($('#tts-' + k) || {}).value; (navigator.clipboard ? navigator.clipboard.writeText(v2 || '') : Promise.reject()).then(() => toast('Đã chép, dán vào Seller Center'), () => toast('Máy không cho chép tự động, giữ tay vào khung để chép')); return; }
   else if (a === 'chepBai') { const e2 = $('#baiTxt'); (navigator.clipboard ? navigator.clipboard.writeText(e2.value) : Promise.reject()).then(() => toast('Đã chép bài, dán vào Page'), () => { e2.select(); document.execCommand('copy'); toast('Đã chép bài'); }); return; }
   else if (a === 'khoTab') { S.khoTab = k; if (k === 'pn' && !S.pnXem) taiPn(); }
   else if (a === 'pnLoc') taiPn(k, k === 'thang' ? L.ngay().slice(0, 7) : L.ngay());
