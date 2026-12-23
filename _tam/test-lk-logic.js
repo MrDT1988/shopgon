@@ -116,4 +116,11 @@ t('NV không có lãi', L.baoCao([d1], null, null).lai === null);
 { const r = L.taoNo({ nhom: 'ncc', ten: 'Viettel', loai: 'tang', tien: 9000000, nguoi: 'A', ngay: '2026-12-20', lk: { loai: 'pn', id: 'p123', ten: 'Phiếu nhập 20/12 · A6c ×2' }, now: new Date('2026-12-23T15:30:00') }).ops[0].data;
   t('nợ: lùi ngày + gắn phiếu nhập', r.ngay === '2026-12-20' && r.gio === '15:30' && r.lkId === 'p123' && r.luc < '2026-12-21');
 }
+{ const mk = (o, h) => L.taoNo({ nguoi: 'A', now: new Date('2026-12-23T' + h + ':00'), ...o }).ops[0].data;
+  const ds = [mk({ nhom: 'sale', ten: 'Xe 1', loai: 'tang', tien: 1000000 }, '08:00'), mk({ nhom: 'sale', ten: 'Xe 1', loai: 'tang', tien: 2000000 }, '09:00'), mk({ nhom: 'sale', ten: 'Xe 1', loai: 'tra', tien: 1300000, nguon: 'tm' }, '10:00')];
+  const o = L.tongNo(ds).sale.ds['xe 1'];
+  t('trả lắt nhắt: trừ đơn cũ trước', o.ls[0].conLai === 0 && o.ls[1].daTra === 300000 && o.ls[1].conLai === 1700000 && o.con === 1700000);
+  const d = L.taoDon({ cart: [{ loai: 'pk', id: 'h1', ten: 'Ốp', gia: 50000, sl: 3 }], tt: 'Công nợ', khach: { sdt: '', ten: 'Xe 2' }, nv: 'u', nguoiLen: 'A', kenh: 'si' }).don;
+  t('đơn công nợ giữ tên, không vào tiền mặt/sàn', d.khach.ten === 'Xe 2' && L.soQuy([d], [], 0).tm === 0 && L.soQuy([d], [], 0).phaiSan === 0);
+}
 console.log(`test-lk-logic: ${ok}/${ok + sai}`); process.exit(sai ? 1 : 0);
