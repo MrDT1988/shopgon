@@ -357,6 +357,21 @@ tbody tr{transition:background .15s}tbody tr:hover td{background:rgba(0,224,122,
 .qty button{width:46px;height:50px;border:0;background:none;font-size:22px;cursor:pointer;color:inherit}.qty b{min-width:34px;text-align:center;font-size:18px}
 .shf .btn.p{flex:1;height:52px;font-size:16px}
 .sp .add{cursor:pointer}
+.search .cam{position:absolute;right:56px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--pen);background:var(--pen);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.search .cam svg{position:static;transform:none;width:20px;height:20px;color:#fff;filter:none}
+@media (max-width:760px){.search .cam{right:8px;height:44px}.search .in{padding-right:110px}}
+#quet{position:fixed;inset:0;z-index:40;background:#000;display:flex;flex-direction:column;color:#fff}
+#quet .qv{position:relative;flex:1;overflow:hidden}#quet video{width:100%;height:100%;object-fit:cover}
+#quet .qk{position:absolute;left:6%;right:6%;top:36%;height:28%;border:3px solid #22c55e;border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.45)}
+#quet .qk::after{content:'';position:absolute;left:4%;right:4%;top:50%;height:2px;background:#ef4444;box-shadow:0 0 8px #ef4444;animation:ql 1.6s ease-in-out infinite alternate}
+@keyframes ql{from{transform:translateY(-40px)}to{transform:translateY(40px)}}@media (prefers-reduced-motion:reduce){#quet .qk::after{animation:none}}
+#quet .qt{position:absolute;top:0;left:0;right:0;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:linear-gradient(#000c,#0000);display:flex;justify-content:space-between;align-items:center;font-weight:700}
+#quet .qt b{background:#22c55e;color:#03140b;border-radius:999px;padding:2px 12px}
+#quet .qd{padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:#0b0f0d;display:flex;flex-direction:column;gap:10px}
+#quet .qm{min-height:48px;border-radius:12px;padding:10px 12px;background:#16201b;font-size:15px;line-height:1.35}
+#quet .qm.ok{background:#064e3b}#quet .qm.loi{background:#7f1d1d}
+#quet .qds{display:flex;gap:6px;overflow-x:auto;font:12px ui-monospace,Menlo,monospace}#quet .qds span{flex:none;background:#16201b;border-radius:8px;padding:4px 8px}
+#quet button{min-height:52px;border-radius:14px;border:0;background:#22c55e;color:#03140b;font:inherit;font-weight:800;font-size:17px;cursor:pointer}
 a.btn{text-decoration:none;color:inherit}a.btn.p{color:#fff}a.btn[aria-disabled]{opacity:.5;pointer-events:none}#baiTxt{font-family:inherit}
 .qtag{display:inline-flex;align-items:center;gap:4px;background:#FCE7F3;color:#9D174D;border-radius:6px;padding:0 6px;font-weight:700;font-size:11.5px}.qtag svg{width:12px;height:12px}
 .gqua{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2}.gqua s{color:var(--mut);font-size:12.5px}.gqua b{color:#BE185D}
@@ -462,7 +477,7 @@ async function taiDanhMuc() {
 }
 
 /* ---------- giao diện ---------- */
-const P = { chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>', gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>', cart: '<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>', box: '<path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/>', rec: '<path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2z"/><path d="M8 8h8M8 12h8M8 16h5"/>', users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>', set: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>', scan: '<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M11 8v8M15 8v8M18 8v8"/>', phone: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>', plug: '<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/>', money: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>', up: '<path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/>', plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>', print: '<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>', lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>', down: '<path d="M6 9l6 6 6-6"/>', head: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/>', bat: '<rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2M6 10v4M10 10v4"/>', cable: '<path d="M5 21v-6a4 4 0 0 1 8 0v2a4 4 0 0 0 8 0V5"/><rect x="18" y="2" width="6" height="4" rx="1"/>', shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>', sim: '<path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><rect x="8" y="11" width="8" height="7" rx="1"/>', bank: '<path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M2 21h20M12 3l9 5H3z"/>', moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>' };
+const P = { cam: '<path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/>', chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>', gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>', cart: '<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>', box: '<path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/>', rec: '<path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2z"/><path d="M8 8h8M8 12h8M8 16h5"/>', users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>', set: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>', scan: '<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M11 8v8M15 8v8M18 8v8"/>', phone: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>', plug: '<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/>', money: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>', up: '<path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/>', plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>', print: '<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>', lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>', down: '<path d="M6 9l6 6 6-6"/>', head: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/>', bat: '<rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2M6 10v4M10 10v4"/>', cable: '<path d="M5 21v-6a4 4 0 0 1 8 0v2a4 4 0 0 0 8 0V5"/><rect x="18" y="2" width="6" height="4" rx="1"/>', shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>', sim: '<path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><rect x="8" y="11" width="8" height="7" rx="1"/>', bank: '<path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M2 21h20M12 3l9 5H3z"/>', moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>' };
 const ic = (k) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
 const viTat = (t) => { const w = String(t || 'LK').split(/\s+/).filter(Boolean); return (w[0] && w[0].length <= 3 ? w[0] : w.slice(0, 2).map(x => x[0]).join('')).toUpperCase(); };
 const quyen = (q) => q === 'chu' ? 'Chủ' : q === 'ql' ? 'Quản lý' : 'Nhân viên';
@@ -530,7 +545,7 @@ function vBan() {
   const chips = (S.loc === 'may' ? nhomTheo(L.gomModel(S.may), hangMay, THU_HANG).map(([g, ds]) => [g, ds.reduce((t, m) => t + m.ds.length, 0)]) : nhomTheo(S.hang, nhomPk, THU_PK).map(([g, ds]) => [g, ds.length]));
   return `<div class="ban"><section class="ban-l">
     <div class="stbar"><span class="dot ${on ? 'on' : ''}"></span><b>${on ? 'Trực tuyến' : 'Mất mạng · vẫn bán được, có mạng tự gửi'}</b><span class="sep"></span>${ic('rec')}<span id="clk">${new Date().toLocaleString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span><span class="sep"></span>${ic('users')}<span>${esc(S.me.ten)}</span><span class="sp2"></span><span>Hôm nay <b>${homNay.length}</b> đơn${isQL() ? ` · <b class="grn">${L.tien(homNay.reduce((t, d) => t + d.tong, 0))}</b>` : ''}</span></div>
-    <div class="search">${ic('scan')}<input id="q" class="in" placeholder="Quét IMEI, gõ 4 số cuối, tên máy hoặc phụ kiện…" value="${esc(S.q)}" autocomplete="off" autofocus><kbd>F3</kbd></div>
+    <div class="search">${ic('scan')}<input id="q" class="in" placeholder="Quét IMEI, gõ 4 số cuối, tên máy hoặc phụ kiện…" value="${esc(S.q)}" autocomplete="off" autofocus><kbd>F3</kbd><button type="button" class="cam" data-a="camBan" aria-label="Quét IMEI bằng camera" title="Quét IMEI bằng camera">${ic('cam')}<span>Quét</span></button></div>
     <div class="loc2"><button class="pill big ${S.loc === 'may' ? 'on' : ''}" data-a="loc" data-k="may">${ic('phone')}<span>Điện thoại</span><span class="n">${nMay}</span></button><button class="pill big ${S.loc === 'pk' ? 'on' : ''}" data-a="loc" data-k="pk">${ic('plug')}<span>Phụ kiện, sim</span><span class="n">${S.hang.length}</span></button></div>
     <div class="chips bar">${[['Tất cả', S.loc === 'may' ? nMay : S.hang.length]].concat(chips).map(([g, n]) => `<button class="chipb ${(S.nhom || 'Tất cả') === g ? 'on' : ''}" data-a="nhom" data-k="${esc(g)}">${esc(g)} <span>${n}</span></button>`).join('')}${S.loc === 'pk' ? `<select id="hieuSel" class="hsel" aria-label="Hãng"><option value="">Hãng: Tất cả</option>${nhomTheo(S.hang.filter(h => !S.nhom || nhomPk(h) === S.nhom), hieuPk, THU_HIEU).map(([g, ds]) => `<option value="${esc(g)}" ${S.hieu === g ? 'selected' : ''}>Hãng: ${esc(g)} (${ds.length})</option>`).join('')}</select>` : ''}</div>
     ${S.loc === 'may' ? `<div class="grid">${models.map(theMay).join('') || '<div class="empty" style="grid-column:1/-1">' + ic('box') + 'Không có máy khớp. Máy chưa nhập kho thì vào tab Kho › Nhập máy.</div>'}</div>`
@@ -571,6 +586,74 @@ function vQua() {
     <input id="quaTim" class="in" placeholder="Tìm phụ kiện: ốp, cường lực, cáp…" value="${esc(S.qua.tim || '')}" autocomplete="off">
     <div class="qlist">${ds.map(h => `<button type="button" class="qit" data-a="themQua" data-k="${esc(h.id)}"><span class="ic">${ic(icPk(h))}</span><span><b>${esc(h.ten)}</b><small>${esc(nhomPk(h))} · còn ${L.so(h.sl) - daCo(h.id)} · <s>${L.tien(h.giaBan)}</s></small></span>${q(h.id) ? `<em>${q(h.id)}</em>` : ''}</button>`).join('') || '<div class="empty" style="grid-column:1/-1">Không còn phụ kiện trong kho</div>'}</div>
     <div class="shf"><div class="mut" style="flex:1">${S.cart.some(l => l.qua) ? 'Đang tặng ' + S.cart.filter(l => l.qua).reduce((t, l) => t + l.sl, 0) + ' món · trị giá <s>' + L.tien(L.giaTriQua(S.cart)) + '</s>' : 'Chưa chọn quà'}</div><button class="btn p" data-a="dongQua" style="flex:0 0 auto;padding:0 28px">Xong</button></div></div></div>`;
+}
+
+/* ===== Quét IMEI bằng camera điện thoại (23/12) — zxing-wasm như App Kho HUB; khung nằm ngoài #app nên render() không xoá ===== */
+const ZX_URL = 'https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.3/dist/iife/reader/index.js';
+let zxNap = null, quetTok = null, quetStream = null;
+function napZX() {
+  if (window.ZXingWASM && window.ZXingWASM.readBarcodes) return Promise.resolve(window.ZXingWASM);
+  if (!zxNap) zxNap = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = ZX_URL; sc.onload = () => { try { window.ZXingWASM.prepareZXingModule({ overrides: { locateFile: (f, pre) => f.endsWith('.wasm') ? 'https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.3/dist/reader/zxing_reader.wasm' : pre + f } }); } catch (_) {} ok(window.ZXingWASM); }; sc.onerror = () => { zxNap = null; no(new Error('không tải được bộ đọc mã vạch')); }; document.head.appendChild(sc); });
+  return zxNap;
+}
+const luhn = (s) => { let t = 0; for (let i = 0; i < 15; i++) { let d = +s[14 - i]; if (i % 2) { d *= 2; if (d > 9) d -= 9; } t += d; } return t % 10 === 0; };
+const imeiTu = (kq) => { const set = new Set(); kq.forEach(r => (String(r.text || '').match(/\d{15,}/g) || []).forEach(x => { if (x.length === 15 && luhn(x)) set.add(x); })); return [...set]; };
+let actx = null;
+function bip(ok) { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = ok ? 1800 : 300; o.type = 'square'; g.gain.value = 0.08; o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + (ok ? 0.09 : 0.3)); } catch (_) {} try { navigator.vibrate && navigator.vibrate(ok ? 60 : [80, 60, 80]); } catch (_) {} }
+function dongQuet() { quetTok = null; try { quetStream && quetStream.getTracks().forEach(t => t.stop()); } catch (_) {} quetStream = null; const o = document.getElementById('quet'); if (o) o.remove(); render(); }
+/* moQuet(tieu, xuLy): xuLy(imei) trả {ok, msg} — gọi mỗi khi đọc được 1 IMEI hợp lệ (bỏ đọc lặp trong 2,5 giây) */
+async function moQuet(tieu, xuLy) {
+  if (document.getElementById('quet')) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return toast('Trình duyệt này không mở được camera. Mở web bằng Chrome hoặc Safari.');
+  const o = document.createElement('div'); o.id = 'quet'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', tieu);
+  o.innerHTML = `<div class="qv"><video playsinline muted></video><div class="qk"></div><div class="qt"><span>${esc(tieu)}</span><b id="qDem">0</b></div></div>
+    <div class="qd"><div class="qm" id="qMsg">Đang mở camera…</div><div class="qds" id="qDs"></div><button type="button" id="qXong">Xong</button></div>`;
+  document.body.appendChild(o); o.querySelector('#qXong').onclick = dongQuet;
+  const msg = (t, k) => { const m = o.querySelector('#qMsg'); m.textContent = t; m.className = 'qm ' + (k || ''); };
+  let dem = 0; const gan = {};
+  try {
+    const [ZX, st] = await Promise.all([napZX(), navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false })]);
+    quetStream = st; const v = o.querySelector('video'); v.srcObject = st; await v.play();
+    try { const tr = st.getVideoTracks()[0], cap = tr.getCapabilities ? tr.getCapabilities() : {}; if (cap.focusMode && cap.focusMode.includes('continuous')) tr.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (_) {}
+    msg('Đưa mã vạch IMEI 1 (vạch dài dưới dòng IMEI trên tem hộp) vào khung xanh. Bíp là nhận.');
+    const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true }), tok = {}; quetTok = tok;
+    while (quetTok === tok) {
+      const W = v.videoWidth, H = v.videoHeight;
+      if (W) {
+        const x0 = Math.round(W * 0.04), y0 = Math.round(H * 0.3), w = W - 2 * x0, h = Math.round(H * 0.4);
+        cv.width = w; cv.height = h; cx.drawImage(v, x0, y0, w, h, 0, 0, w, h);
+        let kq = []; try { kq = await ZX.readBarcodes(cx.getImageData(0, 0, w, h), { formats: ['Code128', 'Code39', 'EAN-13', 'DataMatrix', 'QRCode'], tryHarder: true, maxNumberOfSymbols: 8 }); } catch (_) {}
+        for (const i of imeiTu(kq)) {
+          if (gan[i] && Date.now() - gan[i] < 2500) continue; gan[i] = Date.now();
+          const r = xuLy(i) || {}; if (!r.lap) bip(!!r.ok); msg(r.msg || i, r.ok ? 'ok' : r.lap ? '' : 'loi');
+          if (r.ok) { dem++; o.querySelector('#qDem').textContent = dem; const sp = document.createElement('span'); sp.textContent = '…' + i.slice(-6); o.querySelector('#qDs').prepend(sp); }
+        }
+      }
+      await new Promise(r => setTimeout(r, 120));
+    }
+  } catch (e) { try { quetStream && quetStream.getTracks().forEach(t => t.stop()); } catch (_) {} msg(e && e.name === 'NotAllowedError' ? 'Chưa cho phép camera. Vào cài đặt trình duyệt, cho phép camera cho shopgon.vn rồi bấm lại.' : 'Không mở được camera: ' + (e.message || e), 'loi'); }
+}
+function camBan() {
+  moQuet('Quét IMEI để bán', (i) => {
+    const m = S.may.find(x => x.imei === i);
+    if (!m) return { ok: false, msg: '✘ ' + i + ' không có trong kho (IMEI 2 hoặc chưa nhập)' };
+    if (m.tt !== 'ton') return { ok: false, msg: '✘ ' + m.ten + ' · ' + i + (m.tt === 'ban' ? ' đã bán' : ' đã bỏ khỏi kho') };
+    if (S.cart.some(l => l.imei === i)) return { ok: false, lap: true, msg: 'Đã có trong đơn: ' + m.ten + '. Đưa hộp tiếp theo.' };
+    const r = L.themMay(S.cart, m); if (r.loi) return { ok: false, msg: r.loi };
+    S.cart = r.cart; apKenh(); render(); return { ok: true, msg: '✔ ' + m.ten + ' · ' + L.tien(giaKenh(m, m.giaBan)) + ' · đơn có ' + S.cart.length + ' món' };
+  });
+}
+function camNhap() {
+  const f0 = document.getElementById('fMay') || document.getElementById('fSuaPn'); if (!f0) return; const fid = f0.id;
+  const giu = () => { const f = document.getElementById(fid); const fd = Object.fromEntries(new FormData(f)); ['gn', 'gb', 'gs'].forEach(k => { if (k in fd) S.form[k] = fd[k]; }); const ta = f.querySelector('textarea[name=imeis]'); return ta; };
+  moQuet('Quét IMEI để nhập kho', (i) => {
+    const ta = giu(); if (!ta) return { ok: false, msg: 'Form đã đóng' }; const ds = L.tachImei(ta.value);
+    if (ds.includes(i)) return { ok: false, lap: true, msg: 'Đã quét rồi: ' + i + '. Đưa hộp tiếp theo.' };
+    const m = S.may.find(x => x.imei === i && x.tt !== 'xoa');
+    if (m && fid === 'fMay') return { ok: false, msg: '✘ ' + i + ' đã có trong kho (' + m.ten + ')' };
+    ta.value = ds.concat(i).join('\n'); if (S.form.k === 'may') S.form.imeis = ta.value; else if (S.form.pn) S.form.pn = { ...S.form.pn, imeis: ds.concat(i) };
+    return { ok: true, msg: '✔ ' + i + ' · phiếu có ' + (ds.length + 1) + ' máy' };
+  });
 }
 function vSp() {
   const P2 = S.sp;
@@ -850,6 +933,7 @@ function vForm() {
       ${sug.length && !F.chon ? `<div class="sug">${sug.map((c, i) => `<button type="button" data-a="chonCat" data-i="${S.cat.indexOf(c)}">${esc(c.ten)}${c.gia >= 1000000 ? ' · <b>' + L.tien(c.gia) + '</b>' : ' · <span class="red">giá danh mục lỗi, gõ tay</span>'}</button>`).join('')}</div>` : ''}
       <div style="display:flex;gap:8px"><label class="mut" style="flex:1">Giá nhập<input class="in" name="gn" inputmode="numeric" value="${esc(F.gn || '')}"></label><label class="mut" style="flex:1">Giá lẻ<input class="in" name="gb" inputmode="numeric" value="${esc(F.gb || '')}"></label><label class="mut" style="flex:1">Giá sỉ<input class="in" name="gs" inputmode="numeric" value="${esc(F.gs || '')}"></label></div>
       <label class="mut">IMEI — quét liên tục, mỗi máy 1 dòng<textarea class="in" name="imeis">${esc(F.imeis || '')}</textarea></label>
+      <button type="button" class="btn" data-a="camNhap" style="min-height:48px">${ic('cam')}Quét IMEI bằng camera điện thoại</button>
       ${chonNguoi(nhapCu())}
       <div class="red" id="fLoi" style="font-size:13px"></div>${nut('Lưu vào kho')}</form></div>`;
   }
@@ -942,6 +1026,8 @@ document.addEventListener('click', async (ev) => {
   }
   else if (a === 'fMay') { await taiDanhMuc(); S.form = { k: 'may' }; }
   else if (a === 'fPk') S.form = { k: 'pk' };
+  else if (a === 'camBan') { camBan(); return; }
+  else if (a === 'camNhap') { camNhap(); return; }
   else if (a === 'fQuy') S.form = { k: 'quy', kieu: k };
   else if (a === 'fDauKy') S.form = { k: 'dauky' };
   else if (a === 'baiKieu') S.bai = { kieu: k };
