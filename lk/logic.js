@@ -144,6 +144,45 @@
     return { loi: [], ops, lech: d };
   };
 
+  /* Nguồn tiền (23/12): đầu kỳ + đơn bán tự cộng + phiếu thu/chi/chuyển (bộ chi/, chỉ ghi thêm) */
+  L.LOAI_QUY = {
+    thu: ['Sàn chuyển tiền', 'Trả góp giải ngân', 'Sale trả nợ phụ kiện', 'Góp thêm vốn', 'Thu khác'],
+    chi: ['Nhập hàng', 'Chi phí shop', 'Lương', 'Quảng cáo', 'Rút vốn', 'Chi khác'],
+    chuyen: ['Nộp tiền mặt vào ngân hàng', 'Rút ngân hàng ra tiền mặt'],
+  };
+  L.taoPhieuQuy = ({ kieu, nguon, loai, tien, ghi, nguoi, now }) => {
+    now = now || new Date(); const n = L.so(tien), loi = [];
+    if (!['thu', 'chi', 'chuyen', 'dauky'].includes(kieu)) loi.push('Chọn Thu, Chi hoặc Chuyển');
+    if (kieu !== 'dauky' && !(n > 0)) loi.push('Nhập số tiền');
+    if ((kieu === 'thu' || kieu === 'chi') && !['tm', 'nh'].includes(nguon)) loi.push('Chọn tiền mặt hay ngân hàng');
+    if (kieu !== 'dauky' && !loai) loi.push('Chọn loại');
+    if (!nguoi) loi.push('Chọn người ghi');
+    if (loi.length) return { loi, ops: [] };
+    const id = 'q' + L.uid();
+    if (kieu === 'chuyen') nguon = loai === 'Rút ngân hàng ra tiền mặt' ? 'nh' : 'tm';
+    return { loi: [], id, ops: [{ op: 'set', path: 'chi/' + id, data: { id, kieu, nguon: nguon || '', loai: loai || '', tien: n, ghi: String(ghi || '').trim(), nguoi, ngay: L.ngay(now), gio: L.gio(now), luc: now.toISOString() } }] };
+  };
+  L.soQuy = (dons, chis, tonVon) => {
+    const dk = (chis || []).filter(c => c.kieu === 'dauky').sort((a, b) => String(b.luc).localeCompare(String(a.luc)))[0] || null;
+    const tu = dk ? dk.ngay : '0000-00-00', moc = dk ? dk.ngay + ' ' + dk.gio : '', luc0 = dk ? String(dk.luc) : '';
+    const r = { dk, tu, tm: dk ? L.so(dk.tm) : 0, nh: dk ? L.so(dk.nh) : 0, phaiSan: 0, phaiGop: 0, vonGop: dk ? L.so(dk.von) : 0, banTm: 0, banNh: 0, banSan: 0, banGop: 0, thu: 0, chi: 0, ds: [] };
+    (dons || []).filter(d => !d.huy && (d.ngay + ' ' + (d.gio || '00:00')) >= moc).forEach(d => {
+      const t = L.so(d.tong), tt = String(d.tt || '');
+      if (tt === 'Tiền mặt') { r.tm += t; r.banTm += t; } else if (tt === 'Chuyển khoản') { r.nh += t; r.banNh += t; }
+      else if (tt === 'Trả góp') { r.phaiGop += t; r.banGop += t; } else { r.phaiSan += t; r.banSan += t; }
+    });
+    (chis || []).filter(c => c.kieu !== 'dauky' && String(c.luc) >= luc0).forEach(c => {
+      const n = L.so(c.tien), k = c.nguon === 'nh' ? 'nh' : 'tm';
+      if (c.kieu === 'thu') { r[k] += n; r.thu += n; if (c.loai === 'Sàn chuyển tiền') r.phaiSan -= n; if (c.loai === 'Trả góp giải ngân') r.phaiGop -= n; if (c.loai === 'Góp thêm vốn') r.vonGop += n; }
+      else if (c.kieu === 'chi') { r[k] -= n; r.chi += n; if (c.loai === 'Rút vốn') r.vonGop -= n; }
+      else if (c.kieu === 'chuyen') { if (c.nguon === 'nh') { r.nh -= n; r.tm += n; } else { r.tm -= n; r.nh += n; } }
+      r.ds.push(c);
+    });
+    r.phaiSan = Math.max(0, r.phaiSan); r.phaiGop = Math.max(0, r.phaiGop);
+    r.hang = L.so(tonVon); r.taiSan = r.tm + r.nh + r.phaiSan + r.phaiGop + r.hang; r.laiLo = r.taiSan - r.vonGop;
+    return r;
+  };
+
   /* Báo cáo ngày: doanh thu, số máy, lãi (chỉ khi có giá vốn) + cảnh báo IMEI bán 2 lần */
   L.giamTien = (txt, tamTinh) => { const t = String(txt || '').trim(); if (!t) return 0; const n = parseFloat(t.replace(/[^0-9.,]/g, '').replace(/\./g, '').replace(',', '.')) || 0; return Math.min(Math.round(t.includes('%') ? tamTinh * Math.min(n, 100) / 100 : n), tamTinh); };
   L.baoCao = (dons, von, vonpk) => {

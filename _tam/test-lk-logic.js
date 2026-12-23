@@ -86,4 +86,18 @@ t('NV không có lãi', L.baoCao([d1], null, null).lai === null);
   const r = L.taoDon({ cart: q.cart, tt: 'Tiền mặt', nv: 'u', nvTen: 'A', nguoiLen: 'Hân admin' });
   t('quà: đơn ghi giá trị quà + trừ kho', r.don.quaTang === 100000 && r.don.tong === 200000 && r.ops.filter(o => o.path === 'hang/h9').reduce((t, o) => t + o.by, 0) === -3);
 }
+// 23/12 nguồn tiền
+{ const now = new Date('2026-12-23T10:00:00');
+  const dk = L.taoPhieuQuy({ kieu: 'dauky', nguoi: 'Hân admin', now }).ops[0].data; Object.assign(dk, { tm: 5000000, nh: 20000000, von: 800000000 });
+  const dons = [{ ngay: '2026-12-23', gio: '10:30', tt: 'Tiền mặt', tong: 1000000 }, { ngay: '2026-12-23', gio: '10:31', tt: 'Chuyển khoản', tong: 2000000 }, { ngay: '2026-12-23', gio: '11:00', tt: 'Sàn Shopee', tong: 300000 }, { ngay: '2026-12-23', gio: '09:59', tt: 'Tiền mặt', tong: 9e9 }, { ngay: '2026-12-23', gio: '12:00', tt: 'Tiền mặt', tong: 5e5, huy: true }];
+  const p1 = L.taoPhieuQuy({ kieu: 'chi', nguon: 'tm', loai: 'Chi phí shop', tien: 200000, nguoi: 'A', now: new Date('2026-12-23T11:00:00') }).ops[0].data;
+  const p2 = L.taoPhieuQuy({ kieu: 'chuyen', loai: 'Nộp tiền mặt vào ngân hàng', tien: 3000000, nguoi: 'A', now: new Date('2026-12-23T12:00:00') }).ops[0].data;
+  const p3 = L.taoPhieuQuy({ kieu: 'thu', nguon: 'nh', loai: 'Sàn chuyển tiền', tien: 300000, nguoi: 'A', now: new Date('2026-12-23T13:00:00') }).ops[0].data;
+  const q = L.soQuy(dons, [dk, p1, p2, p3], 100000000);
+  t('quỹ: tiền mặt', q.tm === 5000000 + 1000000 - 200000 - 3000000);
+  t('quỹ: ngân hàng', q.nh === 20000000 + 2000000 + 3000000 + 300000);
+  t('quỹ: phải thu sàn về 0, bỏ đơn huỷ + trước đầu kỳ', q.phaiSan === 0);
+  t('quỹ: tài sản & lãi lỗ', q.taiSan === q.tm + q.nh + 100000000 && q.laiLo === q.taiSan - 800000000);
+  t('quỹ: thiếu tiền bị chặn', L.taoPhieuQuy({ kieu: 'chi', nguon: 'tm', loai: 'Lương', tien: 0, nguoi: 'A' }).loi.length === 1);
+}
 console.log(`test-lk-logic: ${ok}/${ok + sai}`); process.exit(sai ? 1 : 0);

@@ -55,6 +55,15 @@ async def main():
         await pg.fill('#fSuaPn input[name=sl]', '3'); await pg.click('#fSuaPn button.p'); await pg.wait_for_timeout(400)
         t('sửa lần 2 trả về 3', 'Đã sửa 2 lần' in await pg.inner_text('.wrap'))
         await pg.click('[data-a=khoTab][data-k=""]'); await pg.wait_for_timeout(300)
+        # nguồn tiền: đầu kỳ + phiếu chi
+        await pg.click('[data-a=view][data-k=quy] >> nth=0'); await pg.wait_for_timeout(600)
+        await pg.click('[data-a=fDauKy]'); await pg.fill('#fDauKy input[name=tm]', '5000000'); await pg.fill('#fDauKy input[name=nh]', '20000000'); await pg.fill('#fDauKy input[name=von]', '100000000'); await pg.click('#fDauKy label.rd >> nth=0'); await pg.click('#fDauKy button.p'); await pg.wait_for_timeout(500)
+        await pg.click('[data-a=fQuy][data-k=chi]'); await pg.fill('#fQuy input[name=tien]', '200000'); await pg.click('#fQuy label.rd >> nth=-1'); await pg.click('#fQuy button.p'); await pg.wait_for_timeout(500)
+        tq = await pg.inner_text('.wrap')
+        t('quỹ: tiền mặt trừ phiếu chi', '4.800.000đ' in tq and '20.000.000đ' in tq)
+        await pg.click('[data-a=view][data-k=page] >> nth=0'); await pg.wait_for_timeout(300)
+        await pg.click('[data-a=baiKieu][data-k=ton]'); await pg.wait_for_timeout(200)
+        t('page: soạn bài từ kho', 'BẢNG GIÁ MÁY' in await pg.input_value('#baiTxt'))
         # bán: quét IMEI + Enter
         await pg.click('[data-a=view][data-k=ban]'); await pg.wait_for_timeout(200)
         await pg.fill('#q', '860000000000011'); await pg.press('#q', 'Enter'); await pg.wait_for_timeout(200)

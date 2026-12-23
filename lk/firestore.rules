@@ -57,6 +57,7 @@ service cloud.firestore {
       allow delete: if isChu();
     }
     match /pn/{id} { allow read, create: if isQL(); allow update, delete: if false; }
+    match /chi/{id} { allow read, create: if isQL(); allow update, delete: if false; }
     match /nhatky/{id} {
       allow create: if staff() && request.resource.data.ai == request.auth.uid;
       allow read: if isChu();
