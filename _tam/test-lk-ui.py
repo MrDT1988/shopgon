@@ -55,6 +55,18 @@ async def main():
         await pg.fill('#fSuaPn input[name=sl]', '3'); await pg.click('#fSuaPn button.p'); await pg.wait_for_timeout(400)
         t('sửa lần 2 trả về 3', 'Đã sửa 2 lần' in await pg.inner_text('.wrap'))
         await pg.click('[data-a=khoTab][data-k=""]'); await pg.wait_for_timeout(300)
+        # kiểm kho: gõ 1 IMEI có + 1 lạ, đếm PK lệch rồi chỉnh
+        await pg.click('[data-a=view][data-k=kho] >> nth=0'); await pg.click('[data-a=khoTab][data-k=kiem]'); await pg.wait_for_timeout(300)
+        await pg.fill('#kiemGo', '860000000000011 860000000000999'); await pg.press('#kiemGo', 'Enter'); await pg.wait_for_timeout(300)
+        tk = await pg.inner_text('.wrap')
+        t('kiểm kho: thấy 1/2, thiếu 1, lạ 1', '1/2' in tk and '860000000000029' in tk and '860000000000999' in tk)
+        await pg.fill('.kdem >> nth=0', '2'); await pg.press('.kdem >> nth=0', 'Tab'); await pg.wait_for_timeout(300)
+        pg.once('dialog', lambda d: asyncio.ensure_future(d.accept()))
+        await pg.click('[data-a=kiemChinh]'); await pg.wait_for_timeout(400)
+        dbk = json.loads(await pg.evaluate("localStorage.getItem('mockdb')")); hk = [k for k in dbk if k.startswith('hang/')][0]
+        t('kiểm kho: chỉnh PK theo số đếm', dbk[hk]['sl'] == 2)
+        await pg.evaluate("(()=>{const d=JSON.parse(localStorage.getItem('mockdb'));const k=Object.keys(d).find(k=>k.startsWith('hang/'));d[k].sl=3;localStorage.setItem('mockdb',JSON.stringify(d));})()")
+        await pg.click('[data-a=khoTab][data-k=""]'); await pg.wait_for_timeout(200)
         # nguồn tiền: đầu kỳ + phiếu chi
         await pg.click('[data-a=view][data-k=quy] >> nth=0'); await pg.wait_for_timeout(600)
         await pg.click('[data-a=fDauKy]'); await pg.fill('#fDauKy input[name=tm]', '5000000'); await pg.fill('#fDauKy input[name=nh]', '20000000'); await pg.fill('#fDauKy input[name=von]', '100000000'); await pg.click('#fDauKy label.rd >> nth=0'); await pg.click('#fDauKy button.p'); await pg.wait_for_timeout(500)
