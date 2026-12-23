@@ -357,6 +357,7 @@ tbody tr{transition:background .15s}tbody tr:hover td{background:rgba(0,224,122,
 .qty button{width:46px;height:50px;border:0;background:none;font-size:22px;cursor:pointer;color:inherit}.qty b{min-width:34px;text-align:center;font-size:18px}
 .shf .btn.p{flex:1;height:52px;font-size:16px}
 .sp .add{cursor:pointer}
+.nobtn{cursor:pointer;font:inherit;color:inherit;border:1px solid var(--line)}.nobtn.on{border-color:var(--pen);box-shadow:0 0 0 2px rgba(0,160,90,.25)}
 .ttsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}.ttsi{display:flex;flex-direction:column;gap:6px}.ttsh{display:flex;justify-content:space-between;align-items:center;gap:8px}.ttsi textarea{font-family:inherit;font-size:14px;line-height:1.45;resize:vertical}.btn.sm{min-height:36px;padding:0 14px}
 .search .cam{position:absolute;right:56px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--pen);background:var(--pen);color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .search .cam svg{position:static;transform:none;width:20px;height:20px;color:#fff;filter:none}
@@ -404,7 +405,7 @@ a.btn{text-decoration:none;color:inherit}a.btn.p{color:#fff}a.btn[aria-disabled]
 <body>
 <div id="app"><div class="wrap"><div class="card">Đang tải…</div></div></div>
 <script src="fb-lk.js?v=1"></script>
-<script src="logic.js?v=20261223c"></script>
+<script src="logic.js?v=20261223d"></script>
 <script>
 /* LK Mobile — web bán hàng, giai đoạn 1 (19/12/2026). Dữ liệu: Firebase lk-mobile-ban-hang (Gmail LK). */
 const CFG = { apiKey: 'AIzaSyD_2m1pRUXMv1s2AgxArPTEW__2kE1Qo24', authDomain: 'lk-mobile-ban-hang.firebaseapp.com', projectId: 'lk-mobile-ban-hang', storageBucket: 'lk-mobile-ban-hang.firebasestorage.app', messagingSenderId: '832049237690', appId: '1:832049237690:web:9a5daea54095792ed17c83' };
@@ -821,25 +822,32 @@ function chuaGhi() {
   }).filter(Boolean).sort((a, b) => a.d.ngay.localeCompare(b.d.ngay));
 }
 function vNo() {
-  if (!S.noHub) setTimeout(taiNoHub); taiDonSi();
-  const H = S.noHub || { dang: 1 }, ds = H.ds || [], MAU = { do: 'var(--red)', cam: '#C2410C', xam: 'var(--mut)', ok: 'var(--pen)' };
-  const g = {}; ds.forEach(x => { const o = g[x.dv] = g[x.dv] || { dv: x.dv, cn: 0, con: 0, ds: [] }; o.cn += x.cn; o.con += x.con; o.ds.push(x); });
-  const nhom = Object.values(g).map(o => Object.assign(o, { gan: o.ds.filter(x => x.con).sort((a, b) => a.han.localeCompare(b.han))[0], tre: o.ds.some(x => x.mau === 'do') })).sort((a, b) => b.con - a.con);
-  const tong = nhom.reduce((t, o) => t + o.con, 0), tre = ds.filter(x => x.mau === 'do').reduce((t, x) => t + x.con, 0), cg = H.ds ? chuaGhi() : [];
-  return `<div class="dloc"><div class="mut">Sổ nợ đọc từ <b>Kho HUB</b> (sheet App Dealer · tab "Công nợ PK Sale") · nợ = ${Math.round(NO_TL * 100)}% tiền đơn PK · trả 50% trước ngày ${NO_N1}, hết trước ngày ${NO_N2}</div><button class="btn" data-a="taiNo" style="margin-left:auto">↻ Tải lại${H.luc ? ' · ' + H.luc : ''}</button></div>
-  ${H.loi ? `<div class="bar r" style="border-radius:12px">${esc(H.loi)}</div>` : ''}
-  <div class="kpis"><div class="card kpi hero"><span class="ic">${ic('money')}</span><div><div class="mut">Sale/Xe còn nợ PK</div><div class="v">${H.dang ? '…' : L.tien(tong)}</div><div class="mut">${nhom.filter(o => o.con).length} đơn vị còn nợ</div></div></div>
-    <div class="card kpi"><span class="ic" style="color:var(--red);background:var(--red-soft)">${ic('rec')}</span><div><div class="mut">Quá hạn / trễ đợt 1</div><div class="v red">${L.tien(tre)}</div></div></div>
-    <div class="card kpi"><span class="ic">${ic('cart')}</span><div><div class="mut">Đơn LK bán Sale chưa ghi nợ</div><div class="v ${cg.length ? 'red' : 'grn'}">${S.donSi === null ? '…' : cg.length + ' đơn'}</div><div class="mut">${L.tien(cg.reduce((t, x) => t + x.cn, 0))} nợ chưa ghi</div></div></div></div>
-  ${cg.length ? `<section class="card" style="border-color:rgba(217,45,32,.35)"><div class="h"><span class="ic" style="color:var(--red);background:var(--red-soft)">${ic('rec')}</span>Đơn phụ kiện LK đã bán cho Sale/Xe — chưa có trong sổ nợ Kho HUB</div><table class="st"><thead><tr><th style="width:12%">Ngày</th><th style="width:14%">Đơn vị</th><th style="width:36%">Hàng</th><th style="width:14%;text-align:right">Tiền đơn</th><th style="width:14%;text-align:right">Nợ (${Math.round(NO_TL * 100)}%)</th><th style="width:10%"></th></tr></thead><tbody>
-    ${cg.map(x => `<tr><td><span class="chip">${ddmm(x.d.ngay)}</span></td><td class="w"><b>${esc(x.dv)}</b><div class="mut">${esc(x.d.khach.ten)}</div></td><td>${x.d.lines.map(l => esc(l.ten) + ' ×' + l.sl).join('<br>')}</td><td data-l="Tiền đơn" style="text-align:right">${L.tien(x.d.tong)}</td><td data-l="Nợ" style="text-align:right"><b class="red">${L.tien(x.cn)}</b></td><td><button class="btn" data-a="chepNo" data-k="${esc(x.d.id)}" title="Chép 1 dòng để dán vào sổ Kho HUB">Chép dòng</button></td></tr>`).join('')}</tbody></table>
-    <div class="mut" style="margin-top:8px">Bấm <b>Chép dòng</b> rồi dán vào cuối tab "Công nợ PK Sale" (đúng thứ tự cột Ngày · Sale · Công nợ · TT lần 1 · TT lần 2 · Note · Còn thiếu · Tổng nhập) — Sale thấy ngay trong app Kho HUB.</div></section>` : ''}
-  <section class="card"><div class="h"><span class="ic">${ic('users')}</span>Công nợ phụ kiện theo Sale / Xe</div>${H.dang ? '<div class="empty">Đang đọc sổ Kho HUB…</div>' : `<table class="st"><thead><tr><th style="width:22%">Đơn vị</th><th style="width:18%;text-align:right">Tổng đã nợ</th><th style="width:18%;text-align:right">Còn nợ</th><th style="width:42%">Việc gần nhất</th></tr></thead><tbody>
-    ${nhom.map(o => `<tr class="mrow ${S.moImei.has('no:' + o.dv) ? 'on' : ''}" data-a="moImei" data-k="no:${esc(o.dv)}"><td class="w"><span class="chev">${ic('down')}</span><b>${esc(o.dv)}</b>${o.tre ? ' <span class="chip" style="background:var(--red-soft);color:var(--red)">Trễ</span>' : ''}</td><td data-l="Đã nợ" style="text-align:right">${L.tien(o.cn)}</td><td data-l="Còn" style="text-align:right"><b style="color:${o.con ? MAU[o.tre ? 'do' : 'cam'] : MAU.ok}">${L.tien(o.con)}</b></td><td>${o.gan ? `<span style="color:${MAU[o.gan.mau]};font-weight:700">${o.gan.tt}: trả ${L.tien(o.gan.can)} trước ${ddmm(o.gan.han)}</span>` : '<span class="grn">Đã trả hết</span>'}</td></tr>
-      ${S.moImei.has('no:' + o.dv) ? `<tr class="irow"><td colspan="4"><table style="font-size:13px"><tbody>${o.ds.sort((a, b) => b.ngay.localeCompare(a.ngay)).map(x => `<tr><td>Nhận ${ddmm(x.ngay)}</td><td style="text-align:right">Nợ ${L.tien(x.cn)}</td><td style="text-align:right">Đã trả ${L.tien(x.da)}</td><td style="text-align:right"><b style="color:${MAU[x.mau]}">${x.tt}${x.con ? ' · còn ' + L.tien(x.con) : ''}</b></td></tr>`).join('')}</tbody></table></td></tr>` : ''}`).join('') || '<tr><td colspan="4"><div class="empty">Sổ nợ trống</div></td></tr>'}</tbody></table>`}</section>`;
+  if (!unChi) setTimeout(taiQuy, 0);
+  if (!S.chi) return '<div class="empty">Đang tải công nợ…</div>';
+  const N = L.tongNo(S.chi), nh = S.noNhom || 'sale', G = N[nh], ds = Object.values(G.ds).sort((a, b) => b.con - a.con || b.cuoi.localeCompare(a.cuoi));
+  const the = (k, nhan, phu, mau) => `<button class="card kpi nobtn ${nh === k ? 'on' : ''}" data-a="noNhom" data-k="${k}" style="text-align:left"><span class="ic" style="color:${mau}">${ic(k === 'ncc' ? 'box' : k === 'sale' ? 'users' : 'cart')}</span><div><div class="mut">${nhan}</div><div class="v" style="color:${mau}">${L.tien(N[k].con)}</div><div class="mut">${phu}</div></div></button>`;
+  const traNhan = nh === 'ncc' ? 'Trả tiền' : 'Thu tiền', noNhan = nh === 'ncc' ? 'Mình nợ thêm' : 'Ghi nợ';
+  return `<div class="kpis">${the('ncc', 'Mình nợ nhà cung cấp', Object.values(N.ncc.ds).filter(o => o.con > 0).length + ' NCC còn nợ', 'var(--red)')}${the('daily', 'Đại lý nợ mình', Object.values(N.daily.ds).filter(o => o.con > 0).length + ' đại lý còn nợ', 'var(--pen)')}${the('sale', 'Sale nợ mình', Object.values(N.sale.ds).filter(o => o.con > 0).length + ' Sale còn nợ', 'var(--pen)')}</div>
+  <section class="card"><div class="h" style="display:flex;align-items:center;gap:10px"><span class="ic">${ic('money')}</span>${nh === 'ncc' ? 'Công nợ nhà cung cấp · mình nợ người ta' : nh === 'daily' ? 'Công nợ đại lý · người ta nợ mình' : 'Công nợ Sale · người ta nợ mình'}<button class="btn p" data-a="fNo" data-k="${nh}|tang|" style="margin-left:auto">${ic('plus')}${noNhan}</button><button class="btn" data-a="fNo" data-k="${nh}|tra|">${traNhan}</button></div>
+    ${!ds.length ? `<div class="empty">Chưa có công nợ ${esc(L.NHOM_NO[nh].toLowerCase())}. Bấm <b>${noNhan}</b> để nhập.</div>` : `<table class="st"><thead><tr><th style="width:26%">${esc(L.NHOM_NO[nh])}</th><th style="width:15%;text-align:right">${nh === 'ncc' ? 'Đã nợ' : 'Đã lấy nợ'}</th><th style="width:15%;text-align:right">${nh === 'ncc' ? 'Đã trả' : 'Đã thu'}</th><th style="width:16%;text-align:right">Còn nợ</th><th style="width:28%"></th></tr></thead><tbody>
+    ${ds.map(o => { const mo = S.moImei.has('no:' + nh + o.ten); return `<tr class="mrow ${mo ? 'on' : ''}" data-a="moImei" data-k="no:${esc(nh + o.ten)}"><td class="w"><span class="chev">${ic('down')}</span><b>${esc(o.ten)}</b><div class="mut">Gần nhất ${esc(ddmm(o.cuoi.slice(0, 10)))}</div></td><td data-l="Phát sinh" style="text-align:right">${L.tien(o.tang)}</td><td data-l="${nh === 'ncc' ? 'Đã trả' : 'Đã thu'}" style="text-align:right">${L.tien(o.tra)}</td><td data-l="Còn nợ" style="text-align:right"><b style="color:${o.con > 0 ? (nh === 'ncc' ? 'var(--red)' : '#C2410C') : 'var(--pen)'}">${o.con > 0 ? L.tien(o.con) : o.con < 0 ? 'Dư ' + L.tien(-o.con) : 'Hết nợ'}</b></td>
+      <td style="text-align:right;white-space:nowrap"><button class="btn sm" data-a="fNo" data-k="${nh}|tang|${esc(o.ten)}">${noNhan}</button> <button class="btn sm p" data-a="fNo" data-k="${nh}|tra|${esc(o.ten)}">${traNhan}</button></td></tr>
+      ${mo ? `<tr class="irow"><td colspan="5"><table style="font-size:13px;width:100%"><tbody>${o.ls.slice().sort((a, b) => String(b.luc).localeCompare(String(a.luc))).map(c => `<tr><td>${esc(ddmm(c.ngay))} ${esc(c.gio)}</td><td><b style="color:${c.loai === 'tra' ? 'var(--pen)' : (nh === 'ncc' ? 'var(--red)' : '#C2410C')}">${c.loai === 'tra' ? traNhan + (c.nguon === 'nh' ? ' · ngân hàng' : ' · tiền mặt') : noNhan}</b></td><td>${esc(c.ghi || '')}</td><td style="text-align:right">${c.loai === 'tra' ? '−' : '+'} ${L.tien(c.tien)}</td><td>${esc(c.nguoi)}</td></tr>`).join('')}</tbody></table></td></tr>` : ''}`; }).join('')}</tbody></table>`}
+    <div class="mut" style="margin-top:8px;font-size:12.5px">Thu/trả tiền tự cộng trừ vào tiền mặt hoặc ngân hàng ở tab Nguồn tiền. Phiếu không xoá được, ghi nhầm thì ghi 1 phiếu ngược lại để bù.</div></section>`;
 }
-
-/* ===== Nguồn tiền (23/12): tiền mặt · ngân hàng · phải thu · hàng tồn theo vốn · vốn góp ===== */
+function vFNo() {
+  const F = S.form, goiY = { sale: ['Lợi', 'Thuần', 'Khánh', 'Xe 1', 'Xe 2', 'Xe 3'], daily: [], ncc: [] }[F.nhom] || [];
+  const co = [...new Set(Object.values(L.tongNo(S.chi || [])[F.nhom].ds).map(o => o.ten).concat(goiY))];
+  const tra = F.loai === 'tra', ncc = F.nhom === 'ncc';
+  return `<div class="modal"><form id="fNo" style="width:480px"><div class="mh"><span class="ic">${ic('money')}</span>${tra ? (ncc ? 'Trả tiền nhà cung cấp' : 'Thu tiền ' + L.NHOM_NO[F.nhom].toLowerCase()) : (ncc ? 'Ghi nợ nhà cung cấp (mình nợ)' : 'Ghi nợ ' + L.NHOM_NO[F.nhom].toLowerCase() + ' (nợ mình)')}</div>
+    <label class="mut">${esc(L.NHOM_NO[F.nhom])}<input class="in" name="ten" list="dsTenNo" value="${esc(F.ten || '')}" required autocomplete="off" placeholder="${ncc ? 'vd: Kho Viettel, Digiworld' : F.nhom === 'sale' ? 'vd: Xe 2, Thuần' : 'vd: Shop Minh Hùng'}"><datalist id="dsTenNo">${co.map(x => `<option value="${esc(x)}">`).join('')}</datalist></label>
+    <label class="mut">Số tiền<input class="in" name="tien" inputmode="numeric" required></label>
+    ${tra ? `<div class="nlen" style="grid-template-columns:1fr 1fr"><span>${ncc ? 'Trả bằng' : 'Tiền vào'}</span><label class="ch2 rd"><input type="radio" name="nguon" value="tm" checked>Tiền mặt</label><label class="ch2 rd"><input type="radio" name="nguon" value="nh">Ngân hàng</label></div>` : ''}
+    <label class="mut">Ghi chú (vd: lô hàng 23/12, đơn PK 5 món…)<input class="in" name="ghi"></label>
+    ${chonNguoi(nhapCu(), 'Người ghi')}<div class="red" id="fLoi" style="font-size:13px"></div>
+    <div style="display:flex;gap:8px"><button type="button" class="btn" style="flex:1" data-a="dongForm">Huỷ</button><button class="btn p" style="flex:1">Lưu</button></div></form></div>`;
+}
+/* ===== Nguồn tiền (23/12): tiền mặt · ngân hàng · phải thu · hàng tồn theo vốn · vốn góp · công nợ ===== */
 let unChi = null, unDq = null, dqTu = null;
 function taiQuy() {
   if (!unChi) unChi = FB.onSnapshot(FB.collection(db, 'chi'), sn => { S.chi = sn.docs.map(d => d.data()); const q = L.soQuy([], S.chi, 0); if (q.tu !== dqTu) { dqTu = q.tu; if (unDq) unDq(); S.donQuy = null; unDq = FB.onSnapshot(FB.query(FB.collection(db, 'don'), FB.where('ngay', '>=', q.dk ? q.tu : L.ngay())), s2 => { S.donQuy = s2.docs.map(d => d.data()); render(); }, () => { S.donQuy = []; render(); }); } render(); }, e => { S.chi = []; S.loiGhi = 'Không đọc được sổ quỹ: ' + e.code; render(); });
@@ -853,11 +861,11 @@ function vQuy() {
   const KIEU = { thu: ['Thu', 'var(--pen)', '+'], chi: ['Chi', 'var(--red)', '−'], chuyen: ['Chuyển', '#2563EB', '⇄'] };
   return `<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn p" data-a="fQuy" data-k="thu">${ic('plus')}Phiếu thu</button><button class="btn" data-a="fQuy" data-k="chi">${ic('plus')}Phiếu chi</button><button class="btn" data-a="fQuy" data-k="chuyen">${ic('bank')}Chuyển tiền mặt ⇄ ngân hàng</button><button class="btn" data-a="fDauKy" style="margin-left:auto">${q.dk ? 'Sửa số dư đầu kỳ' : 'Khai báo số dư đầu kỳ'}</button></div>
   ${q.dk ? '' : `<div class="bar y" style="border-radius:12px">Chưa có số dư đầu kỳ. Anh đếm tiền mặt trong két + xem số dư tài khoản + nhập vốn đã bỏ ra, bấm <b>Khai báo số dư đầu kỳ</b>. Từ ngày đó web tự cộng tiền theo từng đơn.</div>`}
-  <div class="kpis">${the('hero', 'money', 'Tiền mặt (két)', q.tm, 'Đơn tiền mặt +' + L.tien(q.banTm))}${the('', 'bank', nh, q.nh, 'Đơn chuyển khoản +' + L.tien(q.banNh))}${the('', 'rec', 'Chờ thu (sàn + trả góp)', q.phaiSan + q.phaiGop, 'Sàn ' + L.tien(q.phaiSan) + ' · trả góp ' + L.tien(q.phaiGop))}</div>
+  <div class="kpis">${the('hero', 'money', 'Tiền mặt (két)', q.tm, 'Đơn tiền mặt +' + L.tien(q.banTm))}${the('', 'bank', nh, q.nh, 'Đơn chuyển khoản +' + L.tien(q.banNh))}${the('', 'rec', 'Chờ thu (sàn, trả góp, đại lý, Sale)', q.phaiSan + q.phaiGop + q.phaiThuNo, 'Sàn ' + L.tien(q.phaiSan) + ' · góp ' + L.tien(q.phaiGop) + ' · nợ ' + L.tien(q.phaiThuNo) + (q.phaiTraNcc ? ' · nợ NCC −' + L.tien(q.phaiTraNcc) : ''))}</div>
   <div class="kpis">${the('', 'box', 'Hàng tồn theo giá vốn', q.hang, S.may.filter(m => m.tt === 'ton').length + ' máy · ' + S.hang.reduce((t, h) => t + Math.max(0, L.so(h.sl)), 0) + ' phụ kiện')}${the('', 'users', 'Vốn đã bỏ ra', q.vonGop, q.dk ? 'Khai báo ' + esc(ddmm(q.dk.ngay)) + ' ' + esc(q.dk.gio) : 'Chưa khai báo')}
     <div class="card kpi"><span class="ic" style="color:${q.laiLo >= 0 ? 'var(--pen)' : 'var(--red)'}">${ic('money')}</span><div><div class="mut">Tổng tài sản − vốn = ${q.laiLo >= 0 ? 'lãi' : 'lỗ'}</div><div class="v ${q.laiLo >= 0 ? 'grn' : 'red'}">${q.laiLo >= 0 ? '▲ ' : '▼ '}${L.tien(Math.abs(q.laiLo))}</div><div class="mut">Tài sản ${L.tien(q.taiSan)}</div></div></div></div>
   <section class="card"><div class="h"><span class="ic">${ic('rec')}</span>Sổ thu chi${q.dk ? ' từ ' + esc(ddmm(q.tu)) + ' ' + esc(q.dk.gio) : ''} (${q.ds.length} phiếu)</div>${!q.ds.length ? '<div class="empty">Chưa có phiếu thu chi. Tiền bán hàng web tự cộng, không cần ghi phiếu.</div>' : `<table class="st"><thead><tr><th style="width:14%">Ngày giờ</th><th style="width:10%">Loại</th><th style="width:34%">Nội dung</th><th style="width:14%">Nguồn</th><th style="width:16%;text-align:right">Số tiền</th><th style="width:12%">Người ghi</th></tr></thead><tbody>
-    ${q.ds.slice().sort((a, b) => String(b.luc).localeCompare(String(a.luc))).slice(0, 100).map(c => { const K = KIEU[c.kieu] || ['', '', '']; return `<tr><td><span class="chip">${esc(ddmm(c.ngay))}</span> <b>${esc(c.gio)}</b></td><td data-l="Loại"><b style="color:${K[1]}">${K[0]}</b></td><td class="w"><b>${esc(c.loai)}</b>${c.ghi ? `<div class="mut">${esc(c.ghi)}</div>` : ''}</td><td data-l="Nguồn">${c.kieu === 'chuyen' ? (c.nguon === 'nh' ? 'Ngân hàng → tiền mặt' : 'Tiền mặt → ngân hàng') : c.nguon === 'nh' ? 'Ngân hàng' : 'Tiền mặt'}</td><td data-l="Số tiền" style="text-align:right"><b style="color:${K[1]}">${K[2]} ${L.tien(c.tien)}</b></td><td data-l="Người">${esc(c.nguoi)}</td></tr>`; }).join('')}</tbody></table>`}
+    ${q.ds.slice().sort((a, b) => String(b.luc).localeCompare(String(a.luc))).slice(0, 100).map(c => { const K = c.kieu === 'no' ? (c.nhom === 'ncc' ? ['Trả nợ', 'var(--red)', '−'] : ['Thu nợ', 'var(--pen)', '+']) : (KIEU[c.kieu] || ['', '', '']); return `<tr><td><span class="chip">${esc(ddmm(c.ngay))}</span> <b>${esc(c.gio)}</b></td><td data-l="Loại"><b style="color:${K[1]}">${K[0]}</b></td><td class="w"><b>${c.kieu === 'no' ? esc(L.NHOM_NO[c.nhom] + ' · ' + c.ten) : esc(c.loai)}</b>${c.ghi ? `<div class="mut">${esc(c.ghi)}</div>` : ''}</td><td data-l="Nguồn">${c.kieu === 'chuyen' ? (c.nguon === 'nh' ? 'Ngân hàng → tiền mặt' : 'Tiền mặt → ngân hàng') : c.nguon === 'nh' ? 'Ngân hàng' : 'Tiền mặt'}</td><td data-l="Số tiền" style="text-align:right"><b style="color:${K[1]}">${K[2]} ${L.tien(c.tien)}</b></td><td data-l="Người">${esc(c.nguoi)}</td></tr>`; }).join('')}</tbody></table>`}
     <div class="mut" style="margin-top:8px;font-size:12.5px">Phiếu đã ghi không xoá được (giữ dấu vết). Ghi nhầm thì ghi 1 phiếu ngược lại để bù.</div></section>`;
 }
 /* ===== Page (23/12): mở nhanh Page, soạn bài từ kho; bot + tự đăng là giai đoạn 2 ===== */
@@ -949,6 +957,7 @@ function vNv() {
 }
 function vForm() {
   if (S.form.k === 'quy') return vFQuy();
+  if (S.form.k === 'no') return vFNo();
   if (S.form.k === 'dauky') return vDauKy();
   const F = S.form, nut = (t) => `<div style="display:flex;gap:8px"><button type="button" class="btn" style="flex:1" data-a="dongForm">Huỷ</button><button class="btn p" style="flex:1">${t}</button></div>`;
   if (F.k === 'may') {
@@ -1054,6 +1063,8 @@ document.addEventListener('click', async (ev) => {
   else if (a === 'camBan') { camBan(); return; }
   else if (a === 'camNhap') { camNhap(); return; }
   else if (a === 'fQuy') S.form = { k: 'quy', kieu: k };
+  else if (a === 'noNhom') S.noNhom = k;
+  else if (a === 'fNo') { const [nhom, loai, ...ten] = k.split('|'); S.form = { k: 'no', nhom, loai, ten: ten.join('|') }; }
   else if (a === 'fDauKy') S.form = { k: 'dauky' };
   else if (a === 'baiKieu') S.bai = { kieu: k };
   else if (a === 'chepTts') { const v2 = k === '*' ? ttsBo().map(([kk, t]) => t.toUpperCase() + '\n' + ($('#tts-' + kk) || {}).value).join('\n\n') : ($('#tts-' + k) || {}).value; (navigator.clipboard ? navigator.clipboard.writeText(v2 || '') : Promise.reject()).then(() => toast('Đã chép, dán vào Seller Center'), () => toast('Máy không cho chép tự động, giữ tay vào khung để chép')); return; }
@@ -1132,6 +1143,13 @@ document.addEventListener('submit', async (ev) => {
     ghi(ops, 'Sửa cài đặt cửa hàng'); S.shop = { ...S.shop, ...d }; toast('Đã lưu cài đặt'); return render();
   }
   if (f.id === 'fPage') { const pg = v.page.trim().replace(/^https?:\/\//, ''); ghi([{ op: 'set', path: 'cauhinh/shop', data: { page: pg }, merge: true }], 'Lưu link Page'); S.shop = { ...S.shop, page: pg }; toast('Đã lưu link Page'); return render(); }
+  if (f.id === 'fNo') {
+    if (!v.nguoi) return loi('Chọn người ghi');
+    try { localStorage.setItem('lk-nguoi-nhap', v.nguoi); } catch (_) {}
+    const r = L.taoNo({ nhom: S.form.nhom, ten: v.ten, loai: S.form.loai, tien: v.tien, nguon: v.nguon, ghi: v.ghi, nguoi: v.nguoi });
+    if (r.loi.length) return loi(r.loi.join(' · '));
+    ghi(r.ops, 'Công nợ ' + S.form.nhom + ' ' + S.form.loai + ' ' + v.ten.trim() + ' ' + L.so(v.tien)); S.form = null; toast('Đã lưu công nợ'); return render();
+  }
   if (['fQuy', 'fDauKy'].includes(f.id)) {
     if (!v.nguoi) return loi('Chọn người ghi');
     try { localStorage.setItem('lk-nguoi-nhap', v.nguoi); } catch (_) {}

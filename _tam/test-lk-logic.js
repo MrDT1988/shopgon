@@ -100,4 +100,17 @@ t('NV không có lãi', L.baoCao([d1], null, null).lai === null);
   t('quỹ: tài sản & lãi lỗ', q.taiSan === q.tm + q.nh + 100000000 && q.laiLo === q.taiSan - 800000000);
   t('quỹ: thiếu tiền bị chặn', L.taoPhieuQuy({ kieu: 'chi', nguon: 'tm', loai: 'Lương', tien: 0, nguoi: 'A' }).loi.length === 1);
 }
+// 23/12 công nợ 3 nhóm
+{ const now = new Date('2026-12-23T15:00:00'), mk = (o, h) => L.taoNo({ nguoi: 'A', now: new Date('2026-12-23T' + h + ':00'), ...o }).ops[0].data;
+  const dk = Object.assign(L.taoPhieuQuy({ kieu: 'dauky', nguoi: 'A', now: new Date('2026-12-23T08:00:00') }).ops[0].data, { tm: 1000000, nh: 0, von: 0 });
+  const ds = [dk, mk({ nhom: 'ncc', ten: 'Viettel', loai: 'tang', tien: 5000000 }, '09:00'), mk({ nhom: 'ncc', ten: 'viettel ', loai: 'tra', tien: 2000000, nguon: 'nh' }, '10:00'),
+    mk({ nhom: 'sale', ten: 'Xe 2', loai: 'tang', tien: 3000000 }, '11:00'), mk({ nhom: 'sale', ten: 'Xe 2', loai: 'tra', tien: 1000000, nguon: 'tm' }, '12:00'), mk({ nhom: 'daily', ten: 'Shop Hùng', loai: 'tang', tien: 700000 }, '13:00')];
+  const n = L.tongNo(ds);
+  t('nợ NCC còn 3tr (gộp tên khác hoa thường)', n.ncc.con === 3000000 && Object.keys(n.ncc.ds).length === 1);
+  t('Sale còn nợ 2tr, đại lý 700k', n.sale.con === 2000000 && n.daily.con === 700000);
+  const q = L.soQuy([], ds, 0);
+  t('trả NCC trừ ngân hàng, Sale trả cộng tiền mặt', q.nh === -2000000 && q.tm === 2000000);
+  t('tài sản: + phải thu − phải trả', q.taiSan === q.tm + q.nh + 2700000 - 3000000);
+  t('nợ thiếu nguồn khi trả bị chặn', L.taoNo({ nhom: 'sale', ten: 'X', loai: 'tra', tien: 5, nguoi: 'A' }).loi.length === 1);
+}
 console.log(`test-lk-logic: ${ok}/${ok + sai}`); process.exit(sai ? 1 : 0);

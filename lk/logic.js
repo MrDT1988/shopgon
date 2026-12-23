@@ -162,6 +162,30 @@
     if (kieu === 'chuyen') nguon = loai === 'Rút ngân hàng ra tiền mặt' ? 'nh' : 'tm';
     return { loi: [], id, ops: [{ op: 'set', path: 'chi/' + id, data: { id, kieu, nguon: nguon || '', loai: loai || '', tien: n, ghi: String(ghi || '').trim(), nguoi, ngay: L.ngay(now), gio: L.gio(now), luc: now.toISOString() } }] };
   };
+  /* Công nợ (23/12): ncc = mình nợ người ta · daily, sale = người ta nợ mình. Lưu chung bộ chi/ (kieu 'no'), chỉ ghi thêm */
+  L.NHOM_NO = { ncc: 'Nhà cung cấp', daily: 'Đại lý', sale: 'Sale' };
+  L.taoNo = ({ nhom, ten, loai, tien, nguon, ghi, nguoi, now }) => {
+    now = now || new Date(); const n = L.so(tien), loi = []; ten = String(ten || '').trim();
+    if (!L.NHOM_NO[nhom]) loi.push('Chọn nhóm công nợ');
+    if (!ten) loi.push('Nhập tên');
+    if (!['tang', 'tra'].includes(loai)) loi.push('Chọn ghi nợ hay trả tiền');
+    if (!(n > 0)) loi.push('Nhập số tiền');
+    if (loai === 'tra' && !['tm', 'nh'].includes(nguon)) loi.push('Chọn tiền mặt hay ngân hàng');
+    if (!nguoi) loi.push('Chọn người ghi');
+    if (loi.length) return { loi, ops: [] };
+    const id = 'n' + L.uid();
+    return { loi: [], id, ops: [{ op: 'set', path: 'chi/' + id, data: { id, kieu: 'no', nhom, ten, loai, tien: n, nguon: loai === 'tra' ? nguon : '', ghi: String(ghi || '').trim(), nguoi, ngay: L.ngay(now), gio: L.gio(now), luc: now.toISOString() } }] };
+  };
+  L.tongNo = (chis) => {
+    const r = {}; Object.keys(L.NHOM_NO).forEach(k => r[k] = { con: 0, ds: {} });
+    (chis || []).filter(c => c.kieu === 'no' && r[c.nhom]).forEach(c => {
+      const g = r[c.nhom], key = L.chuan(c.ten), o = g.ds[key] = g.ds[key] || { ten: c.ten, tang: 0, tra: 0, con: 0, ls: [], cuoi: '' };
+      const n = L.so(c.tien); if (c.loai === 'tra') o.tra += n; else o.tang += n;
+      o.con = o.tang - o.tra; o.ls.push(c); if (String(c.luc) > o.cuoi) o.cuoi = String(c.luc);
+    });
+    Object.values(r).forEach(g => { g.con = Object.values(g.ds).reduce((t, o) => t + Math.max(0, o.con), 0); });
+    return r;
+  };
   L.soQuy = (dons, chis, tonVon) => {
     const dk = (chis || []).filter(c => c.kieu === 'dauky').sort((a, b) => String(b.luc).localeCompare(String(a.luc)))[0] || null;
     const tu = dk ? dk.ngay : '0000-00-00', moc = dk ? dk.ngay + ' ' + dk.gio : '', luc0 = dk ? String(dk.luc) : '';
@@ -173,13 +197,15 @@
     });
     (chis || []).filter(c => c.kieu !== 'dauky' && String(c.luc) >= luc0).forEach(c => {
       const n = L.so(c.tien), k = c.nguon === 'nh' ? 'nh' : 'tm';
+      if (c.kieu === 'no') { if (c.loai === 'tra') { if (c.nhom === 'ncc') { r[k] -= n; r.chi += n; } else { r[k] += n; r.thu += n; } r.ds.push(c); } return; }
       if (c.kieu === 'thu') { r[k] += n; r.thu += n; if (c.loai === 'Sàn chuyển tiền') r.phaiSan -= n; if (c.loai === 'Trả góp giải ngân') r.phaiGop -= n; if (c.loai === 'Góp thêm vốn') r.vonGop += n; }
       else if (c.kieu === 'chi') { r[k] -= n; r.chi += n; if (c.loai === 'Rút vốn') r.vonGop -= n; }
       else if (c.kieu === 'chuyen') { if (c.nguon === 'nh') { r.nh -= n; r.tm += n; } else { r.tm -= n; r.nh += n; } }
       r.ds.push(c);
     });
     r.phaiSan = Math.max(0, r.phaiSan); r.phaiGop = Math.max(0, r.phaiGop);
-    r.hang = L.so(tonVon); r.taiSan = r.tm + r.nh + r.phaiSan + r.phaiGop + r.hang; r.laiLo = r.taiSan - r.vonGop;
+    const no = L.tongNo(chis); r.phaiThuNo = no.daily.con + no.sale.con; r.phaiTraNcc = no.ncc.con;
+    r.hang = L.so(tonVon); r.taiSan = r.tm + r.nh + r.phaiSan + r.phaiGop + r.hang + r.phaiThuNo - r.phaiTraNcc; r.laiLo = r.taiSan - r.vonGop;
     return r;
   };
 
