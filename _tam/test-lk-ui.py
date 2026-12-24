@@ -114,7 +114,7 @@ async def main():
         t('huỷ: máy về tồn', db['may/860000000000011']['tt'] == 'ton' and db[hid]['sl'] == 3)
         # bán sỉ ghi công nợ
         await pg2.click('[data-a=view][data-k=ban] >> nth=0'); await pg2.wait_for_timeout(300)
-        await pg2.click('[data-a=kenh][data-k=si]'); await pg2.click('[data-a=loc][data-k=pk]'); await pg2.wait_for_timeout(200)
+        await pg2.click('#gio [data-a=kenh][data-k=si]'); await pg2.click('[data-a=loc][data-k=pk]'); await pg2.wait_for_timeout(200)
         await pg2.click('[data-a=moPk1] >> nth=0'); await pg2.click('[data-a=spThem]'); await pg2.wait_for_timeout(200)
         t('sỉ: có nút Công nợ, không có Trả góp', await pg2.locator('[data-a=pay][data-k="Công nợ"]').count() == 1 and await pg2.locator('[data-a=pay][data-k="Trả góp"]').count() == 0)
         await pg2.click('[data-a=pay][data-k="Công nợ"]'); await pg2.wait_for_timeout(200)
@@ -145,6 +145,14 @@ async def main():
         # màn điện thoại 390px: không tràn ngang
         m = await ctx.new_page(); await m.set_viewport_size({'width': 390, 'height': 844}); await m.goto(U); await m.wait_for_timeout(500)
         t('390px không tràn', await m.evaluate('document.documentElement.scrollWidth <= 392'))
+        # 24/12: dien thoai mau ghep + tong quan
+        t('dt: không thấy khung đơn khi chưa mở', not await m.locator('#gio').is_visible())
+        await m.click('.kenhm [data-a=xemDon]'); await m.wait_for_timeout(200)
+        t('dt: mở được đơn', await m.locator('#gio').is_visible())
+        await m.click('[data-a=dongDon]'); await m.click('[data-a=menu]'); await m.wait_for_timeout(200)
+        t('dt: nút Thêm có đăng xuất', await m.locator('.mn [data-a=out]').is_visible())
+        await m.mouse.click(200, 20); await m.wait_for_timeout(200)
+        t('NV không có Tổng quan', await m.locator('[data-a=view][data-k=tq]').count() == 0)
         await m.screenshot(path='/tmp/lk-390.png'); await pg.screenshot(path='/tmp/lk-1280.png', full_page=True)
         t('không lỗi JS', not errs or print(errs))
         await b.close()
