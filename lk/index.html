@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#05080A">
 <title>LK Mobile — Bán hàng</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LK Mobile">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -1540,6 +1546,7 @@ document.addEventListener('keydown', (ev) => {
   else if (k === 'Escape' && document.activeElement && document.activeElement.id === 'q') { S.q = ''; render(); f('q'); }
 });
 setInterval(() => { const c = $('#clk'); if (c) c.textContent = new Date().toLocaleString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }, 20000);
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 window.addEventListener('online', () => render()); window.addEventListener('offline', () => render());
 document.addEventListener('submit', async (ev) => {
   ev.preventDefault(); const f = ev.target, v = Object.fromEntries(new FormData(f)), loi = (m) => { const e = $('#fLoi'); if (e) e.textContent = m; };
