@@ -401,7 +401,7 @@ a.btn{text-decoration:none;color:inherit}a.btn.p{color:#fff}a.btn[aria-disabled]
 .qit:hover{border-color:#F9A8D4}.qit .ic{flex:none}.qit b{display:block;font-size:13.5px;line-height:1.25}.qit small{color:var(--mut)}.qit em{margin-left:auto;font-style:normal;font-weight:800;color:#BE185D;background:#FCE7F3;border-radius:999px;min-width:26px;text-align:center;padding:2px 6px}
 .ch2.rd input{position:absolute;opacity:0;pointer-events:none}.ch2.rd{position:relative}.ch2.rd:has(input:checked){background:var(--pen);border-color:var(--pen);color:#fff}.ch2.rd:has(input:focus-visible){outline:2px solid var(--pen);outline-offset:2px}
 .lnk{background:none;border:0;padding:4px 0;color:var(--pen);font:inherit;font-weight:600;cursor:pointer;min-height:32px}
-.nlen{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.nlen>span{grid-column:1/-1;font-size:11.5px;font-weight:700;color:var(--mut);letter-spacing:.04em;text-transform:uppercase}.nlen .ch2{min-height:40px;padding:4px 6px;font-size:13px;justify-content:center;white-space:nowrap}
+.nlen{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.nlen>span{grid-column:1/-1;font-size:11.5px;font-weight:700;color:var(--mut);letter-spacing:.04em;text-transform:uppercase}.nlen .ch2{min-height:40px;padding:4px 6px;font-size:13px;justify-content:center;white-space:nowrap}
 [data-theme="sang"] .sheet>div{background:#fff}
 @media (max-width:760px){.sheet{align-items:flex-end;padding:0}.sheet>div{border-radius:24px 24px 0 0;max-height:88vh}.opt{grid-template-columns:1fr}.opt>span{padding:0}.shd .pic{width:96px;height:96px}}
 .bill{background:#fff;color:#111;border:1px solid #111;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;font-size:13px}
@@ -1373,7 +1373,7 @@ function apKenh() { S.cart = S.cart.map(l => l.qua || l.loai === 'cu' || l.giaTa
 const bhMacDinh = (k) => { const v = S.shop[k === 'cu' ? 'bhCu' : 'bhMay']; return v === undefined || v === '' ? (k === 'cu' ? 3 : 12) : L.so(v); };
 const hetBh = (ngay, th) => { const x = new Date(ngay + 'T00:00:00'); x.setMonth(x.getMonth() + L.so(th)); return x; };
 const TF = ['cart', 'khach', 'kenh', 'pay', 'san', 'maSan', 'giam', 'khachDua', 'ghiChu', 'nguoiLen', 'noNhomBan', 'gop'];
-const NGUOI_LEN = ['Hân admin', 'Tâm admin', 'Nhân viên LK'];
+const NGUOI_LEN = ['Hân admin', 'Tâm admin', 'Khánh Leader', 'Nhân viên LK'];
 const nguoiCu = () => { try { return localStorage.getItem('lk-nguoi-len') || ''; } catch (_) { return ''; } };
 const donTrong = () => ({ cart: [], khach: { sdt: '', ten: '' }, kenh: 'le', pay: 'Chuyển khoản', san: 'Shopee', maSan: '', giam: '', khachDua: '', ghiChu: '', nguoiLen: nguoiCu() });
 const khoaCho = () => 'lk-don-cho-' + (S.user ? S.user.uid : '');
